@@ -14,7 +14,7 @@
 
 Todas las rutas son **relativas desde `docs/EC4/evidencias/`**.  
 Los reportes de `backend/target/` y `frontend/coverage/` son artefactos locales de la ejecución del 26/11/2026, no versionados en Git (`.gitignore`); se citan por ruta relativa y no se copian aquí para evitar duplicar artefactos pesados.  
-No existen capturas de pantalla de cobertura (ver bloqueo documentado en sección 7.4 de `BASE_DOCUMENTAL_EC4.md`).
+Capturas de cobertura en `cobertura/jacoco-resumen.png` y `cobertura/vitest-resumen.png`; ejecución Cucumber en `bdd/cucumber-19-escenarios.png` y `bdd/cucumber-salida-consola.txt` (revalidación del 29/11/2026).
 
 ---
 
@@ -39,8 +39,8 @@ No existen capturas de pantalla de cobertura (ver bloqueo documentado en secció
 | E-15 | JaCoCo index HTML | `backend/target/site/jacoco/index.html` | 26/11/2026 | Cobertura backend: LINE 95,14 %, BRANCH 85,26 % | `../../backend/target/site/jacoco/index.html` | No versionado (`.gitignore`) | Local |
 | E-16 | JaCoCo CSV | `backend/target/site/jacoco/jacoco.csv` | 26/11/2026 | Datos fuente de métricas JaCoCo (167 clases) | `../../backend/target/site/jacoco/jacoco.csv` | No versionado (`.gitignore`) | Local |
 | E-17 | JaCoCo XML | `backend/target/site/jacoco/jacoco.xml` | 26/11/2026 | Reporte XML JaCoCo | `../../backend/target/site/jacoco/jacoco.xml` | No versionado (`.gitignore`) | Local |
-| E-18 | Vitest coverage index HTML | `frontend/coverage/gestor-tareas/index.html` | 26/11/2026 | Cobertura frontend: St 92,95 %, Br 88,53 %, Fu 87,37 %, Li 94,05 % | `../../frontend/coverage/gestor-tareas/index.html` | No versionado (`.gitignore`) | Local |
-| E-19 | Vitest coverage JSON | `frontend/coverage/gestor-tareas/coverage-final.json` | 26/11/2026 | Datos fuente de métricas Vitest (28 archivos) | `../../frontend/coverage/gestor-tareas/coverage-final.json` | No versionado (`.gitignore`) | Local |
+| E-18 | Vitest coverage index HTML | `frontend/coverage/gestor-tareas/index.html` | 26/11/2026 | Cobertura frontend: St 92,96 %, Br 88,85 %, Fu 86,84 %, Li 94,22 % | `../../frontend/coverage/gestor-tareas/index.html` | No versionado (`.gitignore`) | Local |
+| E-19 | Vitest coverage JSON | `frontend/coverage/gestor-tareas/coverage-final.json` | 26/11/2026 | Datos fuente de métricas Vitest (29 archivos) | `../../frontend/coverage/gestor-tareas/coverage-final.json` | No versionado (`.gitignore`) | Local |
 | E-20 | Vitest clover XML | `frontend/coverage/gestor-tareas/clover.xml` | 26/11/2026 | Reporte cobertura XML (formato Clover) | `../../frontend/coverage/gestor-tareas/clover.xml` | No versionado (`.gitignore`) | Local |
 | E-21 | Playwright report histórico | `frontend/playwright-report/index.html` | 20/11/2026 | Reporte E2E histórico preservado (no regenerado en esta etapa) | `../../frontend/playwright-report/index.html` | 565.912 bytes, sin modificar, protegido | Local |
 | E-22 | Playwright E2E ejecución actual | `npx playwright test --output <directorio temporal>` | 26/11/2026 | 25 pruebas E2E, 0 fallos (auth 6, main-flow 1, task-assignment 3, validations 3, user-create 4, user-crud 8) | `docs/EC4/REPORTE_REGRESION_EC4.md` (sección 5) | Salida redirigida a temp para no sobrescribir E-21 | Local |
@@ -54,6 +54,9 @@ No existen capturas de pantalla de cobertura (ver bloqueo documentado en secció
 | E-30 | Informe Integrante 1 | `docs/EC4/informes/INFORME_EC4_INTEGRANTE_1.md` | 26/11/2026 | Informe individual Integrante 1 | `informes/INFORME_EC4_INTEGRANTE_1.md` | Versionado en Git | Local |
 | E-31 | Informe Integrante 2 | `docs/EC4/informes/INFORME_EC4_INTEGRANTE_2.md` | 26/11/2026 | Informe individual Integrante 2 | `informes/INFORME_EC4_INTEGRANTE_2.md` | Versionado en Git | Local |
 | E-32 | Informe Integrante 3 | `docs/EC4/informes/INFORME_EC4_INTEGRANTE_3.md` | 26/11/2026 | Informe individual Integrante 3 | `informes/INFORME_EC4_INTEGRANTE_3.md` | Versionado en Git | Local |
+| E-33 | Captura JaCoCo | `cobertura/jacoco-resumen.png` | 29/11/2026 | LINE 95,14 % (2820/2964), BRANCH 85,26 % (642/753) | `evidencias/cobertura/jacoco-resumen.png` | Versionado en Git | Local |
+| E-34 | Captura Vitest | `cobertura/vitest-resumen.png` | 29/11/2026 | St 92,96 %, Br 88,85 %, Fu 86,84 %, Li 94,22 % (359 pruebas) | `evidencias/cobertura/vitest-resumen.png` | Versionado en Git | Local |
+| E-35 | Captura y log Cucumber | `bdd/cucumber-19-escenarios.png`, `bdd/cucumber-salida-consola.txt` | 29/11/2026 | 19 Scenarios (19 passed), 123 Steps (123 passed) | `evidencias/bdd/` | Versionado en Git | Local |
 
 ---
 
@@ -61,8 +64,6 @@ No existen capturas de pantalla de cobertura (ver bloqueo documentado en secció
 
 | ID | Artefacto esperado | Motivo del bloqueo | Impacto |
 |---|---|---|---|
-| E-B-01 | `docs/EC4/evidencias/cobertura/jacoco-resumen.png` | Las herramientas de navegador bloquean el protocolo `file://`; no se levantó un servidor HTTP local para servir el reporte HTML de JaCoCo | Captura de cobertura JaCoCo no generada; se referencia E-15/E-16 en su lugar |
-| E-B-02 | `docs/EC4/evidencias/cobertura/vitest-resumen.png` | Mismo motivo que E-B-01 para el reporte HTML de Vitest | Captura de cobertura Vitest no generada; se referencia E-18/E-19 en su lugar |
 | E-B-03 | Run real de GitHub Actions (workflow ID, URL, conclusión) | El workflow `.github/workflows/ec4-quality.yml` está definido pero no se ha disparado en GitHub (sin integración remota en esta sesión) | CI reportado como definido, no ejecutado; no hay run ID ni URL verificable |
 | E-B-04 | Validación de navegador real vía Playwright MCP | Las herramientas del servidor Playwright MCP no están disponibles/invocables en esta sesión | Validación MCP bloqueada; las pruebas E2E sí se ejecutaron con Playwright Test (E-22) |
 

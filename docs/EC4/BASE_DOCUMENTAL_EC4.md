@@ -545,7 +545,7 @@ Todos ejecutados en validación local del 26/11/2026 sobre la rama `Refactor-E2`
 | Backend unitarias (Surefire) | ~343 | ~343 | ~343 | 0 | 0 | 0 | `backend/target/surefire-reports/` |
 | Backend integración (`PostgresIntegrationTest`) | 44 | 44 | 44 | 0 | 0 | 0 | `backend/target/surefire-reports/` |
 | Backend total (`mvn verify`) | 412 | 412 | 412 | 0 | 0 | 0 | `mvn verify` BUILD SUCCESS |
-| Frontend (Vitest) | 349 | 349 | 349 | 0 | 0 | 0 | `npx ng test --watch=false --coverage` |
+| Frontend (Vitest) | 359 | 359 | 359 | 0 | 0 | 0 | `npx ng test --watch=false --coverage` |
 | E2E (Playwright Chromium) | 25 | 25 | 25 | 0 | 0 | 0 | `npx playwright test --output <temp>` |
 
 No se contó ningún escenario dos veces por ejecución local y CI: no existe run real de GitHub Actions para esta rama (el workflow `.github/workflows/ec4-quality.yml` está definido pero no se ha disparado en GitHub; ver sección 9 y `docs/EC4/CI_EC4.md`). Todos los resultados arriba son de **validación local**.
@@ -553,7 +553,7 @@ No se contó ningún escenario dos veces por ejecución local y CI: no existe ru
 ### 6.3 Complemento: pruebas no-BDD
 
 - `PostgresIntegrationTest`: 44 pruebas de integración (incluye CA-USR-01..22 y CA-ASG-01..19), 0 fallos.
-- Vitest: 23 archivos de prueba, 349 pruebas, 0 fallos.
+- Vitest: 24 archivos de prueba, 359 pruebas, 0 fallos.
 - Playwright E2E: 6 specs, 25 pruebas, 0 fallos (`auth` 6, `main-flow` 1, `task-assignment` 3, `validations` 3, `user-create` 4, `user-crud` 8). Salida redirigida a directorio temporal para no sobrescribir `frontend/playwright-report/index.html` (archivo protegido, 20/11/2026).
 
 ---
@@ -599,10 +599,10 @@ Reportes: `backend/target/site/jacoco/index.html`, `backend/target/site/jacoco/j
 
 | Métrica | Cubiertas | Total | Porcentaje | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
-| Statements | 3760 | 4045 | 92,95 % | ≥ 85 % | CUMPLE |
-| Branches | 1127 | 1273 | 88,53 % | ≥ 85 % | CUMPLE |
-| Functions | 567 | 649 | 87,37 % | ≥ 85 % | CUMPLE |
-| Lines | — | — | 94,05 % | ≥ 85 % | CUMPLE |
+| Statements | 3914 | 4210 | 92,96 % | ≥ 85 % | CUMPLE |
+| Branches | 1164 | 1310 | 88,85 % | ≥ 85 % | CUMPLE |
+| Functions | 581 | 669 | 86,84 % | ≥ 85 % | CUMPLE |
+| Lines | 3032 | 3218 | 94,22 % | ≥ 85 % | CUMPLE |
 
 Reportes: `frontend/coverage/gestor-tareas/index.html`, `frontend/coverage/gestor-tareas/coverage-final.json`, `frontend/coverage/gestor-tareas/clover.xml`.
 
@@ -610,7 +610,11 @@ Todas las métricas de backend y frontend superan los umbrales del 85 %.
 
 ### 7.4 Capturas de pantalla de cobertura
 
-**BLOQUEO:** No fue posible crear capturas auténticas de los reportes HTML de JaCoCo ni de Vitest. Las herramientas de navegador disponibles bloquean el protocolo `file://` (no se puede abrir `backend/target/site/jacoco/index.html` ni `frontend/coverage/gestor-tareas/index.html` directamente), y no se levantó un servidor HTTP local para servirlos (evitar modificar el entorno ni instalar software). Por tanto no existen `docs/EC4/evidencias/cobertura/jacoco-resumen.png` ni `vitest-resumen.png`.
+**Capturas de cobertura (generadas el 29/11/2026 desde los reportes HTML locales con Chromium headless):**
+
+- Backend JaCoCo: ![JaCoCo](evidencias/cobertura/jacoco-resumen.png)
+- Frontend Vitest (v8/istanbul): ![Vitest](evidencias/cobertura/vitest-resumen.png)
+- Ejecución Cucumber (19 escenarios, 123 pasos): ![Cucumber](evidencias/bdd/cucumber-19-escenarios.png) — salida completa en `evidencias/bdd/cucumber-salida-consola.txt`
 
 En su lugar, se referencean los reportes de origen completos:
 - JaCoCo: `../../backend/target/site/jacoco/index.html` (y `jacoco.csv`, `jacoco.xml`)
@@ -618,7 +622,7 @@ En su lugar, se referencean los reportes de origen completos:
 
 Los valores numéricos arriba se extrajeron directamente de esos archivos (`jacoco.csv` y `coverage-final.json`) y coinciden con los reportados en `docs/EC4/IMPLEMENTACION_EC4_BITACORA.md` (Etapa 4) y `docs/EC4/REPORTE_REGRESION_EC4.md`. Si el equipo lo solicita, la institución podrá convertir las rutas a capturas manualmente. No se generaron gráficos ficticios ni imágenes decorativas.
 
-**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado por las pruebas, no el número de pruebas. Ejemplo: el backend tiene 412 pruebas y JaCoCo reporta LINE 95,14 % / BRANCH 85,26 %; el frontend tiene 349 pruebas Vitest y cobertura Statements 92,95 % / Lines 94,05 %. Tener muchas pruebas no implica cobertura alta, y viceversa.
+**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado por las pruebas, no el número de pruebas. Ejemplo: el backend tiene 412 pruebas y JaCoCo reporta LINE 95,14 % / BRANCH 85,26 %; el frontend tiene 359 pruebas Vitest y cobertura Statements 92,96 % / Lines 94,22 %. Tener muchas pruebas no implica cobertura alta, y viceversa.
 
 ---
 
@@ -628,8 +632,8 @@ Los valores numéricos arriba se extrajeron directamente de esos archivos (`jaco
 
 - Los 19 escenarios BDD planificados se ejecutaron y aprobaron (19/19, 123 pasos, 0 fallos) como pruebas de integración reales contra API Spring Boot y PostgreSQL `gestor_tareas_test`.
 - El CRUD completo de `app_user` y `task_assignment` quedó implementado en backend y frontend, respetando el requisito de no añadir funcionalidades ajenas.
-- La cobertura supera los umbrales del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 92,95 %, Branches 88,53 %, Functions 87,37 %, Lines 94,05 %).
-- Las 412 pruebas de backend y 349 de frontend, y las 25 pruebas E2E de Playwright, pasaron sin fallos en la validación local del 26/11/2026.
+- La cobertura supera los umbrales del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 92,96 %, Branches 88,85 %, Functions 86,84 %, Lines 94,22 %).
+- Las 412 pruebas de backend y 359 de frontend, y las 25 pruebas E2E de Playwright, pasaron sin fallos en la validación local del 26/11/2026.
 - La desactivación lógica (`is_active = false`) de usuarios fue necesaria porque el rol de aplicación no tiene permiso `DELETE` en `app_user` y existen FK con ON DELETE RESTRICT.
 - BDD/Gherkin permitió acordar el comportamiento de los CRUD antes de la ejecución y ejecutarlo como automatización verificable.
 - No existe run real de GitHub Actions para esta rama: el workflow `.github/workflows/ec4-quality.yml` está definido y validado sintácticamente, pero no se ha disparado en GitHub (pendiente de integración remota).

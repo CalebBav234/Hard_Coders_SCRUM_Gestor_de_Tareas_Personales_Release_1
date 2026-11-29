@@ -319,14 +319,18 @@ Responsable general de consolidación; detalle en `BASE_DOCUMENTAL_EC4.md` secci
 
 | Métrica | % | Umbral | Estado |
 |---|---:|---:|---|
-| Statements | 92,95 % | ≥ 85 % | CUMPLE |
-| Branches | 88,53 % | ≥ 85 % | CUMPLE |
-| Functions | 87,37 % | ≥ 85 % | CUMPLE |
-| Lines | 94,05 % | ≥ 85 % | CUMPLE |
+| Statements | 92,96 % | ≥ 85 % | CUMPLE |
+| Branches | 88,85 % | ≥ 85 % | CUMPLE |
+| Functions | 86,84 % | ≥ 85 % | CUMPLE |
+| Lines | 94,22 % | ≥ 85 % | CUMPLE |
 
 ### 7.5 Capturas de cobertura
 
-**BLOQUEO documentado:** no fue posible crear capturas auténticas de los reportes HTML de JaCoCo ni Vitest porque las herramientas de navegador bloquean el protocolo `file://` y no se levantó un servidor HTTP local para servirlos. No existen `docs/EC4/evidencias/cobertura/jacoco-resumen.png` ni `vitest-resumen.png`. No se generaron gráficos ficticios ni imágenes decorativas.
+**Capturas de cobertura (generadas el 29/11/2026 desde los reportes HTML locales con Chromium headless):**
+
+- Backend JaCoCo: ![JaCoCo](../evidencias/cobertura/jacoco-resumen.png)
+- Frontend Vitest (v8/istanbul): ![Vitest](../evidencias/cobertura/vitest-resumen.png)
+- Ejecución Cucumber (19 escenarios, 123 pasos): ![Cucumber](../evidencias/bdd/cucumber-19-escenarios.png) — salida completa en `../evidencias/bdd/cucumber-salida-consola.txt`
 
 Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/site/jacoco/index.html` y `../../../frontend/coverage/gestor-tareas/index.html`.
 

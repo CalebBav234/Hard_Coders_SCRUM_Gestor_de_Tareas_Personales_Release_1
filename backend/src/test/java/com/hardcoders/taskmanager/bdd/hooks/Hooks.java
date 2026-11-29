@@ -60,7 +60,7 @@ public class Hooks {
         jdbc.execute("DELETE FROM task_manager.app_user");
 
         // 2. Crear usuario jefe activo para autenticación
-        String email = "chief.ec4@" + System.currentTimeMillis() + "@gestor.local";
+        String email = "chief.ec4." + System.currentTimeMillis() + "@gestor.local";
         String hash = passwordEncoder.encode("ChiefPass123!");
         jdbc.update(
                 "INSERT INTO task_manager.app_user (email, password_hash, given_names, family_names, is_chief, is_active, created_at, updated_at) " +

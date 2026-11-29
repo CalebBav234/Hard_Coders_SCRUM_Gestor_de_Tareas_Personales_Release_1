@@ -127,13 +127,13 @@ npx ng test --watch=false --coverage
 
 **Qué hace:** Vitest 4.1.12 con proveedor de cobertura v8 (`@vitest/coverage-v8`). Umbrales en `frontend/vitest.config.ts`: Statements/Branches/Functions/Lines ≥ 85 %.
 
-**Resultado esperado:** `Test Files  23 passed (23)`, `Tests  349 passed (349)`, cobertura por encima del 85 % en las 4 métricas.
+**Resultado esperado:** `Test Files  24 passed (24)`, `Tests  359 passed (359)`, cobertura por encima del 85 % en las 4 métricas.
 
 **Valores verificados en esta entrega:**
-- Statements: 92,95 %
-- Branches: 88,53 %
-- Functions: 87,37 %
-- Lines: 94,05 %
+- Statements: 92,96 %
+- Branches: 88,85 %
+- Functions: 86,84 %
+- Lines: 94,22 %
 
 ### 2.2 Ejecutar pruebas Vitest sin cobertura (más rápido)
 
@@ -244,7 +244,7 @@ npx playwright test --output <directorio temporal>
 
 **Resultado global esperado:**
 - Backend: 412 pruebas, 0 fallos, JaCoCo ≥ 85 %
-- Frontend: 349 pruebas Vitest, 0 fallos, cobertura ≥ 85 %, build SUCCESS
+- Frontend: 359 pruebas Vitest, 0 fallos, cobertura ≥ 85 %, build SUCCESS
 - E2E: 25 pruebas Playwright, 0 fallos
 
 ---
@@ -282,7 +282,7 @@ npx playwright test --output <directorio temporal>
 ## 7. Limitaciones documentadas
 
 - No existe run real de GitHub Actions para esta rama (el workflow `.github/workflows/ec4-quality.yml` está definido pero no se ha disparado en GitHub). Todos los resultados arriba son de **validación local**.
-- Las capturas de pantalla de los reportes HTML de JaCoCo y Vitest no se generaron porque las herramientas de navegador bloquean el protocolo `file://`. Se consultan los reportes HTML directamente en las rutas de la sección 6.
+- Capturas de cobertura y de la ejecución Cucumber disponibles en `docs/EC4/evidencias/cobertura/` y `docs/EC4/evidencias/bdd/` (29/11/2026).
 - No se modificó ningún código de producto, configuración, dependencia, prueba, migración ni base de datos al generar esta guía.
 
 ---

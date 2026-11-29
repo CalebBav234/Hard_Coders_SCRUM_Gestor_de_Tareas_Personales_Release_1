@@ -1,0 +1,186 @@
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+
+@USR @USR @USR-INS-01
+Scenario: Create a valid user (Happy Path)                                   # src/test/resources/features/ec4/app-user-crud.feature:12
+  Given an authenticated chief user                                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a valid user with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_valid_user_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  Then the user is created with status 201                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_created_with_status_201()
+  And the response has no password_hash, password or token                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+  And the user is stored in PostgreSQL as active and non-chief               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_stored_in_postgresql_as_active_and_non_chief()
+
+@USR @USR @USR-INS-02
+Scenario: Create a second valid and distinct user (Happy Path)                # src/test/resources/features/ec4/app-user-crud.feature:19
+  Given an authenticated chief user                                           # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a valid user with given names "Luis" and family names "Gómez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_valid_user_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  Then the user is created with status 201                                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_created_with_status_201()
+  And the response has no password_hash, password or token                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+  And the user is stored in PostgreSQL as active and non-chief                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_stored_in_postgresql_as_active_and_non_chief()
+
+@USR @USR @USR-INS-03
+Scenario: Reject creation with invalid email (Unhappy Path)               # src/test/resources/features/ec4/app-user-crud.feature:26
+  Given an authenticated chief user                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a user with email "invalido" and valid names and password # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_user_with_email_and_valid_names_and_password(java.lang.String)
+  Then the response is 400                                                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And no user is stored in PostgreSQL                                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.no_user_is_stored_in_postgresql()
+
+@USR @USR @USR-UPD-01
+Scenario: Update names and family names (Happy Path)                  # src/test/resources/features/ec4/app-user-crud.feature:32
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's names to "María" and "López"               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_names_to_and(java.lang.String,java.lang.String)
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user's names are "María" and "López" in PostgreSQL          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_names_are_and_in_postgresql(java.lang.String,java.lang.String)
+
+@USR @USR @USR-UPD-02
+Scenario: Update email to a valid unique email (Happy Path)           # src/test/resources/features/ec4/app-user-crud.feature:39
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's email to "MARIA.NUEVA@GESTOR.LOCAL"        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_email_to(java.lang.String)
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user's email is stored normalized in PostgreSQL             # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_email_is_stored_normalized_in_postgresql()
+
+@USR @USR @USR-UPD-03
+Scenario: Reject update with invalid email and preserve previous data (Unhappy Path) # src/test/resources/features/ec4/app-user-crud.feature:46
+  Given an authenticated chief user                                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's email to "invalido"                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_email_to(java.lang.String)
+  Then the response is 400                                                           # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And the user's previous names are preserved in PostgreSQL                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_previous_names_are_preserved_in_postgresql()
+
+@USR @USR @USR-DEL-01
+Scenario: Deactivate a non-referenced test user (Happy Path)          # src/test/resources/features/ec4/app-user-crud.feature:53
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I deactivate the user                                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_deactivate_the_user()
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user is inactive in PostgreSQL                              # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_inactive_in_postgresql()
+  And the user row is preserved and not physically deleted            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_row_is_preserved_not_physically_deleted()
+
+@USR @USR @USR-SEL-01
+Scenario: Consult an existing individual user without secrets (Happy Path) # src/test/resources/features/ec4/app-user-crud.feature:61
+  Given an authenticated chief user                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"      # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I consult the user by id                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_consult_the_user_by_id()
+  Then the response is 200                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response shows given names, family names, email and status       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_shows_given_names_family_names_email_and_status()
+  And the response has no password_hash, password or token                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+
+@USR @USR @USR-SEL-02
+Scenario: List users representing status without secrets (Happy Path)       # src/test/resources/features/ec4/app-user-crud.feature:69
+  Given an authenticated chief user                                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  And a second user exists with given names "Luis" and family names "Gómez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_second_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I list users                                                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_list_users()
+  Then the response is 200                                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the list contains the created users                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_list_contains_the_created_users()
+  And no entry exposes password_hash, password or token                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.no_entry_exposes_password_hash_password_or_token()
+
+@PP-01 @PP-01
+Scenario: Create complete work hierarchy (Happy Path)                                                     # src/test/resources/features/ec4/proceso-principal.feature:9
+  Given an authenticated chief user with email "chief.ec4@test.gestor.local" and password "ChiefPass123!" # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.an_authenticated_chief_user_with_email_and_password(java.lang.String,java.lang.String)
+  When I create a project with name "Proyecto EC4" and description "Proyecto de prueba para EC4"          # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_project_with_name_and_description(java.lang.String,java.lang.String)
+  And I create a stage with name "Etapa EC4" in the project                                               # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_stage_with_name_in_the_project(java.lang.String)
+  And I create an activity with name "Actividad EC4" in the stage                                         # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_an_activity_with_name_in_the_stage(java.lang.String)
+  And I create a task with title "Tarea EC4" in the activity                                              # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_task_with_title_in_the_activity(java.lang.String)
+  And I create a subtask with title "Subtarea EC4" in the task                                            # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_subtask_with_title_in_the_task(java.lang.String)
+  Then the hierarchy Project - Stage - Activity - Task - Subtask is persisted                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_hierarchy_is_persisted()
+  And the project has 1 stage                                                                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_project_has_1_stage()
+  And the stage has 1 activity                                                                            # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_stage_has_1_activity()
+  And the activity has 1 task                                                                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_activity_has_1_task()
+  And the task has 1 subtask                                                                              # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_task_has_1_subtask()
+
+@ASG @ASG @ASG-INS-01
+Scenario: Create an assignment with explicit reason (Happy Path)                    # src/test/resources/features/ec4/task-assignment-crud.feature:12
+  Given an authenticated chief user                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task with reason "  Experiencia en cimentación  " # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_with_reason(java.lang.String)
+  Then the assignment is created with status 200                                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_created_with_status_200()
+  And the response reason is normalized to "Experiencia en cimentación"             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_normalized_to(java.lang.String)
+  And the assignment is stored in PostgreSQL with the normalized reason             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_stored_in_postgresql_with_the_normalized_reason()
+
+@ASG @ASG @ASG-INS-02
+Scenario: Create an assignment without reason uses default (Happy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:21
+  Given an authenticated chief user                                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                           # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task without a reason                 # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_without_a_reason()
+  Then the assignment is created with status 200                        # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_created_with_status_200()
+  And the response reason is the default "Asignación de Personal"       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_the_default(java.lang.String)
+  And the assignment is stored in PostgreSQL with the default reason    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_stored_in_postgresql_with_the_default_reason()
+
+@ASG @ASG @ASG-INS-03
+Scenario: Reject assignment with reason over 500 characters (Unhappy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:30
+  Given an authenticated chief user                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task with a reason of 501 characters     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_with_a_reason_of_501_characters()
+  Then the response is 400                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And no assignment is stored in PostgreSQL for that worker                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.no_assignment_is_stored_in_postgresql_for_that_worker()
+
+@ASG @ASG @ASG-UPD-01
+Scenario: Update the reason of an existing assignment (Happy Path)     # src/test/resources/features/ec4/task-assignment-crud.feature:38
+  Given an authenticated chief user                                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project            # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                          # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo original" # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to "Motivo actualizado"          # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to(java.lang.String)
+  Then the response is 200                                             # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response reason is "Motivo actualizado"                      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is(java.lang.String)
+  And the assignment keeps the same task, worker and audit fields      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_keeps_the_same_task_worker_and_audit_fields()
+
+@ASG @ASG @ASG-UPD-02
+Scenario: Update assignment reason to empty uses default (Happy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:48
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project           # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo previo"  # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to an empty value               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to_an_empty_value()
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response reason is the default "Asignación de Personal"     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_the_default(java.lang.String)
+  And the assignment keeps the same task, worker and audit fields     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_keeps_the_same_task_worker_and_audit_fields()
+
+@ASG @ASG @ASG-UPD-03
+Scenario: Reject reason over 500 characters on update and preserve previous reason (Unhappy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:58
+  Given an authenticated chief user                                                               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                                                     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo vigente"                             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to a value of 501 characters                                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to_a_value_of_characters(int)
+  Then the response is 400                                                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And the assignment still has reason "Motivo vigente" in PostgreSQL                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_still_has_reason_in_postgresql(java.lang.String)
+
+@ASG @ASG @ASG-DEL-01
+Scenario: Revoke an existing assignment (Happy Path)        # src/test/resources/features/ec4/task-assignment-crud.feature:67
+  Given an authenticated chief user                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task()
+  When I revoke the worker's assignment from the task       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_revoke_the_workers_assignment_from_the_task()
+  Then the response is 204                                  # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_is_204()
+  And the assignment no longer exists in PostgreSQL         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_no_longer_exists_in_postgresql()
+
+@ASG @ASG @ASG-SEL-01
+Scenario: Consult an individual assignment by composite key (Happy Path)  # src/test/resources/features/ec4/task-assignment-crud.feature:76
+  Given an authenticated chief user                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo de consulta" # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I consult the assignment by task and worker                        # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_consult_the_assignment_by_task_and_worker()
+  Then the response is 200                                                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response shows the worker, task and reason                      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_shows_the_worker_task_and_reason()
+
+@ASG @ASG @ASG-SEL-02
+Scenario: List assignments of a task (Happy Path)           # src/test/resources/features/ec4/task-assignment-crud.feature:85
+  Given an authenticated chief user                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And two active workers exist                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.two_active_workers_exist()
+  And both workers are assigned to the task                 # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.both_workers_are_assigned_to_the_task()
+  When I list assignments of the task                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_list_assignments_of_the_task()
+  Then the response is 200                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the list contains both assignments                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_list_contains_both_assignments()
+
+19 Scenarios (19 passed)
+123 Steps (123 passed)
+0m10.553s

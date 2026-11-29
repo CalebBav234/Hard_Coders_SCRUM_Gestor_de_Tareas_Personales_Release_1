@@ -236,7 +236,7 @@ Resultado ASG: 9/9 aprobados, 0 fallos, 0 omitidos.
 | `assignment-dialog.spec.ts` | detalle, editar motivo, cancelar editar, confirmar/revocar, cancelar revocación, error al guardar, error al revocar, sin edición previa, no revoca sin confirmación | PASSED | `frontend/coverage/gestor-tareas/` + salida Vitest |
 | `wbs.service.spec.ts` | `getAssignment` (GET individual), `updateAssignment` (PUT con reason y con null) | PASSED | idem |
 
-Total Vitest (todas las specs, incluyendo las de Integrante 2): 23 archivos, 349 pruebas, 0 fallos.
+Total Vitest (todas las specs, incluyendo las de Integrante 2): 24 archivos, 359 pruebas, 0 fallos.
 
 ### 6.3 Pruebas complementarias Playwright E2E (Integrante 3)
 
@@ -293,18 +293,22 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 | Métrica | Cubiertas | Total | % | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
-| Statements | 3760 | 4045 | 92,95 % | ≥ 85 % | CUMPLE |
-| Branches | 1127 | 1273 | 88,53 % | ≥ 85 % | CUMPLE |
-| Functions | 567 | 649 | 87,37 % | ≥ 85 % | CUMPLE |
-| Lines | — | — | 94,05 % | ≥ 85 % | CUMPLE |
+| Statements | 3914 | 4210 | 92,96 % | ≥ 85 % | CUMPLE |
+| Branches | 1164 | 1310 | 88,85 % | ≥ 85 % | CUMPLE |
+| Functions | 581 | 669 | 86,84 % | ≥ 85 % | CUMPLE |
+| Lines | 3032 | 3218 | 94,22 % | ≥ 85 % | CUMPLE |
 
 ### 7.4 Capturas de cobertura
 
-**BLOQUEO documentado:** no fue posible crear capturas auténticas de los reportes HTML de JaCoCo ni Vitest porque las herramientas de navegador bloquean el protocolo `file://` y no se levantó un servidor HTTP local para servirlos. No existen `docs/EC4/evidencias/cobertura/jacoco-resumen.png` ni `vitest-resumen.png`. No se generaron gráficos ficticios ni imágenes decorativas.
+**Capturas de cobertura (generadas el 29/11/2026 desde los reportes HTML locales con Chromium headless):**
+
+- Backend JaCoCo: ![JaCoCo](../evidencias/cobertura/jacoco-resumen.png)
+- Frontend Vitest (v8/istanbul): ![Vitest](../evidencias/cobertura/vitest-resumen.png)
+- Ejecución Cucumber (19 escenarios, 123 pasos): ![Cucumber](../evidencias/bdd/cucumber-19-escenarios.png) — salida completa en `../evidencias/bdd/cucumber-salida-consola.txt`
 
 Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/site/jacoco/index.html` y `../../../frontend/coverage/gestor-tareas/index.html`.
 
-**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 349 pruebas Vitest y Statements 92,95 % / Lines 94,05 %.
+**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 359 pruebas Vitest y Statements 92,96 % / Lines 94,22 %.
 
 ---
 
@@ -318,7 +322,7 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 - El `PUT` de asignación modifica únicamente `reason`; `task_id`, `worker_user_id`, `assigned_at`, `assigned_by_user_id` son inmutables (verificado en `the_assignment_keeps_the_same_task_worker_and_audit_fields` y `CA-ASG-15`).
 - El motivo se normaliza: trim, null/vacío → `DEFAULT_REASON ("Asignación de Personal")`, máximo 500 caracteres (rechazo 400 si excede).
 - Reglas de autorización aplicadas: solo Jefe/Encargado del proyecto, trabajador activo, no autoasignación, proyecto abierto.
-- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 92,95 %, Branches 88,53 %, Functions 87,37 %, Lines 94,05 %).
+- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 92,96 %, Branches 88,85 %, Functions 86,84 %, Lines 94,22 %).
 
 ### 8.2 Lecciones aprendidas
 
