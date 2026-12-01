@@ -230,7 +230,7 @@ Resultado USR: 9/9 aprobados, 0 fallos, 0 omitidos.
 | `user-list.spec.ts` | Listado: carga, renderizado, vacío, error, navegación, desactivación, inactivo | PASSED | idem |
 | `user-edit.spec.ts` | Edición: carga, inexistente, guarda solo perfil, correo inválido, doble envío, cancelar, error | PASSED | idem |
 
-Total Vitest (todas las specs, incluyendo las de Integrante 3): 24 archivos, 373 pruebas, 0 fallos.
+Total Vitest (todas las specs, incluyendo las de Integrante 3): 24 archivos, 377 pruebas, 0 fallos.
 
 ### 6.3 Pruebas complementarias Playwright E2E (Integrante 2)
 
@@ -288,10 +288,10 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 | Métrica | Cubiertas | Total | % | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
-| Statements | 3968 | 4263 | 93,07 % | ≥ 85 % | CUMPLE |
-| Branches | 1207 | 1355 | 89,07 % | ≥ 85 % | CUMPLE |
-| Functions | 592 | 677 | 87,44 % | ≥ 85 % | CUMPLE |
-| Lines | 3081 | 3266 | 94,33 % | ≥ 85 % | CUMPLE |
+| Statements | 3979 | 4274 | 93,09 % | ≥ 85 % | CUMPLE |
+| Branches | 1207 | 1356 | 89,01 % | ≥ 85 % | CUMPLE |
+| Functions | 598 | 683 | 87,55 % | ≥ 85 % | CUMPLE |
+| Lines | 3090 | 3275 | 94,35 % | ≥ 85 % | CUMPLE |
 
 ### 7.4 Capturas de cobertura
 
@@ -303,7 +303,7 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/site/jacoco/index.html` y `../../../frontend/coverage/gestor-tareas/index.html`.
 
-**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 373 pruebas Vitest y Statements 93,07 % / Lines 94,33 %.
+**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 377 pruebas Vitest y Statements 93,09 % / Lines 94,35 %.
 
 ---
 
@@ -316,7 +316,7 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 - La desactivación lógica (`is_active = false`) de usuarios fue necesaria porque el rol de aplicación no tiene permiso `DELETE` en `app_user` y existen FK con ON DELETE RESTRICT.
 - Ninguna respuesta de usuario expone `password_hash`, `password` ni `token` (verificado en USR-SEL-01, USR-SEL-02 y helper `the_response_has_no_password_hash_password_or_token`).
 - El `PUT` de usuario ignora `is_chief`, `is_active`, `password_hash`, `password` (mass assignment rechazado).
-- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,07 %, Branches 89,07 %, Functions 87,44 %, Lines 94,33 %).
+- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,09 %, Branches 89,01 %, Functions 87,55 %, Lines 94,35 %).
 
 ### 8.2 Lecciones aprendidas
 

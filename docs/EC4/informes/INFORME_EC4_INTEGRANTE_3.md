@@ -236,7 +236,7 @@ Resultado ASG: 9/9 aprobados, 0 fallos, 0 omitidos.
 | `assignment-dialog.spec.ts` | detalle, editar motivo, cancelar editar, confirmar/revocar, cancelar revocación, error al guardar, error al revocar, sin edición previa, no revoca sin confirmación | PASSED | `frontend/coverage/gestor-tareas/` + salida Vitest |
 | `wbs.service.spec.ts` | `getAssignment` (GET individual), `updateAssignment` (PUT con reason y con null) | PASSED | idem |
 
-Total Vitest (todas las specs, incluyendo las de Integrante 2): 24 archivos, 373 pruebas, 0 fallos.
+Total Vitest (todas las specs, incluyendo las de Integrante 2): 24 archivos, 377 pruebas, 0 fallos.
 
 ### 6.3 Pruebas complementarias Playwright E2E (Integrante 3)
 
@@ -293,10 +293,10 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 | Métrica | Cubiertas | Total | % | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
-| Statements | 3968 | 4263 | 93,07 % | ≥ 85 % | CUMPLE |
-| Branches | 1207 | 1355 | 89,07 % | ≥ 85 % | CUMPLE |
-| Functions | 592 | 677 | 87,44 % | ≥ 85 % | CUMPLE |
-| Lines | 3081 | 3266 | 94,33 % | ≥ 85 % | CUMPLE |
+| Statements | 3979 | 4274 | 93,09 % | ≥ 85 % | CUMPLE |
+| Branches | 1207 | 1356 | 89,01 % | ≥ 85 % | CUMPLE |
+| Functions | 598 | 683 | 87,55 % | ≥ 85 % | CUMPLE |
+| Lines | 3090 | 3275 | 94,35 % | ≥ 85 % | CUMPLE |
 
 ### 7.4 Capturas de cobertura
 
@@ -308,7 +308,7 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/site/jacoco/index.html` y `../../../frontend/coverage/gestor-tareas/index.html`.
 
-**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 373 pruebas Vitest y Statements 93,07 % / Lines 94,33 %.
+**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 377 pruebas Vitest y Statements 93,09 % / Lines 94,35 %.
 
 ---
 
@@ -322,7 +322,7 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 - El `PUT` de asignación modifica únicamente `reason`; `task_id`, `worker_user_id`, `assigned_at`, `assigned_by_user_id` son inmutables (verificado en `the_assignment_keeps_the_same_task_worker_and_audit_fields` y `CA-ASG-15`).
 - El motivo se normaliza: trim, null/vacío → `DEFAULT_REASON ("Asignación de Personal")`, máximo 500 caracteres (rechazo 400 si excede).
 - Reglas de autorización aplicadas: solo Jefe/Encargado del proyecto, trabajador activo, no autoasignación, proyecto abierto.
-- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,07 %, Branches 89,07 %, Functions 87,44 %, Lines 94,33 %).
+- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,09 %, Branches 89,01 %, Functions 87,55 %, Lines 94,35 %).
 
 ### 8.2 Lecciones aprendidas
 
