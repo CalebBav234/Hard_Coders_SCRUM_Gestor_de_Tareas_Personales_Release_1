@@ -15,6 +15,7 @@
 Todas las rutas son **relativas desde `docs/EC4/evidencias/`**.  
 Los reportes de `backend/target/` y `frontend/coverage/` son artefactos locales de la ejecución del 26/11/2026, no versionados en Git (`.gitignore`); se citan por ruta relativa y no se copian aquí para evitar duplicar artefactos pesados.  
 Capturas de cobertura en `cobertura/jacoco-resumen.png` y `cobertura/vitest-resumen.png`; ejecución Cucumber en `bdd/cucumber-19-escenarios.png` y `bdd/cucumber-salida-consola.txt` (revalidación del 29/11/2026).
+Capturas de las **pruebas manuales** (login, PP-01, CRUD `app_user`, CRUD `task_assignment`, regresión), pruebas por API y verificación en BD en `capturas/`; el índice por caso y los hallazgos están en `capturas/README.md` (01/12/2026).
 
 ---
 
