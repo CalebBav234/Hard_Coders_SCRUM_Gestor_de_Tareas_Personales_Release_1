@@ -208,7 +208,7 @@ Idéntico a la tabla de la sección 4 (todos PASSED, 26/11/2026, comando `mvn te
 | Backend unitarias (Surefire) | ~343 | ~343 | ~343 | 0 | 0 | 0 | `backend/target/surefire-reports/` |
 | Backend integración (`PostgresIntegrationTest`) | 44 | 44 | 44 | 0 | 0 | 0 | `backend/target/surefire-reports/` |
 | Backend total (`mvn verify`) | 412 | 412 | 412 | 0 | 0 | 0 | `mvn verify` BUILD SUCCESS |
-| Frontend Vitest | 362 | 362 | 362 | 0 | 0 | 0 | `npx ng test --watch=false --coverage` |
+| Frontend Vitest | 373 | 373 | 373 | 0 | 0 | 0 | `npx ng test --watch=false --coverage` |
 | E2E Playwright Chromium | 25 | 25 | 25 | 0 | 0 | 0 | `npx playwright test --output <temp>` |
 
 No se contó ningún escenario dos veces por ejecución local y CI: no existe run real de GitHub Actions para esta rama. El workflow `.github/workflows/ec4-quality.yml` está definido (Etapa 5) pero no se ha disparado en GitHub (ver sección 9 y `docs/EC4/CI_EC4.md`). Todos los resultados son de **validación local**.
@@ -216,7 +216,7 @@ No se contó ningún escenario dos veces por ejecución local y CI: no existe ru
 ### 6.3 Pruebas complementarias
 
 - `PostgresIntegrationTest`: 44 pruebas de integración (CA-USR-01..22, CA-ASG-01..19), 0 fallos.
-- Vitest: 24 archivos, 362 pruebas, 0 fallos.
+- Vitest: 24 archivos, 373 pruebas, 0 fallos.
 - Playwright E2E: 6 specs, 25 pruebas (`auth` 6, `main-flow` 1, `task-assignment` 3, `validations` 3, `user-create` 4, `user-crud` 8), 0 fallos. Salida redirigida a directorio temporal para no sobrescribir `frontend/playwright-report/index.html` (archivo protegido, 20/11/2026).
 
 ---
@@ -257,10 +257,10 @@ Generados en validación local del 26/11/2026 sobre la rama `Refactor-E2` (códi
 
 | Métrica | Cubiertas | Total | % | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
-| Statements | 3903 | 4195 | 93,03 % | ≥ 85 % | CUMPLE |
-| Branches | 1162 | 1308 | 88,83 % | ≥ 85 % | CUMPLE |
-| Functions | 579 | 664 | 87,19 % | ≥ 85 % | CUMPLE |
-| Lines | 3021 | 3205 | 94,25 % | ≥ 85 % | CUMPLE |
+| Statements | 3968 | 4263 | 93,07 % | ≥ 85 % | CUMPLE |
+| Branches | 1207 | 1355 | 89,07 % | ≥ 85 % | CUMPLE |
+| Functions | 592 | 677 | 87,44 % | ≥ 85 % | CUMPLE |
+| Lines | 3081 | 3266 | 94,33 % | ≥ 85 % | CUMPLE |
 
 Todas las métricas superan el umbral del 85 %.
 
@@ -276,7 +276,7 @@ Reportes de origen (rutas relativas desde `docs/EC4/`):
 - JaCoCo: `../../backend/target/site/jacoco/index.html` (`jacoco.csv`, `jacoco.xml`)
 - Vitest: `../../frontend/coverage/gestor-tareas/index.html` (`coverage-final.json`, `clover.xml`)
 
-**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 362 pruebas Vitest y Statements 93,03 % / Lines 94,25 %.
+**Cobertura de código vs cantidad de pruebas:** la cobertura mide fracción de código de producción ejecutado, no el número de pruebas. Backend: 412 pruebas y JaCoCo LINE 95,14 % / BRANCH 85,26 %. Frontend: 373 pruebas Vitest y Statements 93,07 % / Lines 94,33 %.
 
 ---
 
@@ -286,8 +286,8 @@ Reportes de origen (rutas relativas desde `docs/EC4/`):
 
 - Los 19 escenarios BDD planificados se ejecutaron y aprobaron (19/19, 123 pasos, 0 fallos) como pruebas de integración reales contra API Spring Boot y PostgreSQL `gestor_tareas_test`.
 - El CRUD completo de `app_user` y `task_assignment` quedó implementado en backend y frontend, sin añadir funcionalidades ajenas al sistema.
-- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,03 %, Branches 88,83 %, Functions 87,19 %, Lines 94,25 %).
-- 412 pruebas backend, 362 pruebas frontend y 25 pruebas E2E Playwright pasaron sin fallos en la validación local del 26/11/2026.
+- Cobertura por encima del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,07 %, Branches 89,07 %, Functions 87,44 %, Lines 94,33 %).
+- 412 pruebas backend, 373 pruebas frontend y 25 pruebas E2E Playwright pasaron sin fallos en la validación local del 26/11/2026.
 - La desactivación lógica (`is_active = false`) de usuarios fue necesaria por falta de permiso `DELETE` del rol `gestor_tareas_app` y FK con ON DELETE RESTRICT.
 - No existe run real de GitHub Actions: el workflow `.github/workflows/ec4-quality.yml` está definido y validado sintácticamente, pero no se ha disparado en GitHub.
 

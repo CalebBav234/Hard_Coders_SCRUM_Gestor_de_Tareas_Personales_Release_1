@@ -319,10 +319,10 @@ Responsable general de consolidación; detalle en `BASE_DOCUMENTAL_EC4.md` secci
 
 | Métrica | % | Umbral | Estado |
 |---|---:|---:|---|
-| Statements | 93,03 % | ≥ 85 % | CUMPLE |
-| Branches | 88,83 % | ≥ 85 % | CUMPLE |
-| Functions | 87,19 % | ≥ 85 % | CUMPLE |
-| Lines | 94,25 % | ≥ 85 % | CUMPLE |
+| Statements | 93,07 % | ≥ 85 % | CUMPLE |
+| Branches | 89,07 % | ≥ 85 % | CUMPLE |
+| Functions | 87,44 % | ≥ 85 % | CUMPLE |
+| Lines | 94,33 % | ≥ 85 % | CUMPLE |
 
 ### 7.5 Capturas de cobertura
 
