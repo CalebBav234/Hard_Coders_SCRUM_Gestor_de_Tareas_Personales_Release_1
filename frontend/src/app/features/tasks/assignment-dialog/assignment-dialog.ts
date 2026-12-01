@@ -1,14 +1,15 @@
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssignmentDto } from '../../../core/models/api';
 import { UserSummary } from '../../../core/models/project';
+import { AuthService } from '../../../core/auth/auth.service';
 import { WbsService } from '../../../core/services/wbs.service';
 
 @Component({
   selector: 'app-assignment-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule],
   template: `<div class="assignment-overlay" (click)="$event.target === $event.currentTarget && close()">
 
   <dialog
@@ -65,7 +66,7 @@ import { WbsService } from '../../../core/services/wbs.service';
             </div>
             <div class="assignment-detail-field">
               <label>Fecha de asignación</label>
-              <span>{{ viewingAssignment.assignedAt | date:'short' }}</span>
+              <span>{{ formatDate(viewingAssignment.assignedAt) }}</span>
             </div>
             <div class="assignment-detail-field">
               <label>Motivo</label>
@@ -183,7 +184,7 @@ import { WbsService } from '../../../core/services/wbs.service';
                     <button
                       type="button"
                       class="btn-unassign"
-                      (click)="unassign(assignment)"
+                      (click)="confirmRevoke(assignment)"
                       [disabled]="saving || deleting"
                     >
                       Retirar
@@ -586,6 +587,7 @@ import { WbsService } from '../../../core/services/wbs.service';
 })
 export class AssignmentDialog implements OnInit {
   private readonly wbs = inject(WbsService);
+  private readonly auth = inject(AuthService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   @Input({ required: true }) taskId!: number;
@@ -615,12 +617,6 @@ export class AssignmentDialog implements OnInit {
   editReason = '';
   /** Asignación pendiente de confirmación de revocación. */
   confirmingAssignment: AssignmentDto | null = null;
-
-  /** Trabajadores que todavía no están asignados a esta tarea. */
-  get availableWorkerss(): UserSummary[] {
-    const assigned = new Set(this.assignments.map((assignment) => assignment.workerUserId));
-    return this.workers.filter((worker) => !assigned.has(worker.userId));
-  }
 
   // ==========================================
   // FILTRO PARA EL SELECTOR
@@ -668,10 +664,14 @@ export class AssignmentDialog implements OnInit {
     });
   }
 
-  /** Trabajadores que todavía no están asignados a esta tarea. */
+  /**
+   * Trabajadores que todavía no están asignados a esta tarea. Se excluye al usuario de la sesión:
+   * el backend rechaza la auto-asignación (AC-US2.3-03), así que no se ofrece en el selector.
+   */
   get availableWorkers(): UserSummary[] {
     const assigned = new Set(this.assignments.map((assignment) => assignment.workerUserId));
-    return this.workers.filter((worker) => !assigned.has(worker.userId));
+    const selfId = this.auth.user()?.userId;
+    return this.workers.filter((worker) => !assigned.has(worker.userId) && worker.userId !== selfId);
   }
 
   assign(): void {
@@ -806,28 +806,9 @@ export class AssignmentDialog implements OnInit {
     });
   }
 
-  /** Alias de revoke() mantenido para compatibilidad con pruebas existentes. */
-  unassign(assignment: AssignmentDto): void {
-    if (this.saving || this.deleting) {
-      return;
-    }
-    this.saving = true;
-    this.error = null;
-    this.success = null;
-    this.wbs.unassign(this.taskId, assignment.workerUserId).subscribe({
-      next: () => {
-        this.saving = false;
-        this.success = `Asignación de ${assignment.workerName} retirada.`;
-        this.loadAssignments();
-        this.changed.emit();
-        this.changeDetector.markForCheck();
-      },
-      error: (err) => {
-        this.saving = false;
-        this.error = assignmentError(err, 'No se pudo retirar la asignación.');
-        this.changeDetector.markForCheck();
-      },
-    });
+  /** Fecha legible en español (misma convención que proyectos e historial). */
+  formatDate(value: string): string {
+    return new Intl.DateTimeFormat('es-BO', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
   }
 
   close(): void {

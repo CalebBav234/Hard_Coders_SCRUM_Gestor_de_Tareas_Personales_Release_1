@@ -73,7 +73,7 @@ import { WbsService } from '../../../core/services/wbs.service';
 </ng-template>
 `,
   styles: [`/* US3.3 — árbol de progreso en cascada.
-   La barra reutiliza la forma de .progress-bar de task-list.css pero conScope propio. */
+   La barra reutiliza la forma de .progress-bar de los estilos de task-list.ts pero con scope propio. */
 
 .progress-panel {
   display: flex;
