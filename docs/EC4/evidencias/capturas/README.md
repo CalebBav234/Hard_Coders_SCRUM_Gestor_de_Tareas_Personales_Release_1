@@ -6,7 +6,7 @@
 
 Datos creados para las pruebas (prefijo `MANUAL-`): proyecto `MANUAL-Proyecto EC4 Evidencias` → `MANUAL-Etapa` → `MANUAL-Actividad` → `MANUAL-Tarea` → `MANUAL-Subtarea`; usuarios `maria.nueva@gestor.local` (creada como Ana, id 16) y `luis.manual@gestor.local` (id 17, desactivado).
 
-**Resultado global: 39 casos ejecutados (incluidos los extra), 38 aprobados y 1 aprobado en parte (T-03b, ver H-02).** Se registraron **2 hallazgos funcionales** (H-01, H-02) y 3 observaciones menores (ver al final). Los 19 escenarios BDD tienen su caso manual equivalente y todos se comportan como el escenario.
+**Resultado global: 39 casos ejecutados (incluidos los extra).** En la primera pasada aprobaron 38 y T-03b pasó solo en parte. Se registraron **2 hallazgos funcionales** (H-01, H-02) y 3 observaciones. H-01, H-02, O-02 y O-03 se **corrigieron el mismo día** y se volvieron a verificar en la app (capturas `*_corregido_*`), con lo que quedan **39/39 aprobados**. Los 19 escenarios BDD tienen su caso manual equivalente y todos se comportan como el escenario.
 
 ## 1. Autenticación
 
@@ -56,13 +56,13 @@ Datos creados para las pruebas (prefijo `MANUAL-`): proyecto `MANUAL-Proyecto EC
 | T-01 | ASG-INS-01 | `04_T-01a_asignar_pedro_motivo_con_espacios.png`, `04_T-01b_pedro_asignado_motivo_sin_espacios.png` | ✅ `"  Experiencia en cimentación  "` se guarda sin los espacios sobrantes |
 | T-02 | ASG-INS-02 | `04_T-02_luis_asignado_motivo_por_defecto.png` | ✅ Con motivo vacío se guarda "Asignación de Personal" |
 | T-03 | ASG-INS-03 | `04_T-03_motivo_501_cortado_a_500.png` | ✅ La UI corta el texto a 500 caracteres; el backend responde 400 (ver `06_api_pruebas_sec6.txt`) |
-| T-03b | extra | (ver H-02) | ✅ Ni los usuarios inactivos ni Luis MANUAL-Gómez aparecen · ⚠️ el propio Jefe sí aparece |
+| T-03b | extra | `04_H-02_corregido_jefe_no_aparece_como_asignable.png` | ✅ No aparecen los usuarios inactivos (Iván Soto, Luis MANUAL-Gómez) ni el propio usuario (tras corregir H-02) |
 | T-04 | ASG-SEL-02 | `04_T-04_listado_asignaciones.png` | ✅ Lista con trabajador, "asignado por" y motivo (la fecha se ve en el detalle) |
-| T-05 | ASG-SEL-01 | `04_T-05_detalle_asignacion.png` | ✅ Trabajador, asignado por, fecha y motivo |
+| T-05 | ASG-SEL-01 | `04_T-05_detalle_asignacion.png` | ✅ Trabajador, asignado por, fecha (`1 dic de 2026, 8:11 a. m.`, tras corregir O-02) y motivo |
 | T-06 | ASG-UPD-01 | `04_T-06a_editar_motivo.png`, `04_T-06b_motivo_actualizado_fecha_igual.png` | ✅ PUT 200, motivo nuevo; fecha y "asignado por" sin cambios |
 | T-07 | ASG-UPD-02 | `04_T-07_motivo_vacio_vuelve_a_defecto.png` | ✅ Con motivo vacío vuelve a "Asignación de Personal" |
 | T-08 | ASG-UPD-03 | `04_T-08_editar_motivo_501_cortado_a_500.png` | ✅ La UI corta a 500; el backend responde 400 y conserva el motivo anterior (API) |
-| T-09 | ASG-DEL-01 | `04_T-09a_confirmar_retiro.png`, `04_T-09b_luis_retirado.png` | ✅ "¿Retirar esta asignación?" y luego la asignación desaparece; el contador baja a 1 |
+| T-09 | ASG-DEL-01 | `04_T-09a_confirmar_retiro.png`, `04_T-09b_luis_retirado.png`, `04_H-01_corregido_1..3_*.png` | ✅ "¿Retirar esta asignación?" y luego la asignación desaparece; el contador baja a 1. Tras corregir H-01, el botón del listado también pide confirmación |
 | T-09b | extra | `04_T-09c_tras_recarga_sigue_retirado.png` | ✅ Tras recargar sigue retirada |
 | T-10 | extra | `04_T-10_personal_ve_tarea_sin_boton_asignar.png` | ✅ Personal ve la tarea asignada sin el botón 👥 Asignar |
 
@@ -81,10 +81,12 @@ Datos creados para las pruebas (prefijo `MANUAL-`): proyecto `MANUAL-Proyecto EC
 
 ## Hallazgos
 
-| ID | Caso | Qué pasó | Esperado | Severidad | Evidencia |
-|---|---|---|---|---|---|
-| H-01 | T-09 | En el listado de asignaciones, el botón **Retirar** borra la asignación al instante (DELETE 204) **sin confirmación**. La confirmación solo aparece entrando por *Ver detalle → Retirar asignación*. | Que todo retiro pida confirmación | Media | `04_H-01a_*.png`, `04_H-01b_*.png` |
-| H-02 | T-03b | El selector "Trabajador" ofrece al propio usuario logueado ("Julia Mendoza (Jefe)"). El backend lo rechaza con 403 "No puedes asignarte trabajo a ti mismo". | Que el propio usuario no aparezca como asignable | Baja | `04_H-02_*.png` |
-| O-01 | — | La BD de desarrollo tiene usuarios y proyectos sobrantes de corridas e2e anteriores ("Dup User" ×5, "Usuario E2E Prueba Cinco" ×5, "Proyecto UI …"), y aparecen en las capturas. | BD de desarrollo limpia | Baja (datos) | `03_U-04_*.png` |
-| O-02 | T-05 | La fecha del detalle se muestra en formato inglés (`12/1/26, 8:11 AM`): el `DatePipe` usa el locale `en-US`. | Formato `dd/MM/yyyy HH:mm` | Cosmética | `04_T-05_*.png` |
-| O-03 | — | Código muerto: `assignment-dialog.html` y `task-list.html` no se usan porque los componentes tienen template inline; además existe el getter duplicado con errata `availableWorkerss`. | Eliminar código no usado | Cosmética | — |
+| ID | Caso | Qué pasó | Esperado | Severidad | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| H-01 | T-09 | En el listado de asignaciones, el botón **Retirar** borraba la asignación al instante (DELETE 204) **sin confirmación**. La confirmación solo aparecía entrando por *Ver detalle → Retirar asignación*. | Que todo retiro pida confirmación | Media | ✅ **Corregido:** el botón del listado abre la misma confirmación; se eliminó el método `unassign()`, que borraba directo. Hay un test nuevo y la verificación en la app: la confirmación aparece, *Cancelar* no envía DELETE y *Confirmar retiro* devuelve 204 | Antes: `04_H-01_antes_*.png` · Después: `04_H-01_corregido_1..3_*.png` |
+| H-02 | T-03b | El selector "Trabajador" ofrecía al propio usuario logueado ("Julia Mendoza (Jefe)") y el backend lo rechazaba con 403 "No puedes asignarte trabajo a ti mismo". | Que el propio usuario no aparezca como asignable | Baja | ✅ **Corregido:** `availableWorkers` excluye al usuario de la sesión (`AuthService.user()`). Test nuevo y verificado en la app | Antes: `04_H-02_antes_*.png` · Después: `04_H-02_corregido_*.png` |
+| O-01 | — | La BD de desarrollo tiene usuarios y proyectos sobrantes de corridas e2e anteriores ("Dup User" ×5, "Usuario E2E Prueba Cinco" ×5, "Proyecto UI …"), y aparecen en las capturas. | BD de desarrollo limpia | Baja (datos) | ⏸ **Abierto:** son datos, no código. Vienen de los e2e `main-flow`, `task-assignment` y `validations`, que usan las credenciales de la BD de desarrollo (a diferencia de `user-crud`, que usa `gestor_tareas_test`) | `03_U-04_*.png` |
+| O-02 | T-05 | La fecha del detalle se mostraba en formato inglés (`12/1/26, 8:11 AM`) porque el `DatePipe` usaba el locale `en-US`. | Formato en español | Cosmética | ✅ **Corregido:** se usa `Intl.DateTimeFormat('es-BO')`, igual que en proyectos e historial | `04_T-05_detalle_asignacion.png` |
+| O-03 | — | Código muerto: `assignment-dialog.html/.css` y `task-list.html/.css` (más un `.issue2-backup`) no se usaban porque los componentes tienen template y estilos inline; además existía el getter duplicado con errata `availableWorkerss`. | Eliminar código no usado | Cosmética | ✅ **Corregido:** archivos y getter eliminados | — |
+
+**Verificación tras las correcciones (01/12/2026):** `ng test --coverage` da 24 archivos y **362 pruebas** (359 + 3 de regresión), con cobertura St 93,03 % · Br 88,83 % · Fu 87,19 % · Li 94,25 % (todas ≥ 85 %). `npm run build` termina OK. El backend no cambió (412 pruebas, JaCoCo LINE 95,14 % / BRANCH 85,26 %).

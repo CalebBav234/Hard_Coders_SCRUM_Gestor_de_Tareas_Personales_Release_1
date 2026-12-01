@@ -40,7 +40,7 @@ Capturas de las **pruebas manuales** (login, PP-01, CRUD `app_user`, CRUD `task_
 | E-15 | JaCoCo index HTML | `backend/target/site/jacoco/index.html` | 26/11/2026 | Cobertura backend: LINE 95,14 %, BRANCH 85,26 % | `../../backend/target/site/jacoco/index.html` | No versionado (`.gitignore`) | Local |
 | E-16 | JaCoCo CSV | `backend/target/site/jacoco/jacoco.csv` | 26/11/2026 | Datos fuente de métricas JaCoCo (167 clases) | `../../backend/target/site/jacoco/jacoco.csv` | No versionado (`.gitignore`) | Local |
 | E-17 | JaCoCo XML | `backend/target/site/jacoco/jacoco.xml` | 26/11/2026 | Reporte XML JaCoCo | `../../backend/target/site/jacoco/jacoco.xml` | No versionado (`.gitignore`) | Local |
-| E-18 | Vitest coverage index HTML | `frontend/coverage/gestor-tareas/index.html` | 26/11/2026 | Cobertura frontend: St 92,96 %, Br 88,85 %, Fu 86,84 %, Li 94,22 % | `../../frontend/coverage/gestor-tareas/index.html` | No versionado (`.gitignore`) | Local |
+| E-18 | Vitest coverage index HTML | `frontend/coverage/gestor-tareas/index.html` | 26/11/2026 | Cobertura frontend: St 93,03 %, Br 88,83 %, Fu 87,19 %, Li 94,25 % | `../../frontend/coverage/gestor-tareas/index.html` | No versionado (`.gitignore`) | Local |
 | E-19 | Vitest coverage JSON | `frontend/coverage/gestor-tareas/coverage-final.json` | 26/11/2026 | Datos fuente de métricas Vitest (29 archivos) | `../../frontend/coverage/gestor-tareas/coverage-final.json` | No versionado (`.gitignore`) | Local |
 | E-20 | Vitest clover XML | `frontend/coverage/gestor-tareas/clover.xml` | 26/11/2026 | Reporte cobertura XML (formato Clover) | `../../frontend/coverage/gestor-tareas/clover.xml` | No versionado (`.gitignore`) | Local |
 | E-21 | Playwright report histórico | `frontend/playwright-report/index.html` | 20/11/2026 | Reporte E2E histórico preservado (no regenerado en esta etapa) | `../../frontend/playwright-report/index.html` | 565.912 bytes, sin modificar, protegido | Local |
@@ -56,7 +56,7 @@ Capturas de las **pruebas manuales** (login, PP-01, CRUD `app_user`, CRUD `task_
 | E-31 | Informe Integrante 2 | `docs/EC4/informes/INFORME_EC4_INTEGRANTE_2.md` | 26/11/2026 | Informe individual Integrante 2 | `informes/INFORME_EC4_INTEGRANTE_2.md` | Versionado en Git | Local |
 | E-32 | Informe Integrante 3 | `docs/EC4/informes/INFORME_EC4_INTEGRANTE_3.md` | 26/11/2026 | Informe individual Integrante 3 | `informes/INFORME_EC4_INTEGRANTE_3.md` | Versionado en Git | Local |
 | E-33 | Captura JaCoCo | `cobertura/jacoco-resumen.png` | 29/11/2026 | LINE 95,14 % (2820/2964), BRANCH 85,26 % (642/753) | `evidencias/cobertura/jacoco-resumen.png` | Versionado en Git | Local |
-| E-34 | Captura Vitest | `cobertura/vitest-resumen.png` | 29/11/2026 | St 92,96 %, Br 88,85 %, Fu 86,84 %, Li 94,22 % (359 pruebas) | `evidencias/cobertura/vitest-resumen.png` | Versionado en Git | Local |
+| E-34 | Captura Vitest | `cobertura/vitest-resumen.png` | 01/12/2026 | St 93,03 %, Br 88,83 %, Fu 87,19 %, Li 94,25 % (362 pruebas) | `evidencias/cobertura/vitest-resumen.png` | Versionado en Git | Local |
 | E-35 | Captura y log Cucumber | `bdd/cucumber-19-escenarios.png`, `bdd/cucumber-salida-consola.txt` | 29/11/2026 | 19 Scenarios (19 passed), 123 Steps (123 passed) | `evidencias/bdd/` | Versionado en Git | Local |
 
 ---

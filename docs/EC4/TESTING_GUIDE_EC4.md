@@ -127,13 +127,13 @@ npx ng test --watch=false --coverage
 
 **Qué hace:** Vitest 4.1.12 con proveedor de cobertura v8 (`@vitest/coverage-v8`). Umbrales en `frontend/vitest.config.ts`: Statements/Branches/Functions/Lines ≥ 85 %.
 
-**Resultado esperado:** `Test Files  24 passed (24)`, `Tests  359 passed (359)`, cobertura por encima del 85 % en las 4 métricas.
+**Resultado esperado:** `Test Files  24 passed (24)`, `Tests  362 passed (362)`, cobertura por encima del 85 % en las 4 métricas.
 
 **Valores verificados en esta entrega:**
-- Statements: 92,96 %
-- Branches: 88,85 %
-- Functions: 86,84 %
-- Lines: 94,22 %
+- Statements: 93,03 %
+- Branches: 88,83 %
+- Functions: 87,19 %
+- Lines: 94,25 %
 
 ### 2.2 Ejecutar pruebas Vitest sin cobertura (más rápido)
 
@@ -244,7 +244,7 @@ npx playwright test --output <directorio temporal>
 
 **Resultado global esperado:**
 - Backend: 412 pruebas, 0 fallos, JaCoCo ≥ 85 %
-- Frontend: 359 pruebas Vitest, 0 fallos, cobertura ≥ 85 %, build SUCCESS
+- Frontend: 362 pruebas Vitest, 0 fallos, cobertura ≥ 85 %, build SUCCESS
 - E2E: 25 pruebas Playwright, 0 fallos
 
 ---

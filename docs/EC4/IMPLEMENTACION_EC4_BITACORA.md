@@ -482,7 +482,7 @@ MCP-USR-05, 06, 08, 09, 10, 11, 14, 15, 16, 17 cubiertas por Playwright Test E2E
 |---|---|
 | `Map.of("reason", null)` lanza NPE en tests BDD | Usado `LinkedHashMap` con `put("reason", null)` para enviar motivo nulo. |
 | `Map.of("reason", "")` en `putAssignmentReason` funciona correctamente | String vacío permitido; dominio normaliza a `DEFAULT_REASON`. |
-| `availableWorkerss` getter con typo en template | Mantenido por compatibilidad; `filteredAvailableWorkers` usado en `<select>`. |
+| `availableWorkerss` getter con typo en template | Eliminado el 01/12/2026 (código muerto detectado en las pruebas manuales, O-03); `filteredAvailableWorkers` usado en `<select>`. |
 | Playwright MCP herramientas no invocables desde agente | Documentado como BLOCKED. Playwright Test E2E pasa en Chromium real (3/3). |
 | `assignment-empty` sincronización en E2E | Verificado mediante BDD (9/9) y Vitest (345 tests). E2E verifica creación/actualización/persistencia directamente. |
 
