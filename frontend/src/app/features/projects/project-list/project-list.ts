@@ -7,7 +7,7 @@ import {
   Project,
   ProjectStatusName,
   formatBob,
-  formatMinutes,
+  formatDays,
 } from '../../../core/models/project';
 import { ProjectService, apiErrorMessage } from '../../../core/services/project.service';
 import { DelegationDialog } from '../delegation-dialog/delegation-dialog';
@@ -74,7 +74,7 @@ type Dialog =
           <div><dt>Encargado</dt><dd>{{ project.manager.fullName }}</dd></div>
           <div><dt>Presupuesto</dt><dd>{{ formatBob(project.budgetBob) }}</dd></div>
           <div><dt>Asignado a tareas</dt><dd>{{ formatBob(project.allocatedBudgetBob) }}</dd></div>
-          <div><dt>Duración estimada</dt><dd>{{ formatMinutes(project.estimatedDurationMinutes) }}</dd></div>
+          <div><dt>Duración estimada</dt><dd>{{ formatDays(project.estimatedDurationMinutes) }}</dd></div>
           <div><dt>Revisión del plan</dt><dd>{{ project.currentRevision }}</dd></div>
         </dl>
 
@@ -122,7 +122,7 @@ type Dialog =
             @for (revision of revisions(project.projectId); track revision.revisionNumber) {
               <li>
                 <strong>Rev. {{ revision.revisionNumber }}</strong> · {{ formatBob(revision.budgetBob) }} ·
-                {{ formatMinutes(revision.estimatedDurationMinutes) }}
+                {{ formatDays(revision.estimatedDurationMinutes) }}
                 <span>{{ revision.reason }}</span>
                 <small>{{ revision.changedBy.fullName }} — {{ formatDate(revision.changedAt) }}</small>
               </li>
@@ -346,7 +346,7 @@ export class ProjectList implements OnInit {
 
   readonly statusLabels = PROJECT_STATUS_LABELS;
   readonly formatBob = formatBob;
-  readonly formatMinutes = formatMinutes;
+  readonly formatDays = formatDays;
 
   /** Proyecto sobre el que actúa el diálogo abierto (nulo al crear). */
   get dialogProject(): Project | null {

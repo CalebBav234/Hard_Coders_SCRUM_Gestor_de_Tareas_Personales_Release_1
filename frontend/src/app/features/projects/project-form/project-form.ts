@@ -1,6 +1,14 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Project, UserSummary, formatMinutes } from '../../../core/models/project';
+import {
+  MAX_PROJECT_DAYS,
+  Project,
+  UserSummary,
+  WORKDAY_MINUTES,
+  daysToMinutes,
+  filterUsers,
+  formatMinutes,
+} from '../../../core/models/project';
 import { ProjectService, apiErrorMessage } from '../../../core/services/project.service';
 
 /**
@@ -28,10 +36,21 @@ import { ProjectService, apiErrorMessage } from '../../../core/services/project.
 
     @if (!isEdit) {
       <div class="gt-field">
+        <label for="project-manager-search">Buscar encargado</label>
+        <input
+          id="project-manager-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Escribe un nombre o correo…"
+          [value]="managerSearch"
+          (input)="onManagerSearch($any($event.target).value)"
+        />
         <label for="project-manager">Encargado</label>
         <select id="project-manager" formControlName="managerUserId">
-          <option [value]="0" disabled>Selecciona un encargado</option>
-          @for (manager of managers; track manager.userId) {
+          <option [value]="0" disabled>
+            {{ managerSearch && filteredManagers.length === 0 ? 'Sin coincidencias' : 'Selecciona un encargado' }}
+          </option>
+          @for (manager of filteredManagers; track manager.userId) {
             <option [value]="manager.userId">{{ manager.fullName }}{{ manager.chief ? ' (Jefe)' : '' }}</option>
           }
         </select>
@@ -49,9 +68,16 @@ import { ProjectService, apiErrorMessage } from '../../../core/services/project.
           }
         </div>
         <div class="gt-field">
-          <label for="project-duration">Duración estimada (minutos)</label>
-          <input id="project-duration" type="number" min="0" step="1" formControlName="estimatedDurationMinutes" />
-          <small class="gt-field-hint">≈ {{ formatMinutes(form.controls.estimatedDurationMinutes.value) }}</small>
+          <label for="project-duration">Duración estimada (días)</label>
+          <input id="project-duration" type="number" min="0" [max]="maxDays" step="0.5" formControlName="estimatedDurationDays" />
+          @if (form.controls.estimatedDurationDays.touched && form.controls.estimatedDurationDays.invalid) {
+            <small class="gt-field-error">Entre 0 y {{ maxDays }} días, con hasta 2 decimales.</small>
+          } @else {
+            <small class="gt-field-hint">
+              ≈ {{ formatMinutes(toMinutes(form.controls.estimatedDurationDays.value)) }} de trabajo
+              (jornada de {{ workdayHours }} h)
+            </small>
+          }
         </div>
       </div>
 
@@ -88,7 +114,10 @@ export class ProjectForm implements OnInit {
     description: ['', Validators.maxLength(2000)],
     managerUserId: [0, Validators.min(1)],
     budgetBob: [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d{1,13}(\.\d{1,2})?$/)]],
-    estimatedDurationMinutes: [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
+    estimatedDurationDays: [
+      0,
+      [Validators.required, Validators.min(0), Validators.max(MAX_PROJECT_DAYS), Validators.pattern(/^\d+(\.\d{1,2})?$/)],
+    ],
     reason: ['', Validators.maxLength(300)],
   });
 
@@ -96,6 +125,24 @@ export class ProjectForm implements OnInit {
   saving = false;
   error: string | null = null;
   readonly formatMinutes = formatMinutes;
+  readonly toMinutes = daysToMinutes;
+  readonly maxDays = MAX_PROJECT_DAYS;
+  readonly workdayHours = WORKDAY_MINUTES / 60;
+  managerSearch = '';
+
+  /** Encargados que coinciden con la búsqueda (conserva el ya elegido). */
+  get filteredManagers(): UserSummary[] {
+    return filterUsers(this.managers, this.managerSearch, this.form.controls.managerUserId.value);
+  }
+
+  /** Filtra el desplegable; si queda un único candidato y no hay ninguno elegido, lo selecciona. */
+  onManagerSearch(term: string): void {
+    this.managerSearch = term;
+    const matches = this.filteredManagers;
+    if (Number(this.form.controls.managerUserId.value) < 1 && matches.length === 1) {
+      this.form.controls.managerUserId.setValue(matches[0].userId);
+    }
+  }
 
   get isEdit(): boolean {
     return this.project !== null;
@@ -139,7 +186,7 @@ export class ProjectForm implements OnInit {
           description,
           managerUserId: Number(value.managerUserId),
           budgetBob: Number(value.budgetBob),
-          estimatedDurationMinutes: Number(value.estimatedDurationMinutes),
+          estimatedDurationMinutes: daysToMinutes(value.estimatedDurationDays),
           reason: value.reason.trim() === '' ? null : value.reason.trim(),
         });
     request.subscribe({

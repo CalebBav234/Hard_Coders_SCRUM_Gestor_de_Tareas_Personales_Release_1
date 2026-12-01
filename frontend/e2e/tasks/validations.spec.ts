@@ -92,11 +92,13 @@ test.describe('Validaciones y casos negativos priorizados EC3', () => {
     await page.locator('#project-description').fill('Desc E2E');
     await page.locator('#project-manager').selectOption({ index: 1 });
     await page.locator('#project-budget').fill('1000');
-    await page.locator('#project-duration').fill('480');
+    // La duración se captura en días (jornada de 8 h) y se envía en minutos.
+    await page.locator('#project-duration').fill('15');
     const respP = page.waitForResponse(r => r.url().includes('/api/projects') && r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Crear proyecto' }).click();
     const resp = await respP;
     expect(resp.status()).toBe(201);
+    expect((await resp.json()).estimatedDurationMinutes).toBe(7200);
     await expect(page.getByRole('heading', { name })).toBeVisible({ timeout: 15000 });
   });
 });

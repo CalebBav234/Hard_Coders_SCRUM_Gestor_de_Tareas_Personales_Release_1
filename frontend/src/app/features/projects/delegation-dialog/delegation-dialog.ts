@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Project, UserSummary } from '../../../core/models/project';
+import { Project, UserSummary, filterUsers } from '../../../core/models/project';
 import { ProjectService, apiErrorMessage } from '../../../core/services/project.service';
 
 /** US1.2 — el Jefe delega o reasigna el Encargado; la delegación queda en el historial del plan. */
@@ -13,10 +13,22 @@ import { ProjectService, apiErrorMessage } from '../../../core/services/project.
     <p class="gt-field-hint">Encargado actual: <strong>{{ project.manager.fullName }}</strong></p>
 
     <div class="gt-field">
+      <label for="delegate-manager-search">Buscar usuario</label>
+      <input
+        id="delegate-manager-search"
+        type="search"
+        autocomplete="off"
+        placeholder="Escribe un nombre o correo…"
+        [value]="search"
+        [disabled]="loading"
+        (input)="onSearch($any($event.target).value)"
+      />
       <label for="delegate-manager">Nuevo Encargado</label>
       <select id="delegate-manager" formControlName="managerUserId" [attr.aria-busy]="loading">
-        <option [value]="0" disabled>{{ loading ? 'Cargando usuarios…' : 'Selecciona un usuario activo' }}</option>
-        @for (candidate of candidates; track candidate.userId) {
+        <option [value]="0" disabled>
+          {{ loading ? 'Cargando usuarios…' : (search && filteredCandidates.length === 0 ? 'Sin coincidencias' : 'Selecciona un usuario activo') }}
+        </option>
+        @for (candidate of filteredCandidates; track candidate.userId) {
           <option [value]="candidate.userId">{{ candidate.fullName }}{{ candidate.chief ? ' (Jefe)' : '' }}</option>
         }
       </select>
@@ -61,6 +73,7 @@ export class DelegationDialog implements OnInit {
   });
 
   candidates: UserSummary[] = [];
+  search = '';
   loading = true;
   saving = false;
   error: string | null = null;
@@ -78,6 +91,20 @@ export class DelegationDialog implements OnInit {
         this.changeDetector.markForCheck();
       },
     });
+  }
+
+  /** Candidatos que coinciden con la búsqueda (conserva el ya elegido). */
+  get filteredCandidates(): UserSummary[] {
+    return filterUsers(this.candidates, this.search, this.form.controls.managerUserId.value);
+  }
+
+  /** Filtra el desplegable; si queda un único candidato y no hay ninguno elegido, lo selecciona. */
+  onSearch(term: string): void {
+    this.search = term;
+    const matches = this.filteredCandidates;
+    if (Number(this.form.controls.managerUserId.value) < 1 && matches.length === 1) {
+      this.form.controls.managerUserId.setValue(matches[0].userId);
+    }
   }
 
   save(): void {
