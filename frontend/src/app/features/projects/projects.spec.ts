@@ -907,18 +907,54 @@ describe('Épica 1 — Proyectos', () => {
     it('filtra el desplegable de encargados sin distinguir tildes ni mayúsculas', () => {
       const fixture = renderCreate();
       const element: HTMLElement = fixture.nativeElement;
+      const selected = () => fixture.componentInstance.form.controls.managerUserId.value;
       expect(options(element, '#project-manager')).toHaveLength(5);
 
       setValue(element, '#project-manager-search', 'MARIA');
       fixture.detectChanges();
       expect(options(element, '#project-manager')).toEqual(['Selecciona un encargado', 'María López']);
       // Un único resultado queda elegido automáticamente.
-      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(4);
+      expect(selected()).toBe(4);
+      expect((element.querySelector('#project-manager') as HTMLSelectElement).value).toBe('4');
 
+      // Al buscar a otro, la selección anterior no se queda pegada.
+      setValue(element, '#project-manager-search', 'luis');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toEqual(['Selecciona un encargado', 'Luis Vaca']);
+      expect(selected()).toBe(3);
+
+      // Sin coincidencias se deselecciona en lugar de mostrar al anterior.
       setValue(element, '#project-manager-search', 'zzz');
       fixture.detectChanges();
-      // El ya elegido se conserva aunque no coincida, para no perder la selección.
-      expect(options(element, '#project-manager')).toEqual(['Selecciona un encargado', 'María López']);
+      expect(options(element, '#project-manager')).toEqual(['Sin coincidencias']);
+      expect(selected()).toBe(0);
+    });
+
+    it('distingue homónimos por correo y cambia al que se busca', () => {
+      const fixture = TestBed.createComponent(ProjectForm);
+      fixture.detectChanges();
+      http.expectOne('/api/projects/eligible-managers').flush([
+        { userId: 7, fullName: 'Dup User', email: 'primero@x.com', chief: false, active: true },
+        { userId: 8, fullName: 'Dup User', email: 'segundo@x.com', chief: false, active: true },
+      ]);
+      fixture.detectChanges();
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(options(element, '#project-manager')).toEqual([
+        'Selecciona un encargado',
+        'Dup User — primero@x.com',
+        'Dup User — segundo@x.com',
+      ]);
+      setValue(element, '#project-manager-search', 'dup user');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(0);
+
+      setValue(element, '#project-manager-search', 'primero');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(7);
+      setValue(element, '#project-manager-search', 'segundo');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(8);
     });
 
     it('avisa cuando la búsqueda no tiene coincidencias y permite buscar por correo o "jefe"', () => {
@@ -971,10 +1007,15 @@ describe('Épica 1 — Proyectos', () => {
       expect(options(element, '#delegate-manager')).toEqual(['Selecciona un usuario activo', 'Luis Vaca']);
       expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(3);
 
-      setValue(element, '#delegate-manager', '0');
+      setValue(element, '#delegate-manager-search', 'maría');
+      fixture.detectChanges();
+      expect(options(element, '#delegate-manager')).toEqual(['Selecciona un usuario activo', 'María López']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(4);
+
       setValue(element, '#delegate-manager-search', 'nadie');
       fixture.detectChanges();
       expect(options(element, '#delegate-manager')).toEqual(['Sin coincidencias']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(0);
     });
   });
 });

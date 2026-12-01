@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Project, UserSummary, filterUsers } from '../../../core/models/project';
+import { Project, UserSummary, filterUsers, selectionAfterSearch, userOptionLabel } from '../../../core/models/project';
 import { ProjectService, apiErrorMessage } from '../../../core/services/project.service';
 
 /** US1.2 — el Jefe delega o reasigna el Encargado; la delegación queda en el historial del plan. */
@@ -29,7 +29,7 @@ import { ProjectService, apiErrorMessage } from '../../../core/services/project.
           {{ loading ? 'Cargando usuarios…' : (search && filteredCandidates.length === 0 ? 'Sin coincidencias' : 'Selecciona un usuario activo') }}
         </option>
         @for (candidate of filteredCandidates; track candidate.userId) {
-          <option [value]="candidate.userId">{{ candidate.fullName }}{{ candidate.chief ? ' (Jefe)' : '' }}</option>
+          <option [value]="candidate.userId">{{ optionLabel(candidate) }}</option>
         }
       </select>
       @if (form.controls.managerUserId.touched && form.controls.managerUserId.value < 1) {
@@ -93,17 +93,26 @@ export class DelegationDialog implements OnInit {
     });
   }
 
-  /** Candidatos que coinciden con la búsqueda (conserva el ya elegido). */
+  /** Usuarios que coinciden con la búsqueda. */
   get filteredCandidates(): UserSummary[] {
-    return filterUsers(this.candidates, this.search, this.form.controls.managerUserId.value);
+    return filterUsers(this.candidates, this.search);
   }
 
-  /** Filtra el desplegable; si queda un único candidato y no hay ninguno elegido, lo selecciona. */
+  /** Texto de cada opción (añade el correo si hay homónimos). */
+  optionLabel(user: UserSummary): string {
+    return userOptionLabel(user, this.candidates);
+  }
+
+  /**
+   * Filtra el desplegable y mantiene la selección coherente: si el elegido ya no coincide se
+   * deselecciona y, si queda un único resultado, se elige ese (aunque antes hubiera otro).
+   */
   onSearch(term: string): void {
     this.search = term;
-    const matches = this.filteredCandidates;
-    if (Number(this.form.controls.managerUserId.value) < 1 && matches.length === 1) {
-      this.form.controls.managerUserId.setValue(matches[0].userId);
+    const control = this.form.controls.managerUserId;
+    const next = selectionAfterSearch(this.filteredCandidates, control.value);
+    if (next !== Number(control.value)) {
+      control.setValue(next);
     }
   }
 

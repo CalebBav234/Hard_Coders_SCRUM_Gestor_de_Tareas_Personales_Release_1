@@ -1,4 +1,13 @@
-import { daysToMinutes, filterUsers, formatBob, formatDays, formatMinutes, minutesToDays } from './project';
+import {
+  daysToMinutes,
+  filterUsers,
+  formatBob,
+  formatDays,
+  formatMinutes,
+  minutesToDays,
+  selectionAfterSearch,
+  userOptionLabel,
+} from './project';
 
 describe('formatBob', () => {
   it('formats null as zero', () => {
@@ -88,7 +97,30 @@ describe('filterUsers', () => {
     expect(filterUsers(users, 'zzz')).toEqual([]);
   });
 
-  it('conserva el usuario ya elegido aunque no coincida', () => {
-    expect(filterUsers(users, 'zzz', 1).map((u) => u.userId)).toEqual([1]);
+  it('no conserva un usuario elegido que ya no coincide', () => {
+    expect(filterUsers(users, 'zzz')).toEqual([]);
+  });
+});
+
+describe('selectionAfterSearch y userOptionLabel', () => {
+  const a = { userId: 1, fullName: 'Dup User', email: 'a@x.com', chief: false, active: true };
+  const b = { userId: 2, fullName: 'Dup User', email: 'b@x.com', chief: false, active: true };
+  const c = { userId: 3, fullName: 'Ana Paz', email: 'c@x.com', chief: true, active: true };
+
+  it('elige el único resultado aunque antes hubiera otro elegido', () => {
+    expect(selectionAfterSearch([b], 1)).toBe(2);
+    expect(selectionAfterSearch([c], 0)).toBe(3);
+  });
+
+  it('mantiene la selección si sigue entre los resultados y la quita si no', () => {
+    expect(selectionAfterSearch([a, b], 2)).toBe(2);
+    expect(selectionAfterSearch([a, b], 3)).toBe(0);
+    expect(selectionAfterSearch([], 3)).toBe(0);
+    expect(selectionAfterSearch([a, b], null)).toBe(0);
+  });
+
+  it('añade el correo solo a los homónimos', () => {
+    expect(userOptionLabel(a, [a, b, c])).toBe('Dup User — a@x.com');
+    expect(userOptionLabel(c, [a, b, c])).toBe('Ana Paz (Jefe)');
   });
 });

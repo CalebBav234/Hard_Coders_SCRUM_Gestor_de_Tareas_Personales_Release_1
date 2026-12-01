@@ -7,6 +7,8 @@ import {
   WORKDAY_MINUTES,
   daysToMinutes,
   filterUsers,
+  selectionAfterSearch,
+  userOptionLabel,
   formatMinutes,
 } from '../../../core/models/project';
 import { ProjectService, apiErrorMessage } from '../../../core/services/project.service';
@@ -51,7 +53,7 @@ import { ProjectService, apiErrorMessage } from '../../../core/services/project.
             {{ managerSearch && filteredManagers.length === 0 ? 'Sin coincidencias' : 'Selecciona un encargado' }}
           </option>
           @for (manager of filteredManagers; track manager.userId) {
-            <option [value]="manager.userId">{{ manager.fullName }}{{ manager.chief ? ' (Jefe)' : '' }}</option>
+            <option [value]="manager.userId">{{ optionLabel(manager) }}</option>
           }
         </select>
         @if (form.controls.managerUserId.touched && form.controls.managerUserId.value < 1) {
@@ -130,17 +132,26 @@ export class ProjectForm implements OnInit {
   readonly workdayHours = WORKDAY_MINUTES / 60;
   managerSearch = '';
 
-  /** Encargados que coinciden con la búsqueda (conserva el ya elegido). */
+  /** Usuarios que coinciden con la búsqueda. */
   get filteredManagers(): UserSummary[] {
-    return filterUsers(this.managers, this.managerSearch, this.form.controls.managerUserId.value);
+    return filterUsers(this.managers, this.managerSearch);
   }
 
-  /** Filtra el desplegable; si queda un único candidato y no hay ninguno elegido, lo selecciona. */
+  /** Texto de cada opción (añade el correo si hay homónimos). */
+  optionLabel(user: UserSummary): string {
+    return userOptionLabel(user, this.managers);
+  }
+
+  /**
+   * Filtra el desplegable y mantiene la selección coherente: si el elegido ya no coincide se
+   * deselecciona y, si queda un único resultado, se elige ese (aunque antes hubiera otro).
+   */
   onManagerSearch(term: string): void {
     this.managerSearch = term;
-    const matches = this.filteredManagers;
-    if (Number(this.form.controls.managerUserId.value) < 1 && matches.length === 1) {
-      this.form.controls.managerUserId.setValue(matches[0].userId);
+    const control = this.form.controls.managerUserId;
+    const next = selectionAfterSearch(this.filteredManagers, control.value);
+    if (next !== Number(control.value)) {
+      control.setValue(next);
     }
   }
 

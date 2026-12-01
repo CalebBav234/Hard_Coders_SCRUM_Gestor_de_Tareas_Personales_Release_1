@@ -132,21 +132,34 @@ function normalizeForSearch(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-/**
- * Filtra usuarios por nombre o correo (sin distinguir tildes ni mayúsculas). El usuario ya
- * elegido se conserva aunque no coincida, para que el <select> nunca pierda su valor.
- */
-export function filterUsers(users: UserSummary[], term: string, selectedId?: number | null): UserSummary[] {
+/** Filtra usuarios por nombre o correo (sin distinguir tildes ni mayúsculas); "jefe" encuentra al Jefe. */
+export function filterUsers(users: UserSummary[], term: string): UserSummary[] {
   const query = normalizeForSearch(term ?? '');
   if (query === '') {
     return users;
   }
-  const selected = Number(selectedId ?? 0);
   return users.filter(
     (user) =>
-      user.userId === selected ||
       normalizeForSearch(user.fullName).includes(query) ||
       normalizeForSearch(user.email ?? '').includes(query) ||
       (user.chief && 'jefe'.includes(query)),
   );
+}
+
+/**
+ * Selección coherente con una búsqueda: se mantiene la actual si sigue entre los resultados,
+ * se elige el único resultado si hay uno solo y, si no, se deja sin elegir (0).
+ */
+export function selectionAfterSearch(matches: UserSummary[], currentId: number | string | null | undefined): number {
+  const current = Number(currentId ?? 0);
+  if (matches.length === 1) {
+    return matches[0].userId;
+  }
+  return matches.some((user) => user.userId === current) ? current : 0;
+}
+
+/** Texto de la opción: si hay homónimos se añade el correo para poder distinguirlos. */
+export function userOptionLabel(user: UserSummary, all: UserSummary[]): string {
+  const namesake = all.some((other) => other.userId !== user.userId && other.fullName === user.fullName);
+  return `${user.fullName}${user.chief ? ' (Jefe)' : ''}${namesake ? ` — ${user.email}` : ''}`;
 }
