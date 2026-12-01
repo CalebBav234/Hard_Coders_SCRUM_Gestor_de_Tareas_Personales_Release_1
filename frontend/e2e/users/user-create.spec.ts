@@ -29,8 +29,17 @@ test.describe('Gestión de usuarios (A6 - app_user CREATE)', () => {
     // Verificar que puede iniciar sesión con las credenciales creadas
     await page.getByRole('button', { name: /Salir/i }).click();
     await expect(page).toHaveURL(/\/login/);
-    await page.getByLabel('Correo').fill(email);
-    await page.getByLabel('Contraseña').fill(password);
+    // La URL cambia antes de que se desmonte el formulario de creación (que también tiene "Correo")
+    // y el formulario de login puede reinicializarse justo después de montarse: se espera a la vista
+    // de login y se reintenta el llenado hasta que los valores queden puestos.
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Crear usuario' })).toHaveCount(0);
+    await expect(async () => {
+      await page.getByLabel('Correo').fill(email);
+      await page.getByLabel('Contraseña').fill(password);
+      await expect(page.getByLabel('Correo')).toHaveValue(email, { timeout: 500 });
+      await expect(page.getByLabel('Contraseña')).toHaveValue(password, { timeout: 500 });
+    }).toPass({ timeout: 5_000 });
     await page.getByRole('button', { name: /Ingresar/i }).click();
     await expect(page).not.toHaveURL(/\/login/);
   });

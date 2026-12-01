@@ -3,7 +3,7 @@
 **Elemento de Competencia 4 — BDD + Gherkin + CRUD Full-Stack + Pruebas de Integración + Cobertura de Pruebas + CI/CD**  
 **Repositorio:** `CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1`  
 **Rama objetivo:** `Refactor-E2`  
-**SHA evaluada:** `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3`  
+**SHA evaluada:** `d63b4220d9d213ed6d0288bfed083876bb3914b2`  
 **Fecha de entrega académica:** 02/12/2026  
 **Idioma:** Español  
 **Estado:** Documentación de Etapa 6 (ciere documental). No se generaron PDFs. No se modificó código de producto.
@@ -19,7 +19,7 @@
 | Tema | BDD + Pruebas de Integración + Cobertura de Pruebas |
 | Repositorio | https://github.com/CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1 |
 | Rama | `Refactor-E2` |
-| SHA documentada | `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3` |
+| SHA documentada | `d63b4220d9d213ed6d0288bfed083876bb3914b2` |
 | Integrantes | Integrante 1, Integrante 2, Integrante 3 |
 | Docente | M. Sc. Ing. Joel Reynaldo Alánez Durán |
 | Asignatura | Implementar Frameworks de Pruebas Automáticas (Unidad 4) |
@@ -88,7 +88,7 @@ Tecnologías verificadas (desde `backend/pom.xml`, `frontend/package.json` y eje
 
 | Componente | Versión | Origen |
 |---|---|---|
-| Java | 21 (declarada en pom); entorno JDK 24.0.2 | `backend/pom.xml`, `java -version` |
+| Java | 21 (declarada en pom); entorno JDK 25.0.2 | `backend/pom.xml`, `java -version` |
 | Spring Boot | 4.1.0 | `backend/pom.xml` |
 | Maven | 3.9.16 | ejecución real |
 | Cucumber-JVM | 7.18.0 | `backend/pom.xml` |
@@ -511,29 +511,29 @@ Then steps verifican `reason` normalizado (`Experiencia en cimentación`, `Asign
 
 ### 6.1 Tabla de resultados por escenario (19 escenarios)
 
-Todos ejecutados en validación local del 26/11/2026 sobre la rama `Refactor-E2`, JDK 24.0.2, Maven 3.9.16, PostgreSQL 18 (`gestor_tareas_test` en contenedor Docker `gestor-tareas-db`, localhost:5432), comando `mvn test -Dtest=CucumberIntegrationTest` (y `mvn verify` para regresión completa). La duración por escenario no se registra en el reporte de Cucumber (salida de consola).
+Todos ejecutados en validación local del 01/12/2026 sobre la rama `Refactor-E2`, JDK 25.0.2, Maven 3.9.9, PostgreSQL 18 (`gestor_tareas_test` en contenedor Docker `gestor-tareas-db`, localhost:5432), comando `mvn test -Dtest=CucumberIntegrationTest` (y `mvn verify` para regresión completa). La duración por escenario no se registra en el reporte de Cucumber (salida de consola).
 
 | # | Código | Nombre del escenario | Tipo | Resultado real | Fecha | Entorno | Comando | Código HTTP relevante | Fuente de evidencia | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | PP-01 | Create complete work hierarchy (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | `mvn test -Dtest=CucumberIntegrationTest` | 2xx (creación) | Salida Cucumber + `surefire-reports/TEST-...CucumberIntegrationTest.xml` | 11 pasos, verificación JDBC de jerarquía |
-| 2 | USR-INS-01 | Create a valid user (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | `mvn test -Dtest=CucumberIntegrationTest` | 201 | idem | email `usr.<uuid>@gestor.local` |
-| 3 | USR-INS-02 | Create a second valid and distinct user (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 201 | idem | segundo usuario distinto |
-| 4 | USR-INS-03 | Reject creation with invalid email (Unhappy Path) | Unhappy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 400 | idem | email `invalido`, sin creación |
-| 5 | USR-UPD-01 | Update names and family names (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | |
-| 6 | USR-UPD-02 | Update email to a valid unique email (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | email normalizado `maria.nueva@gestor.local` |
-| 7 | USR-UPD-03 | Reject update with invalid email and preserve previous data (Unhappy Path) | Unhappy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 400 | idem | datos previos preservados |
-| 8 | USR-DEL-01 | Deactivate a non-referenced test user (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | desactivación lógica, fila preservada |
-| 9 | USR-SEL-01 | Consult an existing individual user without secrets (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | sin `password_hash` |
-| 10 | USR-SEL-02 | List users representing status without secrets (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | sin secretos |
-| 11 | ASG-INS-01 | Create an assignment with explicit reason (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | razón normalizada |
-| 12 | ASG-INS-02 | Create an assignment without reason uses default (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | `DEFAULT_REASON` |
-| 13 | ASG-INS-03 | Reject assignment with reason over 500 characters (Unhappy Path) | Unhappy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 400 | idem | 501 caracteres, sin persistencia |
-| 14 | ASG-UPD-01 | Update the reason of an existing assignment (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | |
-| 15 | ASG-UPD-02 | Update assignment reason to empty uses default (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | `DEFAULT_REASON` |
-| 16 | ASG-UPD-03 | Reject reason over 500 characters on update and preserve previous reason (Unhappy Path) | Unhappy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 400 | idem | conserva motivo previo |
-| 17 | ASG-DEL-01 | Revoke an existing assignment (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 204 | idem | revocación |
-| 18 | ASG-SEL-01 | Consult an individual assignment by composite key (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | clave compuesta |
-| 19 | ASG-SEL-02 | List assignments of a task (Happy Path) | Happy | PASSED | 26/11/2026 | Local, `Refactor-E2` | idem | 200 | idem | lista de ambas asignaciones |
+| 1 | PP-01 | Create complete work hierarchy (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | `mvn test -Dtest=CucumberIntegrationTest` | 2xx (creación) | Salida Cucumber + `surefire-reports/TEST-...CucumberIntegrationTest.xml` | 11 pasos, verificación JDBC de jerarquía |
+| 2 | USR-INS-01 | Create a valid user (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | `mvn test -Dtest=CucumberIntegrationTest` | 201 | idem | email `usr.<uuid>@gestor.local` |
+| 3 | USR-INS-02 | Create a second valid and distinct user (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 201 | idem | segundo usuario distinto |
+| 4 | USR-INS-03 | Reject creation with invalid email (Unhappy Path) | Unhappy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 400 | idem | email `invalido`, sin creación |
+| 5 | USR-UPD-01 | Update names and family names (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | |
+| 6 | USR-UPD-02 | Update email to a valid unique email (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | email normalizado `maria.nueva@gestor.local` |
+| 7 | USR-UPD-03 | Reject update with invalid email and preserve previous data (Unhappy Path) | Unhappy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 400 | idem | datos previos preservados |
+| 8 | USR-DEL-01 | Deactivate a non-referenced test user (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | desactivación lógica, fila preservada |
+| 9 | USR-SEL-01 | Consult an existing individual user without secrets (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | sin `password_hash` |
+| 10 | USR-SEL-02 | List users representing status without secrets (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | sin secretos |
+| 11 | ASG-INS-01 | Create an assignment with explicit reason (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | razón normalizada |
+| 12 | ASG-INS-02 | Create an assignment without reason uses default (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | `DEFAULT_REASON` |
+| 13 | ASG-INS-03 | Reject assignment with reason over 500 characters (Unhappy Path) | Unhappy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 400 | idem | 501 caracteres, sin persistencia |
+| 14 | ASG-UPD-01 | Update the reason of an existing assignment (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | |
+| 15 | ASG-UPD-02 | Update assignment reason to empty uses default (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | `DEFAULT_REASON` |
+| 16 | ASG-UPD-03 | Reject reason over 500 characters on update and preserve previous reason (Unhappy Path) | Unhappy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 400 | idem | conserva motivo previo |
+| 17 | ASG-DEL-01 | Revoke an existing assignment (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 204 | idem | revocación |
+| 18 | ASG-SEL-01 | Consult an individual assignment by composite key (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | clave compuesta |
+| 19 | ASG-SEL-02 | List assignments of a task (Happy Path) | Happy | PASSED | 01/12/2026 | Local, `Refactor-E2` | idem | 200 | idem | lista de ambas asignaciones |
 
 **Resultado BDD:** 19/19 aprobados, 123 pasos, 0 fallos, 0 ignorados.
 
@@ -581,7 +581,7 @@ No se redujeron umbrales, no se omitieron directorios, no se eliminaron pruebas 
 
 ### 7.3 Resultados reales (fecha y SHA del reporte)
 
-Los reportes se generaron en la validación local del **26/11/2026** sobre la rama `Refactor-E2` (estado de código equivalente a HEAD `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3`, Etapas 1–5 integradas). Los directorios `backend/target/` y `frontend/coverage/` están en `.gitignore` (no se modificaron archivos rastreados).
+Los reportes se generaron en la validación local del **01/12/2026** sobre la rama `Refactor-E2` (estado de código equivalente a HEAD `d63b4220d9d213ed6d0288bfed083876bb3914b2`, Etapas 1–5 integradas). Los directorios `backend/target/` y `frontend/coverage/` están en `.gitignore` (no se modificaron archivos rastreados).
 
 **Backend — JaCoCo (verificado sumando `backend/target/site/jacoco/jacoco.csv`, 167 clases):**
 
@@ -633,7 +633,7 @@ Los valores numéricos arriba se extrajeron directamente de esos archivos (`jaco
 - Los 19 escenarios BDD planificados se ejecutaron y aprobaron (19/19, 123 pasos, 0 fallos) como pruebas de integración reales contra API Spring Boot y PostgreSQL `gestor_tareas_test`.
 - El CRUD completo de `app_user` y `task_assignment` quedó implementado en backend y frontend, respetando el requisito de no añadir funcionalidades ajenas.
 - La cobertura supera los umbrales del 85 % en backend (JaCoCo LINE 95,14 %, BRANCH 85,26 %) y frontend (Vitest Statements 93,09 %, Branches 89,01 %, Functions 87,55 %, Lines 94,35 %).
-- Las 412 pruebas de backend y 377 de frontend, y las 25 pruebas E2E de Playwright, pasaron sin fallos en la validación local del 26/11/2026.
+- Las 412 pruebas de backend y 377 de frontend, y las 25 pruebas E2E de Playwright, pasaron sin fallos en la validación local del 01/12/2026.
 - La desactivación lógica (`is_active = false`) de usuarios fue necesaria porque el rol de aplicación no tiene permiso `DELETE` en `app_user` y existen FK con ON DELETE RESTRICT.
 - BDD/Gherkin permitió acordar el comportamiento de los CRUD antes de la ejecución y ejecutarlo como automatización verificable.
 - No existe run real de GitHub Actions para esta rama: el workflow `.github/workflows/ec4-quality.yml` está definido y validado sintácticamente, pero no se ha disparado en GitHub (pendiente de integración remota).
@@ -652,7 +652,6 @@ Los valores numéricos arriba se extrajeron directamente de esos archivos (`jaco
 
 ### 8.4 Limitaciones pendientes
 
-- Capturas de pantalla de los reportes de cobertura JaCoCo y Vitest no generadas (bloqueo `file://` documentado en sección 7.4).
 - Pipeline de GitHub Actions definido pero no ejecutado en GitHub (sin run real verificable).
 - Validación de navegador real vía Playwright MCP no disponible en esta sesión (bitacora Etapa 3, BLOCKED); las pruebas E2E sí se ejecutaron con Playwright Test (25/25).
 - Datos de prueba acumulados en `gestor_tareas_test` (emails únicos, sin colisiones; limpieza manual opcional).
@@ -667,11 +666,11 @@ Los valores numéricos arriba se extrajeron directamente de esos archivos (`jaco
 |---|---|
 | URL del repositorio | https://github.com/CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1 |
 | Rama | `Refactor-E2` |
-| SHA documentada | `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3` |
-| Fecha del SHA | 2026-11-26 14:15:10 -0400 |
-| Estado de trabajo | Limpio (`git status --short --branch`: `## Refactor-E2...origin/Refactor-E2`, sin cambios sin commit) |
-| PDFs generados | Ninguno (entregable documental en Markdown) |
-| Modificaciones de producto | Ninguna (solo documentación `.md` creada en esta etapa) |
+| SHA documentada | `d63b4220d9d213ed6d0288bfed083876bb3914b2` |
+| Fecha del SHA | 2026-12-01 08:47:46 -0400 |
+| Estado de trabajo | Limpio, sincronizado con `origin/Refactor-E2` |
+| PDFs | Se exporta a PDF para la entrega (Anexo 2) |
+| Modificaciones de producto | Correcciones derivadas de las pruebas manuales del 01/12/2026 (H-01 confirmación al retirar, H-02 jefe no asignable, formato de fecha) y ajustes de interfaz (duración en días, buscador de encargado); ver `docs/EC4/evidencias/capturas/README.md` |
 
 ### 9.2 Enlaces a archivos fuente (relativos desde `docs/EC4/`)
 
@@ -706,7 +705,7 @@ Los valores numéricos arriba se extrajeron directamente de esos archivos (`jaco
 | Vitest clover | `../../frontend/coverage/gestor-tareas/clover.xml` | XML (local, gitignorado) |
 | Playwright report (histórico, preservado) | `../../frontend/playwright-report/index.html` | HTML (20/11/2026, no regenerado) |
 
-> Los reportes de `target/` y `coverage/` son artefactos locales de la validación del 26/11/2026, no versionados en Git (`.gitignore`). No existen links a runs de GitHub Actions porque el workflow no se ha disparado en GitHub.
+> Los reportes de `target/` y `coverage/` son artefactos locales de la validación del 01/12/2026, no versionados en Git (`.gitignore`). No existen links a runs de GitHub Actions porque el workflow no se ha disparado en GitHub.
 
 ### 9.4 Documentación relacionada (docs/EC4/)
 

@@ -5,7 +5,7 @@
 **Responsabilidad asignada:** BDD, proceso principal e integración (infraestructura Cucumber-JVM, PP-01, contexto/hooks/cliente HTTP, configuración de integración, Maven Surefire/Failsafe, coordinación de regresión, CI GitHub Actions, consolidación de cobertura, documentación común)  
 **Repositorio:** `CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1`  
 **Rama:** `Refactor-E2`  
-**SHA documentada:** `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3`  
+**SHA documentada:** `d63b4220d9d213ed6d0288bfed083876bb3914b2`  
 **Docente:** M. Sc. Ing. Joel Reynaldo Alánez Durán  
 **Asignatura:** Implementar Frameworks de Pruebas Automáticas (Unidad 4)  
 **Fecha de entrega / versión:** 02/12/2026 — v1.0  
@@ -29,7 +29,7 @@
 | Asignatura | Implementar Frameworks de Pruebas Automáticas (Unidad 4) |
 | Repositorio | https://github.com/CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1 |
 | Rama | `Refactor-E2` |
-| SHA documentada | `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3` |
+| SHA documentada | `d63b4220d9d213ed6d0288bfed083876bb3914b2` |
 | Fecha de entrega | 02/12/2026 |
 | Versión del documento | 1.0 |
 
@@ -75,7 +75,7 @@ Backend hexagonal con capas `adapter/in/web`, `adapter/out/persistence`, `domain
 
 | Componente | Versión | Origen |
 |---|---|---|
-| Java | 21 (pom); entorno JDK 24.0.2 | `backend/pom.xml` |
+| Java | 21 (pom); entorno JDK 25.0.2 | `backend/pom.xml` |
 | Spring Boot | 4.1.0 | `backend/pom.xml` |
 | Maven | 3.9.16 | ejecución real |
 | Cucumber-JVM | 7.18.0 | `backend/pom.xml` |
@@ -126,14 +126,219 @@ Matriz completa de 19 escenarios. La columna "Responsable" indica la responsabil
 | ASG-SEL-01 | task_assignment | SELECT individual | Happy | Integrante 3 | 200, clave compuesta | PASSED |
 | ASG-SEL-02 | task_assignment | SELECT listado | Happy | Integrante 3 | 200, lista de tarea | PASSED |
 
-Total: 19 ejecuciones = 14 Happy Path + 5 Unhappy Path. Resultado real: 19/19 aprobados, 123 pasos, 0 fallos, 0 omitidos. Fuente: salida Cucumber y `backend/target/surefire-reports/TEST-...CucumberIntegrationTest.xml`. Fecha: 26/11/2026. Comando: `mvn test -Dtest=CucumberIntegrationTest`.
+Total: 19 ejecuciones = 14 Happy Path + 5 Unhappy Path. Resultado real: 19/19 aprobados, 123 pasos, 0 fallos, 0 omitidos. Fuente: salida Cucumber y `backend/target/surefire-reports/TEST-...CucumberIntegrationTest.xml`. Fecha: 01/12/2026. Comando: `mvn test -Dtest=CucumberIntegrationTest`.
 
 Archivos `.feature` reales (rutas relativas desde `docs/EC4/informes/`):
 - `../../../backend/src/test/resources/features/ec4/proceso-principal.feature` (`@PP-01`)
 - `../../../backend/src/test/resources/features/ec4/app-user-crud.feature` (`@USR`)
-- `../../../backend/src/test/resources/resources/features/ec4/task-assignment-crud.feature` (`@ASG`)
+- `../../../backend/src/test/resources/features/ec4/task-assignment-crud.feature` (`@ASG`)
 
 > Nota: las rutas anteriores se escriben desde `docs/EC4/informes/`; equivalentes desde `docs/EC4/`: `../../backend/src/test/resources/features/ec4/...`.
+
+### Código de los escenarios (Gherkin), agrupado por tabla y proceso
+
+Texto íntegro de los tres archivos `.feature` ejecutados (`backend/src/test/resources/features/ec4/`). Los tags `@PP-01`, `@USR-*` y `@ASG-*` son los códigos de la matriz anterior.
+
+#### Proceso principal — `proceso-principal.feature` (1 escenario Happy Path)
+
+```gherkin
+# language: en
+@PP-01
+Feature: Main process for creating work hierarchy
+  As a project chief
+  I want to create a complete work hierarchy Project - Stage - Activity - Task - Subtask
+  So that I can organize my team's work
+
+  @PP-01
+  Scenario: Create complete work hierarchy (Happy Path)
+    Given an authenticated chief user with email "chief.ec4@test.gestor.local" and password "ChiefPass123!"
+    When I create a project with name "Proyecto EC4" and description "Proyecto de prueba para EC4"
+    And I create a stage with name "Etapa EC4" in the project
+    And I create an activity with name "Actividad EC4" in the stage
+    And I create a task with title "Tarea EC4" in the activity
+    And I create a subtask with title "Subtarea EC4" in the task
+    Then the hierarchy Project - Stage - Activity - Task - Subtask is persisted
+    And the project has 1 stage
+    And the stage has 1 activity
+    And the activity has 1 task
+    And the task has 1 subtask
+```
+
+#### Tabla `app_user` — `app-user-crud.feature` (INSERT 2+1, UPDATE 2+1, DELETE 1, SELECT 2)
+
+```gherkin
+# language: en
+@USR
+Feature: User management CRUD (app_user)
+  As a system chief
+  I want to create, consult, update and deactivate users
+  So that I can administer access to the task manager
+
+  Background:
+    Given an authenticated chief user
+
+  @USR @USR-INS-01
+  Scenario: Create a valid user (Happy Path)
+    When I create a valid user with given names "Ana" and family names "Pérez"
+    Then the user is created with status 201
+    And the response has no password_hash, password or token
+    And the user is stored in PostgreSQL as active and non-chief
+
+  @USR @USR-INS-02
+  Scenario: Create a second valid and distinct user (Happy Path)
+    When I create a valid user with given names "Luis" and family names "Gómez"
+    Then the user is created with status 201
+    And the response has no password_hash, password or token
+    And the user is stored in PostgreSQL as active and non-chief
+
+  @USR @USR-INS-03
+  Scenario: Reject creation with invalid email (Unhappy Path)
+    When I create a user with email "invalido" and valid names and password
+    Then the response is 400
+    And no user is stored in PostgreSQL
+
+  @USR @USR-UPD-01
+  Scenario: Update names and family names (Happy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    When I update the user's names to "María" and "López"
+    Then the response is 200
+    And the user's names are "María" and "López" in PostgreSQL
+
+  @USR @USR-UPD-02
+  Scenario: Update email to a valid unique email (Happy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    When I update the user's email to "MARIA.NUEVA@GESTOR.LOCAL"
+    Then the response is 200
+    And the user's email is stored normalized in PostgreSQL
+
+  @USR @USR-UPD-03
+  Scenario: Reject update with invalid email and preserve previous data (Unhappy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    When I update the user's email to "invalido"
+    Then the response is 400
+    And the user's previous names are preserved in PostgreSQL
+
+  @USR @USR-DEL-01
+  Scenario: Deactivate a non-referenced test user (Happy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    When I deactivate the user
+    Then the response is 200
+    And the user is inactive in PostgreSQL
+    And the user row is preserved and not physically deleted
+
+  @USR @USR-SEL-01
+  Scenario: Consult an existing individual user without secrets (Happy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    When I consult the user by id
+    Then the response is 200
+    And the response shows given names, family names, email and status
+    And the response has no password_hash, password or token
+
+  @USR @USR-SEL-02
+  Scenario: List users representing status without secrets (Happy Path)
+    Given a user exists with given names "Ana" and family names "Pérez"
+    And a second user exists with given names "Luis" and family names "Gómez"
+    When I list users
+    Then the response is 200
+    And the list contains the created users
+    And no entry exposes password_hash, password or token
+```
+
+#### Tabla `task_assignment` — `task-assignment-crud.feature` (INSERT 2+1, UPDATE 2+1, DELETE 1, SELECT 2)
+
+```gherkin
+# language: en
+@ASG
+Feature: Task assignment CRUD (task_assignment)
+  As a project manager or chief
+  I want to create, consult, update and revoke task assignments
+  So that I can manage which workers execute each task
+
+  Background:
+    Given an authenticated chief user
+
+  @ASG @ASG-INS-01
+  Scenario: Create an assignment with explicit reason (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    When I assign the worker to the task with reason "  Experiencia en cimentación  "
+    Then the assignment is created with status 200
+    And the response reason is normalized to "Experiencia en cimentación"
+    And the assignment is stored in PostgreSQL with the normalized reason
+
+  @ASG @ASG-INS-02
+  Scenario: Create an assignment without reason uses default (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    When I assign the worker to the task without a reason
+    Then the assignment is created with status 200
+    And the response reason is the default "Asignación de Personal"
+    And the assignment is stored in PostgreSQL with the default reason
+
+  @ASG @ASG-INS-03
+  Scenario: Reject assignment with reason over 500 characters (Unhappy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    When I assign the worker to the task with a reason of 501 characters
+    Then the response is 400
+    And no assignment is stored in PostgreSQL for that worker
+
+  @ASG @ASG-UPD-01
+  Scenario: Update the reason of an existing assignment (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    And the worker is assigned to the task with reason "Motivo original"
+    When I update the assignment reason to "Motivo actualizado"
+    Then the response is 200
+    And the response reason is "Motivo actualizado"
+    And the assignment keeps the same task, worker and audit fields
+
+  @ASG @ASG-UPD-02
+  Scenario: Update assignment reason to empty uses default (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    And the worker is assigned to the task with reason "Motivo previo"
+    When I update the assignment reason to an empty value
+    Then the response is 200
+    And the response reason is the default "Asignación de Personal"
+    And the assignment keeps the same task, worker and audit fields
+
+  @ASG @ASG-UPD-03
+  Scenario: Reject reason over 500 characters on update and preserve previous reason (Unhappy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    And the worker is assigned to the task with reason "Motivo vigente"
+    When I update the assignment reason to a value of 501 characters
+    Then the response is 400
+    And the assignment still has reason "Motivo vigente" in PostgreSQL
+
+  @ASG @ASG-DEL-01
+  Scenario: Revoke an existing assignment (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    And the worker is assigned to the task
+    When I revoke the worker's assignment from the task
+    Then the response is 204
+    And the assignment no longer exists in PostgreSQL
+
+  @ASG @ASG-SEL-01
+  Scenario: Consult an individual assignment by composite key (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And an active worker exists
+    And the worker is assigned to the task with reason "Motivo de consulta"
+    When I consult the assignment by task and worker
+    Then the response is 200
+    And the response shows the worker, task and reason
+
+  @ASG @ASG-SEL-02
+  Scenario: List assignments of a task (Happy Path)
+    Given a task exists for the authenticated chief's project
+    And two active workers exist
+    And both workers are assigned to the task
+    When I list assignments of the task
+    Then the response is 200
+    And the list contains both assignments
+```
 
 ---
 
@@ -259,13 +464,296 @@ Métodos únicos: `a_task_exists_for_the_authenticated_chiefs_project`, `an_acti
 
 Cuando un método se reutiliza entre escenarios (ej. `i_create_a_valid_user_with_given_names_and_family_names` en USR-INS-01 y USR-INS-02), se cita el mismo identificador del catálogo; `ScenarioContext` se resetea entre escenarios por `Hooks.beforeScenario()`.
 
+### Código fuente de los Step Definitions
+
+Código real del repositorio (solo se omiten los `import`). Cada método anotado con `@Given`/`@When`/`@Then` implementa el paso Gherkin cuyo texto aparece en su anotación; la matriz de trazabilidad indica qué escenarios lo usan.
+
+#### `PrincipalProcessSteps.java` — proceso principal (PP-01)
+
+```java
+package com.hardcoders.taskmanager.bdd.steps;
+
+// (imports omitidos por brevedad)
+
+/**
+ * Step Definitions del proceso principal PP-01:
+ * Proyecto -> Etapa -> Actividad -> Tarea -> Subtarea.
+ * Todas las llamadas son HTTP reales contra la API del backend en ejecucion.
+ * Nota: sin @Component; Cucumber-Spring registra las glue classes como beans Spring.
+ */
+public class PrincipalProcessSteps {
+
+    @Autowired
+    private Environment env;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private ScenarioContext context;
+
+    private ApiClient apiClient;
+
+    @PostConstruct
+    void init() {
+        int port = env.getProperty("local.server.port", Integer.class, 8080);
+        this.apiClient = new ApiClient(port);
+    }
+
+    @Given("an authenticated chief user with email {string} and password {string}")
+    public void an_authenticated_chief_user_with_email_and_password(String email, String password) {
+        // El usuario ya se creo y autentico en Hooks.beforeScenario();
+        // este step solo valida que el token exista.
+        String token = context.getAuthToken();
+        if (token == null || token.isBlank()) {
+            throw new IllegalStateException("No hay token de autenticacion. El usuario jefe no se autentico.");
+        }
+        // No sobrescribir context.chiefEmail: el email real es el generado en Hooks
+        // (el email del Gherkin es solo documentacion).
+    }
+
+    @When("I create a project with name {string} and description {string}")
+    public void i_create_a_project_with_name_and_description(String name, String description) {
+        Integer managerUserId = jdbc.queryForObject(
+                "SELECT user_id FROM task_manager.app_user WHERE email = ? AND is_chief = true AND is_active = true",
+                Integer.class, context.getChiefEmail()
+        );
+        if (managerUserId == null) {
+            throw new IllegalStateException("No se encontro usuario jefe activo para el email: " + context.getChiefEmail());
+        }
+
+        Integer projectId = apiClient.createProject(
+                context.getAuthToken(),
+                name, description, managerUserId,
+                "10000.00", "120", "Plan inicial del proyecto"
+        );
+        context.setProjectId(projectId);
+    }
+
+    @And("I create a stage with name {string} in the project")
+    public void i_create_a_stage_with_name_in_the_project(String stageName) {
+        Integer stageId = apiClient.createStage(
+                context.getAuthToken(),
+                context.getProjectId(),
+                stageName, "Etapa de prueba para EC4"
+        );
+        context.setStageId(stageId);
+    }
+
+    @And("I create an activity with name {string} in the stage")
+    public void i_create_an_activity_with_name_in_the_stage(String activityName) {
+        Integer activityId = apiClient.createActivity(
+                context.getAuthToken(),
+                context.getStageId(),
+                activityName, "Actividad de prueba para EC4"
+        );
+        context.setActivityId(activityId);
+    }
+
+    @And("I create a task with title {string} in the activity")
+    public void i_create_a_task_with_title_in_the_activity(String taskTitle) {
+        Integer taskId = apiClient.createTask(
+                context.getAuthToken(),
+                context.getActivityId(),
+                taskTitle, "MEDIA", "500.00", "60"
+        );
+        context.setTaskId(taskId);
+    }
+
+    @And("I create a subtask with title {string} in the task")
+    public void i_create_a_subtask_with_title_in_the_task(String subtaskTitle) {
+        Integer subtaskId = apiClient.createSubtask(
+                context.getAuthToken(),
+                context.getTaskId(),
+                subtaskTitle, "Subtarea de prueba para EC4"
+        );
+        context.setSubtaskId(subtaskId);
+    }
+
+    @Then("the hierarchy Project - Stage - Activity - Task - Subtask is persisted")
+    public void the_hierarchy_is_persisted() {
+        if (!context.isComplete()) {
+            throw new IllegalStateException("La jerarquia no esta completa. Falta identificadores: " + context);
+        }
+
+        Integer projectCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.project WHERE project_id = ?",
+                Integer.class, context.getProjectId()
+        );
+        if (projectCount == null || projectCount != 1) {
+            throw new IllegalStateException("Proyecto no persistido: project_id=" + context.getProjectId());
+        }
+
+        Integer stageCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.stage WHERE stage_id = ? AND project_id = ?",
+                Integer.class, context.getStageId(), context.getProjectId()
+        );
+        if (stageCount == null || stageCount != 1) {
+            throw new IllegalStateException("Etapa no persistida: stage_id=" + context.getStageId());
+        }
+
+        Integer activityCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.activity WHERE activity_id = ? AND stage_id = ?",
+                Integer.class, context.getActivityId(), context.getStageId()
+        );
+        if (activityCount == null || activityCount != 1) {
+            throw new IllegalStateException("Actividad no persistida: activity_id=" + context.getActivityId());
+        }
+
+        Integer taskCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.task WHERE task_id = ? AND activity_id = ?",
+                Integer.class, context.getTaskId(), context.getActivityId()
+        );
+        if (taskCount == null || taskCount != 1) {
+            throw new IllegalStateException("Tarea no persistida: task_id=" + context.getTaskId());
+        }
+
+        Integer subtaskCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.subtask WHERE subtask_id = ? AND task_id = ?",
+                Integer.class, context.getSubtaskId(), context.getTaskId()
+        );
+        if (subtaskCount == null || subtaskCount != 1) {
+            throw new IllegalStateException("Subtarea no persistida: subtask_id=" + context.getSubtaskId());
+        }
+    }
+
+    @And("the project has 1 stage")
+    public void the_project_has_1_stage() {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.stage WHERE project_id = ?",
+                Integer.class, context.getProjectId()
+        );
+        if (count == null || count != 1) {
+            throw new IllegalStateException("El proyecto deberia tener exactamente 1 etapa, tiene: " + count);
+        }
+    }
+
+    @And("the stage has 1 activity")
+    public void the_stage_has_1_activity() {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.activity WHERE stage_id = ?",
+                Integer.class, context.getStageId()
+        );
+        if (count == null || count != 1) {
+            throw new IllegalStateException("La etapa deberia tener exactamente 1 actividad, tiene: " + count);
+        }
+    }
+
+    @And("the activity has 1 task")
+    public void the_activity_has_1_task() {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.task WHERE activity_id = ?",
+                Integer.class, context.getActivityId()
+        );
+        if (count == null || count != 1) {
+            throw new IllegalStateException("La actividad deberia tener exactamente 1 tarea, tiene: " + count);
+        }
+    }
+
+    @And("the task has 1 subtask")
+    public void the_task_has_1_subtask() {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM task_manager.subtask WHERE task_id = ?",
+                Integer.class, context.getTaskId()
+        );
+        if (count == null || count != 1) {
+            throw new IllegalStateException("La tarea deberia tener exactamente 1 subtarea, tiene: " + count);
+        }
+    }
+}
+```
+
+#### `Hooks.java` — ciclo de vida por escenario (limpieza de BD y jefe autenticado)
+
+```java
+package com.hardcoders.taskmanager.bdd.hooks;
+
+// (imports omitidos por brevedad)
+
+/**
+ * Hooks de ciclo de vida de escenarios Cucumber.
+ * Limpia la base de datos de integración antes de cada escenario y crea un usuario
+ * jefe autenticado cuyo token JWT se reutiliza en los steps del escenario.
+ * No hay estado estático compartido entre escenarios.
+ * Nota: sin @Component; Cucumber-Spring registra las glue classes como beans Spring.
+ */
+public class Hooks {
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private Environment env;
+
+    @Autowired
+    private ScenarioContext context;
+
+    private static boolean contextInitialized = false;
+
+    @BeforeAll
+    public static void beforeAll() {
+        // No hay operación de clase necesaria; el contexto Spring se carga vía CucumberSpringConfiguration.
+    }
+
+    @Before
+    public void beforeScenario() {
+        int port = env.getProperty("local.server.port", Integer.class, 8080);
+        ApiClient apiClient = new ApiClient(port);
+
+        // 1. Limpiar tablas en orden inverso de FK (patrón de PostgresIntegrationTest)
+        jdbc.execute("DELETE FROM task_manager.task_assignment");
+        jdbc.execute("DELETE FROM task_manager.task_plan_history");
+        jdbc.execute("DELETE FROM task_manager.task_status_history");
+        jdbc.execute("DELETE FROM task_manager.subtask");
+        jdbc.execute("DELETE FROM task_manager.task");
+        jdbc.execute("DELETE FROM task_manager.activity");
+        jdbc.execute("DELETE FROM task_manager.stage");
+        jdbc.execute("DELETE FROM task_manager.project");
+        jdbc.execute("DELETE FROM task_manager.project_plan_history");
+        jdbc.execute("DELETE FROM task_manager.app_user");
+
+        // 2. Crear usuario jefe activo para autenticación
+        String email = "chief.ec4." + System.currentTimeMillis() + "@gestor.local";
+        String hash = passwordEncoder.encode("ChiefPass123!");
+        jdbc.update(
+                "INSERT INTO task_manager.app_user (email, password_hash, given_names, family_names, is_chief, is_active, created_at, updated_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                email.toLowerCase(), hash, "Chief", "EC4", true, true, Timestamp.from(Instant.now()), Timestamp.from(Instant.now())
+        );
+
+        // 3. Login y almacenar token en el contexto de escenario
+        String token = apiClient.login(email.toLowerCase(), "ChiefPass123!");
+        context.setAuthToken(token);
+        context.setChiefEmail(email.toLowerCase());
+
+        // 4. Resetear estado de escenario
+        context.reset();
+        context.setAuthToken(token);
+        context.setChiefEmail(email.toLowerCase());
+    }
+
+    @After
+    public void afterScenario() {
+        // No hay operación necesaria tras cada escenario; la limpieza ocurre antes del siguiente.
+    }
+
+    @AfterAll
+    public static void afterAll() {
+        // No hay operación de clase necesaria.
+    }
+}
+```
+
 ---
 
 ## 6. Ejecución de pruebas (enfoque Integrante 1)
 
 ### 6.1 Resultado por escenario (19 escenarios)
 
-Idéntico a la tabla de la sección 4 (todos PASSED, 26/11/2026, comando `mvn test -Dtest=CucumberIntegrationTest`). Fuente: salida Cucumber y surefire XML.
+Idéntico a la tabla de la sección 4 (todos PASSED, 01/12/2026, comando `mvn test -Dtest=CucumberIntegrationTest`). Fuente: salida Cucumber y surefire XML.
 
 ### 6.2 Resumen consolidado (backend, responsabilidad Integrante 1)
 
@@ -280,10 +768,18 @@ No se contó ningún escenario dos veces por ejecución local y CI: no existe ru
 
 ### 6.3 Entorno y comando de ejecución (Integrante 1)
 
-- Rama: `Refactor-E2`, SHA `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3`
-- JDK 24.0.2, Maven 3.9.16, PostgreSQL 18 (contenedor `gestor-tareas-db`, localhost:5432), base `gestor_tareas_test`
+- Rama: `Refactor-E2`, SHA `d63b4220d9d213ed6d0288bfed083876bb3914b2`
+- JDK 25.0.2, Maven 3.9.9, PostgreSQL 18 (contenedor `gestor-tareas-db`, localhost:5432), base `gestor_tareas_test`
 - Comando: `cd backend && mvn test -Dtest=CucumberIntegrationTest` (BDD) y `cd backend && mvn verify` (regresión completa con JaCoCo)
 - Duración por escenario: no registrada en el reporte de Cucumber (salida de consola)
+
+### Evidencia de la ejecución
+
+Re-ejecución del 01/12/2026 sobre el commit `d63b422` (JDK 25.0.2, Maven 3.9.9, PostgreSQL 18.6): `19 Scenarios (19 passed)`, `123 Steps (123 passed)`; `mvn -B verify` → 412 pruebas, 0 fallos, BUILD SUCCESS.
+
+![Ejecución Cucumber: 19 escenarios aprobados](../evidencias/bdd/cucumber-19-escenarios.png)
+
+Salida completa: `../evidencias/bdd/cucumber-salida-consola.txt`. Pruebas manuales de la interfaz sobre los mismos flujos (39 casos con capturas, API y BD): `../evidencias/capturas/README.md`.
 
 ---
 
@@ -302,7 +798,7 @@ No se contó ningún escenario dos veces por ejecución local y CI: no existe ru
 
 ### 7.3 Resultado real backend (fecha y SHA del reporte)
 
-Generado en validación local del 26/11/2026 sobre la rama `Refactor-E2` (código equivalente a HEAD `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3`). `backend/target/` está en `.gitignore`.
+Generado en validación local del 01/12/2026 sobre la rama `Refactor-E2` (código equivalente a HEAD `d63b4220d9d213ed6d0288bfed083876bb3914b2`). `backend/target/` está en `.gitignore`.
 
 | Métrica | Cubiertas | Total | % | Umbral | Estado |
 |---|---:|---:|---:|---:|---|
@@ -360,7 +856,6 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 
 ### 8.4 Limitaciones pendientes
 
-- Capturas de pantalla de reportes de cobertura (bloqueo `file://`, sección 7.5).
 - Pipeline de GitHub Actions definido pero no ejecutado en GitHub (sin run real verificable).
 - Validación de navegador real vía Playwright MCP no disponible (bitacora Etapa 3, BLOCKED); las pruebas E2E sí se ejecutaron con Playwright Test (25/25).
 
@@ -374,11 +869,11 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 |---|---|
 | URL del repositorio | https://github.com/CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1 |
 | Rama | `Refactor-E2` |
-| SHA documentada | `8d0c9c925ad88248b57c74fd3fe1cb208e19dac3` |
-| Fecha del SHA | 2026-11-26 14:15:10 -0400 |
-| Estado de trabajo | Limpio (`## Refactor-E2...origin/Refactor-E2`, sin cambios sin commit) |
-| PDFs generados | Ninguno |
-| Modificaciones de producto | Ninguna |
+| SHA documentada | `d63b4220d9d213ed6d0288bfed083876bb3914b2` |
+| Fecha del SHA | 2026-12-01 08:47:46 -0400 |
+| Estado de trabajo | Limpio, sincronizado con `origin/Refactor-E2` |
+| PDFs | Se exporta a PDF para la entrega (Anexo 2) |
+| Modificaciones de producto | Correcciones derivadas de las pruebas manuales del 01/12/2026 (H-01 confirmación al retirar, H-02 jefe no asignable, formato de fecha) y ajustes de interfaz (duración en días, buscador de encargado); ver `docs/EC4/evidencias/capturas/README.md` |
 
 ### 9.2 Enlaces a archivos fuente (relativos desde `docs/EC4/informes/`)
 
@@ -411,7 +906,7 @@ Reportes de origen (rutas desde `docs/EC4/informes/`): `../../../backend/target/
 | Vitest coverage JSON | `../../../frontend/coverage/gestor-tareas/coverage-final.json` | JSON (local, gitignorado) |
 | Playwright report (histórico) | `../../../frontend/playwright-report/index.html` | HTML (20/11/2026, preservado, no regenerado) |
 
-> Los reportes de `target/` y `coverage/` son artefactos locales del 26/11/2026, no versionados en Git (`.gitignore`). No existen links a runs de GitHub Actions porque el workflow no se ha disparado.
+> Los reportes de `target/` y `coverage/` son artefactos locales del 01/12/2026, no versionados en Git (`.gitignore`). No existen links a runs de GitHub Actions porque el workflow no se ha disparado.
 
 ### 9.4 Documentación relacionada
 
