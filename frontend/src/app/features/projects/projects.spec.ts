@@ -84,6 +84,7 @@ describe('Épica 1 — Proyectos', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -117,6 +118,7 @@ describe('Épica 1 — Proyectos', () => {
       expect(labels).toContain('＋ Nuevo proyecto');
       expect(labels).toContain('Bs Editar plan');
       expect(labels).toContain('⇄ Delegar');
+      expect(labels.filter((label) => label === '✎ Editar datos')).toHaveLength(1);
     });
 
     it('hides budget, delegation and status controls from a manager', async () => {
@@ -350,7 +352,7 @@ describe('Épica 1 — Proyectos', () => {
       setValue(element, '#project-name', '  Edificio C ');
       setValue(element, '#project-manager', '2');
       setValue(element, '#project-budget', '15000.50');
-      setValue(element, '#project-duration', '600');
+      setValue(element, '#project-duration', '1.25');
       setValue(element, '#project-reason', 'Plan inicial');
       fixture.detectChanges();
       submitForm(fixture as ComponentFixture<unknown>);
@@ -421,7 +423,7 @@ describe('Épica 1 — Proyectos', () => {
       setValue(element, '#project-name', '  Edificio A ');
       setValue(element, '#project-manager', '2');
       setValue(element, '#project-budget', '15000.50');
-      setValue(element, '#project-duration', '600');
+      setValue(element, '#project-duration', '1.25');
       fixture.componentInstance.save();
 
       const request = http.expectOne('/api/projects');
@@ -488,7 +490,7 @@ describe('Épica 1 — Proyectos', () => {
 
       setValue(element, '#project-name', '   ');
       setValue(element, '#project-budget', '1000');
-      setValue(element, '#project-duration', '60');
+      setValue(element, '#project-duration', '1');
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       fixture.detectChanges();
       http.expectNone('/api/projects');
@@ -513,7 +515,7 @@ describe('Épica 1 — Proyectos', () => {
       setValue(fixture.nativeElement, '#project-description', '  Obra gruesa  ');
       setValue(fixture.nativeElement, '#project-manager', '2');
       setValue(fixture.nativeElement, '#project-budget', '15000.50');
-      setValue(fixture.nativeElement, '#project-duration', '600');
+      setValue(fixture.nativeElement, '#project-duration', '1.25');
       setValue(fixture.nativeElement, '#project-reason', '  Plan inicial  ');
       fixture.componentInstance.save();
 
@@ -537,7 +539,7 @@ describe('Épica 1 — Proyectos', () => {
       setValue(element, '#project-name', 'Edificio A');
       setValue(element, '#project-manager', '1');
       setValue(element, '#project-budget', '1000');
-      setValue(element, '#project-duration', '60');
+      setValue(element, '#project-duration', '1');
       fixture.componentInstance.save();
       http
         .expectOne('/api/projects')
@@ -567,7 +569,7 @@ describe('Épica 1 — Proyectos', () => {
       setValue(fixture.nativeElement, '#project-name', 'Edificio A');
       setValue(fixture.nativeElement, '#project-manager', '2');
       setValue(fixture.nativeElement, '#project-budget', '1000');
-      setValue(fixture.nativeElement, '#project-duration', '60');
+      setValue(fixture.nativeElement, '#project-duration', '1');
       fixture.componentInstance.save();
       fixture.componentInstance.save();
       http.expectOne('/api/projects');
@@ -604,14 +606,14 @@ describe('Épica 1 — Proyectos', () => {
       const fixture = render();
       const element: HTMLElement = fixture.nativeElement;
       setValue(element, '#plan-budget', '20000');
-      setValue(element, '#plan-duration', '900');
+      setValue(element, '#plan-duration', '2');
       setValue(element, '#plan-reason', '  Ampliación del alcance ');
       fixture.componentInstance.save();
 
       const request = http.expectOne('/api/projects/10/plan');
       expect(request.request.body).toEqual({
         budgetBob: 20000,
-        estimatedDurationMinutes: 900,
+        estimatedDurationMinutes: 960,
         reason: 'Ampliación del alcance',
         version: 111,
       });
@@ -626,7 +628,7 @@ describe('Épica 1 — Proyectos', () => {
       fixture.componentInstance.saved.subscribe(saved);
 
       setValue(fixture.nativeElement, '#plan-budget', '20000');
-      setValue(fixture.nativeElement, '#plan-duration', '900');
+      setValue(fixture.nativeElement, '#plan-duration', '2');
       setValue(fixture.nativeElement, '#plan-reason', 'Ampliacion');
       fixture.detectChanges();
       // También se puede registrar desde el botón del formulario.
@@ -837,6 +839,183 @@ describe('Épica 1 — Proyectos', () => {
 
       expect(fixture.componentInstance.error).toBe('No se pudo delegar el proyecto.');
       expect(fixture.componentInstance.saving).toBe(false);
+    });
+  });
+
+  describe('Duración en días y buscador de encargado', () => {
+    const MARIA: UserSummary = { userId: 4, fullName: 'María López', email: 'maria@x.com', chief: false, active: true };
+
+    function renderCreate(): ComponentFixture<ProjectForm> {
+      const fixture = TestBed.createComponent(ProjectForm);
+      fixture.detectChanges();
+      http.expectOne('/api/projects/eligible-managers').flush([JULIA, ANA, LUIS, MARIA]);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    function options(element: HTMLElement, selector: string): string[] {
+      return Array.from(element.querySelectorAll(`${selector} option`)).map((o) => o.textContent?.trim() ?? '');
+    }
+
+    it('muestra la duración del proyecto en días en la lista', async () => {
+      signIn(true);
+      const fixture = TestBed.createComponent(ProjectList);
+      fixture.detectChanges();
+      http.expectOne('/api/projects').flush([project({ estimatedDurationMinutes: 7200 })]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('15 días');
+    });
+
+    it('convierte los días capturados a minutos y muestra las horas de jornada', () => {
+      const fixture = renderCreate();
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(element.querySelector('label[for="project-duration"]')?.textContent).toContain('días');
+      setValue(element, '#project-name', 'Edificio D');
+      setValue(element, '#project-manager', '2');
+      setValue(element, '#project-budget', '100');
+      setValue(element, '#project-duration', '15');
+      fixture.detectChanges();
+      expect(element.textContent).toContain('120 h de trabajo');
+
+      fixture.componentInstance.save();
+      const request = http.expectOne('/api/projects');
+      expect(request.request.body.estimatedDurationMinutes).toBe(7200);
+      request.flush(project());
+    });
+
+    it('rechaza duraciones por encima del máximo o con más de 2 decimales', () => {
+      const fixture = renderCreate();
+      const element: HTMLElement = fixture.nativeElement;
+      setValue(element, '#project-name', 'Edificio D');
+      setValue(element, '#project-manager', '2');
+      setValue(element, '#project-budget', '100');
+
+      setValue(element, '#project-duration', '3651');
+      fixture.componentInstance.save();
+      fixture.detectChanges();
+      http.expectNone('/api/projects');
+      expect(element.textContent).toContain('Entre 0 y 3650 días');
+
+      setValue(element, '#project-duration', '1.255');
+      fixture.componentInstance.save();
+      http.expectNone('/api/projects');
+    });
+
+    it('filtra el desplegable de encargados sin distinguir tildes ni mayúsculas', () => {
+      const fixture = renderCreate();
+      const element: HTMLElement = fixture.nativeElement;
+      const selected = () => fixture.componentInstance.form.controls.managerUserId.value;
+      expect(options(element, '#project-manager')).toHaveLength(5);
+
+      setValue(element, '#project-manager-search', 'MARIA');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toEqual(['Selecciona un encargado', 'María López']);
+      // Un único resultado queda elegido automáticamente.
+      expect(selected()).toBe(4);
+      expect((element.querySelector('#project-manager') as HTMLSelectElement).value).toBe('4');
+
+      // Al buscar a otro, la selección anterior no se queda pegada.
+      setValue(element, '#project-manager-search', 'luis');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toEqual(['Selecciona un encargado', 'Luis Vaca']);
+      expect(selected()).toBe(3);
+
+      // Sin coincidencias se deselecciona en lugar de mostrar al anterior.
+      setValue(element, '#project-manager-search', 'zzz');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toEqual(['Sin coincidencias']);
+      expect(selected()).toBe(0);
+    });
+
+    it('distingue homónimos por correo y cambia al que se busca', () => {
+      const fixture = TestBed.createComponent(ProjectForm);
+      fixture.detectChanges();
+      http.expectOne('/api/projects/eligible-managers').flush([
+        { userId: 7, fullName: 'Dup User', email: 'primero@x.com', chief: false, active: true },
+        { userId: 8, fullName: 'Dup User', email: 'segundo@x.com', chief: false, active: true },
+      ]);
+      fixture.detectChanges();
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(options(element, '#project-manager')).toEqual([
+        'Selecciona un encargado',
+        'Dup User — primero@x.com',
+        'Dup User — segundo@x.com',
+      ]);
+      setValue(element, '#project-manager-search', 'dup user');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(0);
+
+      setValue(element, '#project-manager-search', 'primero');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(7);
+      setValue(element, '#project-manager-search', 'segundo');
+      fixture.detectChanges();
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(8);
+    });
+
+    it('avisa cuando la búsqueda no tiene coincidencias y permite buscar por correo o "jefe"', () => {
+      const fixture = renderCreate();
+      const element: HTMLElement = fixture.nativeElement;
+
+      setValue(element, '#project-manager-search', 'zzz');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toEqual(['Sin coincidencias']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(0);
+
+      setValue(element, '#project-manager-search', 'l@x');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toContain('Luis Vaca');
+
+      setValue(element, '#project-manager-search', '');
+      setValue(element, '#project-manager', '0');
+      setValue(element, '#project-manager-search', 'jefe');
+      fixture.detectChanges();
+      expect(options(element, '#project-manager')).toContain('Julia Mendoza (Jefe)');
+    });
+
+    it('al replanificar precarga los días y conserva los minutos si no se tocan', () => {
+      const fixture = TestBed.createComponent(PlanForm);
+      fixture.componentRef.setInput('project', project({ estimatedDurationMinutes: 1000 }));
+      fixture.detectChanges();
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect((element.querySelector('#plan-duration') as HTMLInputElement).value).toBe('2.08');
+      expect(element.textContent).toContain('2 días 40 min');
+      setValue(element, '#plan-budget', '20000');
+      setValue(element, '#plan-reason', 'Solo presupuesto');
+      fixture.componentInstance.save();
+
+      const request = http.expectOne('/api/projects/10/plan');
+      expect(request.request.body.estimatedDurationMinutes).toBe(1000);
+      request.flush(project());
+    });
+
+    it('filtra los candidatos de la delegación con el buscador', () => {
+      const fixture = TestBed.createComponent(DelegationDialog);
+      fixture.componentRef.setInput('project', project());
+      fixture.detectChanges();
+      http.expectOne('/api/projects/eligible-managers').flush([JULIA, ANA, LUIS, MARIA]);
+      fixture.detectChanges();
+      const element: HTMLElement = fixture.nativeElement;
+
+      setValue(element, '#delegate-manager-search', 'vaca');
+      fixture.detectChanges();
+      expect(options(element, '#delegate-manager')).toEqual(['Selecciona un usuario activo', 'Luis Vaca']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(3);
+
+      setValue(element, '#delegate-manager-search', 'maría');
+      fixture.detectChanges();
+      expect(options(element, '#delegate-manager')).toEqual(['Selecciona un usuario activo', 'María López']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(4);
+
+      setValue(element, '#delegate-manager-search', 'nadie');
+      fixture.detectChanges();
+      expect(options(element, '#delegate-manager')).toEqual(['Sin coincidencias']);
+      expect(fixture.componentInstance.form.controls.managerUserId.value).toBe(0);
     });
   });
 });
