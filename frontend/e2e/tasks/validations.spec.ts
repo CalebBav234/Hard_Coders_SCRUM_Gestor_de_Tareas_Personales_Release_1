@@ -60,27 +60,37 @@ test.describe('Validaciones y casos negativos priorizados EC3', () => {
     expect(t.status(), await t.text()).toBe(201);
     const task = await t.json();
 
-    const def = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: 4, reason: null } });
+    const usersRes = await request.get(`${API_URL}/users`, { headers });
+    expect(usersRes.ok()).toBeTruthy();
+    const users = await usersRes.json();
+    const personalId = users.find((u: any) => u.email === USERS.personal.email)?.userId;
+    const inactiveId = users.find((u: any) => u.email === USERS.inactivo.email)?.userId;
+    const encargado2Id = users.find((u: any) => u.email === 'encargado3@gestor.local')?.userId;
+    expect(personalId).toBeTruthy();
+    expect(inactiveId).toBeTruthy();
+    expect(encargado2Id).toBeTruthy();
+
+    const def = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: personalId, reason: null } });
     expect(def.status(), await def.text()).toBe(200);
     expect((await def.json()).reason).toBe('Asignación de Personal');
 
-    const dup = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: 4, reason: 'otra' } });
+    const dup = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: personalId, reason: 'otra' } });
     expect([400, 409]).toContain(dup.status());
 
-    const ina = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: 5, reason: null } });
+    const ina = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: inactiveId, reason: null } });
     expect([400, 404]).toContain(ina.status());
 
-    const r501 = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: 3, reason: 'a'.repeat(501) } });
+    const r501 = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: encargado2Id, reason: 'a'.repeat(501) } });
     expect(r501.status()).toBe(400);
-    const r500 = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: 3, reason: 'a'.repeat(500) } });
+    const r500 = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, { headers, data: { workerUserId: encargado2Id, reason: 'a'.repeat(500) } });
     expect(r500.status(), await r500.text()).toBe(200);
     expect((await r500.json()).reason.length).toBe(500);
 
     const list = await request.get(`${API_URL}/tasks/${task.taskId}/assignments`, { headers });
     expect(list.ok()).toBeTruthy();
     const asgs = await list.json();
-    expect(asgs.some((a: any) => a.workerUserId === 4 && a.reason === 'Asignación de Personal')).toBeTruthy();
-    expect(asgs.some((a: any) => a.workerUserId === 3 && a.reason.length === 500)).toBeTruthy();
+    expect(asgs.some((a: any) => a.workerUserId === personalId && a.reason === 'Asignación de Personal')).toBeTruthy();
+    expect(asgs.some((a: any) => a.workerUserId === encargado2Id && a.reason.length === 500)).toBeTruthy();
   });
 
   test('proyecto: crear desde UI como Jefe con datos válidos', async ({ page }) => {

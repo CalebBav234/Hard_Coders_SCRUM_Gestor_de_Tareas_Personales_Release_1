@@ -1,0 +1,111 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✓
+      - generic [ref=e7]:
+        - heading "Gestor de Tareas" [level=1] [ref=e8]
+        - paragraph [ref=e9]: Organiza y administra tus tareas personales
+    - navigation "Secciones de tareas" [ref=e10]:
+      - link "Mis tareas" [ref=e11] [cursor=pointer]:
+        - /url: /
+      - link "Proyectos" [ref=e12] [cursor=pointer]:
+        - /url: /projects
+      - link "Historial" [ref=e13] [cursor=pointer]:
+        - /url: /history
+      - link "Usuarios" [ref=e14] [cursor=pointer]:
+        - /url: /users
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - text: Jefe E2E Prueba
+        - generic [ref=e17]: Jefe
+      - button "Salir" [ref=e18] [cursor=pointer]
+  - main [ref=e19]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]: Proyecto
+        - combobox "Proyecto" [ref=e27]:
+          - option "— Selecciona un proyecto —" [selected]
+          - option "Proyecto Asignación tarea-1796481390881-noxyd"
+          - option "Proyecto Asignación tarea-1796481375636-riwmc"
+          - option "Proyecto Asignación tarea-1796481359767-t9ncm"
+          - option "Proyecto Asignación tarea-1796481344018-io17e"
+          - option "Proyecto Test Workers"
+          - option "Proyecto Asignación asg-1796480868164-5f9g7"
+          - option "Proyecto Asignación asg-1796480850061-b12e7"
+          - option "Proyecto Asignación asg-1796480784622-pmixd"
+          - option "Proyecto Asignación asg-1796480720695-hjoj1"
+          - option "Proyecto Asignación asg-1796480656851-nr3t8"
+          - option "Proyecto Asignación asg-1796480593528-a7y8s"
+          - option "Proyecto Asignación asg-1796480529442-o4v63"
+          - option "Proyecto Asignación asg-1796480465878-ojch0"
+          - option "Proyecto Asignación tarea-1796480449225-4iku7"
+          - option "Proyecto Asignación tarea-1796480432341-qjnrv"
+          - option "Proyecto Asignación tarea-1796480416648-umdf3"
+          - option "Proyecto Asignación tarea-1796480401040-e0amz"
+          - option "Proyecto Asignación tarea-1796480385824-tsj74"
+          - option "Proyecto Asignación tarea-1796480369972-aqi4b"
+          - option "Proyecto Asignación asg-1796480035922-i7tmg"
+          - option "Proyecto Asignación asg-1796479972636-se6p1"
+          - option "Proyecto Asignación asg-1796479908913-j29w5"
+          - option "Proyecto Asignación asg-1796479845837-0d7zh"
+          - option "Proyecto Asignación asg-1796479782537-az7ye"
+          - option "Proyecto Asignación asg-1796479719876-ykrzh"
+          - option "Proyecto Asignación asg-1796479656593-4urir"
+          - option "Proyecto Asignación asg-1796479591995-yqqzm"
+          - option "Proyecto Asignación tarea-1796479575533-h0uey"
+          - option "Proyecto Asignación tarea-1796479557585-bsxjn"
+          - option "Proyecto Asignación tarea-1796479542159-son0p"
+          - option "Proyecto Asignación tarea-1796479527081-dy6ot"
+          - option "Proyecto Asignación tarea-1796479511968-q7geq"
+          - option "Proyecto Asignación tarea-1796479495727-4co50"
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - heading "Crear nueva tarea" [level=2] [ref=e32]
+          - paragraph [ref=e33]: Agrega una tarea pendiente a tu lista.
+        - generic [ref=e34]:
+          - generic [ref=e35]: Título
+          - textbox "Título" [ref=e36]:
+            - /placeholder: Ej. Estudiar para el examen
+        - generic [ref=e37]:
+          - generic [ref=e38]: Duración estimada (horas)
+          - spinbutton "Duración estimada (horas)" [ref=e39]
+        - generic [ref=e40]:
+          - generic [ref=e41]: Presupuesto asignado (Bs)
+          - spinbutton "Presupuesto asignado (Bs)" [ref=e42]
+        - generic [ref=e43]:
+          - generic [ref=e44]: Prioridad
+          - combobox "Prioridad" [ref=e45] [cursor=pointer]:
+            - option "Alta"
+            - option "Media" [selected]
+            - option "Baja"
+        - generic [ref=e46]:
+          - generic [ref=e47]: Se creará en la actividad
+          - paragraph [ref=e48]: Elige una etapa y su actividad en la barra de trabajo.
+        - button "Crear tarea" [ref=e50] [cursor=pointer]
+      - generic [ref=e51]:
+        - generic [ref=e52]:
+          - navigation "Ruta actual" [ref=e53]:
+            - list [ref=e54]:
+              - listitem [ref=e55]:
+                - generic [ref=e56] [cursor=pointer]: Proyectos
+                - generic [ref=e57]: ›
+          - generic [ref=e58]:
+            - heading "Mis tareas" [level=1] [ref=e59]
+            - paragraph [ref=e60]: Selecciona un proyecto para comenzar.
+        - generic [ref=e61]:
+          - button "↻ Actualizar" [ref=e62] [cursor=pointer]
+          - button "＋ Nuevo proyecto" [ref=e63] [cursor=pointer]
+      - generic [ref=e65]:
+        - text: Buscar tareas
+        - textbox "Buscar tareas" [ref=e66]:
+          - /placeholder: Buscar tareas...
+        - button "Buscar" [ref=e67] [cursor=pointer]
+      - generic [ref=e68]: ← Desliza para eliminarDesliza para completar →
+      - generic [ref=e69]:
+        - generic [ref=e70]: 📁
+        - heading "Selecciona un proyecto" [level=3] [ref=e71]
+        - paragraph [ref=e72]: Elige el proyecto sobre el que quieres trabajar. Las tareas siempre pertenecen a una etapa y una actividad de ese proyecto.
+```

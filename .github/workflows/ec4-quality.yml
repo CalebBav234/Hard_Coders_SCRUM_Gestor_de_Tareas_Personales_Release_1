@@ -234,13 +234,19 @@ jobs:
         run: |
           curl --retry-connrefused --retry 40 --retry-delay 2 -s -o /dev/null http://localhost:4200/
 
-      - name: Run Playwright E2E (users, assignments, main process)
+      - name: Generate BDD tests (playwright-bdd)
+        env:
+          E2E_SKIP_WEBSERVER: '1'
+        run: cd frontend && npx bddgen
+
+      - name: Run Playwright BDD UI + E2E regression (all projects)
         env:
           E2E_BASE_URL: http://localhost:4200
           E2E_API_URL: http://localhost:8081/api
           E2E_CHIEF_EMAIL: jefe@gestor.local
           E2E_CHIEF_PASSWORD: Gestor2026!
-        run: cd frontend && npx playwright test
+          E2E_SKIP_WEBSERVER: '1'
+        run: cd frontend && npx playwright test --reporter=list,html
 
       - name: Publish Playwright report, traces and screenshots
         if: always()

@@ -85,7 +85,7 @@ test.describe('Proceso principal: Proyecto -> WBS -> Tarea -> Subtarea -> Asigna
     expect(Number(taskDb.allocatedBudgetBob)).toBe(250.5);
 
     // Crear subtarea
-    const taskCard = page.locator('article.task-card', { has: page.locator('.task-title', { hasText: taskTitle }) }).first();
+    let taskCard = page.locator('article.task-card', { has: page.locator('.task-title', { hasText: taskTitle }) }).first();
     await taskCard.getByRole('button', { name: /Subtarea/i }).first().click();
     const subDialog = page.locator('dialog[aria-labelledby="subtask-modal-title"]');
     await expect(subDialog).toBeVisible({ timeout: 15000 });
@@ -96,6 +96,8 @@ test.describe('Proceso principal: Proyecto -> WBS -> Tarea -> Subtarea -> Asigna
     expect(subResp.status(), await subResp.text()).toBe(201);
 
     // Asignar Personal con reason (trim + persistencia)
+    // El DOM de la tarjeta se re-renderizó al crear la subtarea; volver a localizarla.
+    taskCard = page.locator('article.task-card', { has: page.locator('.task-title', { hasText: taskTitle }) }).first();
     await taskCard.getByRole('button', { name: /Asignar/i }).click();
     await expect(page.locator('#assignment-modal-title')).toHaveText(taskTitle);
     await page.locator('#assignment-worker').selectOption({ label: 'Pedro Rojas' });

@@ -7,8 +7,8 @@ import { uiLogin, apiLogin, API_URL, uniqueId } from '../fixtures/helpers';
  * El Jefe de pruebas y un usuario Personal de pruebas se bootstreas en gestor_tareas_test; sus
  * credenciales se proveen por variable de entorno para no escribir secretos en el reporte.
  */
-const CHIEF_EMAIL = process.env.E2E_CHIEF_EMAIL ?? 'jefe.e2e.test@gestor.local';
-const CHIEF_PASSWORD = process.env.E2E_CHIEF_PASSWORD ?? 'E2EChiefPass123!';
+const CHIEF_EMAIL = process.env.E2E_CHIEF_EMAIL ?? 'jefe@gestor.local';
+const CHIEF_PASSWORD = process.env.E2E_CHIEF_PASSWORD ?? 'Gestor2026!';
 
 async function crearUsuarioUI(page: any, email: string, givenNames: string, familyNames: string, password = 'ClaveSegura123') {
   await page.goto('/users/new');

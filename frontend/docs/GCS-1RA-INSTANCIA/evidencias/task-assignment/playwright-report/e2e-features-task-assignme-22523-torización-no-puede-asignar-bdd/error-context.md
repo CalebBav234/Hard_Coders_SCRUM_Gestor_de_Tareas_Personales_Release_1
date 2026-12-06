@@ -1,0 +1,70 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✓
+      - generic [ref=e7]:
+        - heading "Gestor de Tareas" [level=1] [ref=e8]
+        - paragraph [ref=e9]: Organiza y administra tus tareas personales
+    - navigation "Secciones de tareas" [ref=e10]:
+      - link "Mis tareas" [ref=e11] [cursor=pointer]:
+        - /url: /
+      - link "Proyectos" [ref=e12] [cursor=pointer]:
+        - /url: /projects
+      - link "Historial" [ref=e13] [cursor=pointer]:
+        - /url: /history
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: Personal E2E
+        - generic [ref=e16]: Usuario
+      - button "Salir" [ref=e17] [cursor=pointer]
+  - main [ref=e18]:
+    - generic [ref=e23]:
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - heading "Crear nueva tarea" [level=2] [ref=e28]
+          - paragraph [ref=e29]: Agrega una tarea pendiente a tu lista.
+        - generic [ref=e30]:
+          - generic [ref=e31]: Título
+          - textbox "Título" [ref=e32]:
+            - /placeholder: Ej. Estudiar para el examen
+        - generic [ref=e33]:
+          - generic [ref=e34]: Duración estimada (horas)
+          - spinbutton "Duración estimada (horas)" [ref=e35]
+        - generic [ref=e36]:
+          - generic [ref=e37]: Presupuesto asignado (Bs)
+          - spinbutton "Presupuesto asignado (Bs)" [ref=e38]
+        - generic [ref=e39]:
+          - generic [ref=e40]: Prioridad
+          - combobox "Prioridad" [ref=e41] [cursor=pointer]:
+            - option "Alta"
+            - option "Media" [selected]
+            - option "Baja"
+        - generic [ref=e42]:
+          - generic [ref=e43]: Se creará en la actividad
+          - paragraph [ref=e44]: Elige una etapa y su actividad en la barra de trabajo.
+        - button "Crear tarea" [ref=e46] [cursor=pointer]
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - navigation "Ruta actual" [ref=e49]:
+            - list [ref=e50]:
+              - listitem [ref=e51]:
+                - generic [ref=e52] [cursor=pointer]: Proyectos
+                - generic [ref=e53]: ›
+          - generic [ref=e54]:
+            - heading "Tareas asignadas" [level=1] [ref=e55]
+            - paragraph [ref=e56]: Estas son las tareas que tu Encargado te asignó.
+        - button "↻ Actualizar" [ref=e58] [cursor=pointer]
+      - generic [ref=e60]:
+        - text: Buscar tareas
+        - textbox "Buscar tareas" [ref=e61]:
+          - /placeholder: Buscar tareas...
+        - button "Buscar" [ref=e62] [cursor=pointer]
+      - generic [ref=e63]: ← Desliza para eliminarDesliza para completar →
+      - generic [ref=e64]:
+        - generic [ref=e65]: 📝
+        - heading "No tienes tareas asignadas" [level=3] [ref=e66]
+        - paragraph [ref=e67]: Cuando tu Encargado te asigne una tarea aparecerá aquí.
+```

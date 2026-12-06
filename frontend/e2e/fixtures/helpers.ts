@@ -52,16 +52,21 @@ export async function createProjectViaApi(request: APIRequestContext, chiefToken
 }
 
 export async function getManagerId(request: APIRequestContext, chiefToken: string, email: string) {
+  // Preferir coincidencia exacta por email en la lista de usuarios (evita elegir homónimos inactivos).
+  const usersRes = await request.get(`${API_URL}/users`, { headers: { Authorization: `Bearer ${chiefToken}` } });
+  if (usersRes.ok()) {
+    const users = await usersRes.json();
+    const exact = users.find((u: any) => u.email === email && u.isActive !== false);
+    if (exact?.userId) return exact.userId as number;
+  }
   const paths = [`${API_URL}/projects/eligible-managers`, `${API_URL}/projects/managers/eligible`];
   for (const path of paths) {
     const res = await request.get(path, { headers: { Authorization: `Bearer ${chiefToken}` } });
     if (res.ok()) {
       const managers = await res.json();
-      const found = managers.find((m: any) => m.email === email || m.fullName?.toLowerCase().includes('ana'));
+      const found = managers.find((m: any) => m.email === email);
       if (found?.userId) return found.userId as number;
     }
   }
-  // Dev seed fallback: encargado1@gestor.local is user_id 2
-  if (email.includes('encargado1')) return 2;
-  return 2;
+  throw new Error(`No se pudo resolver managerId para ${email}`);
 }

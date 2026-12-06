@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, apiLogin, authHeader, USERS, API_URL, uniqueId, createProjectViaApi } from '../fixtures/helpers';
+import { uiLogin, apiLogin, authHeader, USERS, API_URL, uniqueId, createProjectViaApi, getManagerId } from '../fixtures/helpers';
 
 test.describe('CRUD de asignaciones de Personal (task_assignment)', () => {
   test('flujo completo: crear, listar, detalle, editar motivo, revocar con confirmación y persistencia', async ({ page, request }) => {
@@ -11,7 +11,7 @@ test.describe('CRUD de asignaciones de Personal (task_assignment)', () => {
     const chiefHeaders = await authHeader(request, USERS.jefe.email);
 
     // 2. Crear proyecto, etapa, actividad y tarea vía API
-    const managerId = 2; // encargado1@gestor.local es user_id 2 (seed)
+    const managerId = await getManagerId(request, chiefToken, USERS.encargado.email);
     const project = await createProjectViaApi(request, chiefToken, managerId, projectName);
     const projectId = project.projectId;
 
@@ -123,7 +123,7 @@ test.describe('CRUD de asignaciones de Personal (task_assignment)', () => {
     const chiefToken = await apiLogin(request, USERS.jefe.email);
     const chiefHeaders = await authHeader(request, USERS.jefe.email);
 
-    const managerId = 2;
+    const managerId = await getManagerId(request, chiefToken, USERS.encargado.email);
     const project = await createProjectViaApi(request, chiefToken, managerId, `Proyecto Default ${runId}`);
     const projectId = project.projectId;
 
@@ -201,7 +201,7 @@ test.describe('CRUD de asignaciones de Personal (task_assignment)', () => {
     // Crear proyecto y tarea como jefe
     const chiefToken = await apiLogin(request, USERS.jefe.email);
     const chiefHeaders = await authHeader(request, USERS.jefe.email);
-    const managerId = 2;
+    const managerId = await getManagerId(request, chiefToken, USERS.encargado.email);
     const project = await createProjectViaApi(request, chiefToken, managerId, `Proyecto Auth ${runId}`);
     const projectId = project.projectId;
 
