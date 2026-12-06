@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HierarchyCommandService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">HierarchyCommandService.java</span></div><h1>HierarchyCommandService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.ActivityStatusCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.CreateActivityCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.CreateStageCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.StageStatusCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.UpdateActivityCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.UpdateStageCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageHierarchyUseCase;
+import com.hardcoders.taskmanager.application.result.ActivityResult;
+import com.hardcoders.taskmanager.application.result.StageResult;
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Activity;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Stage;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicy;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Locale;
+
+/**
+ * US2.1 / US2.2: altas y ediciones de etapas y actividades. El caso de uso comprueba, en cada
+ * operación, que la etapa o la actividad pertenece al proyecto que el actor puede gestionar; un
+ * identificador de otro proyecto devuelve 404 (AC-US2.1-02, AC-US2.2-02).
+ */
+public class HierarchyCommandService implements ManageHierarchyUseCase {
+
+    private final ProjectRepository projects;
+    private final HierarchyRepository hierarchy;
+    private final CurrentActor currentActor;
+    private final Clock clock;
+
+    public HierarchyCommandService(ProjectRepository projects, HierarchyRepository hierarchy,
+<span class="fc" id="L41">                                   CurrentActor currentActor, Clock clock) {</span>
+<span class="fc" id="L42">        this.projects = projects;</span>
+<span class="fc" id="L43">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L44">        this.currentActor = currentActor;</span>
+<span class="fc" id="L45">        this.clock = clock;</span>
+<span class="fc" id="L46">    }</span>
+
+    @Override
+    public StageResult createStage(CreateStageCommand command) {
+<span class="fc" id="L50">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L51">        Project project = loadManageable(actor, command.projectId());</span>
+<span class="fc" id="L52">        WbsHierarchyPolicy.requireOpen(project, &quot;crear etapas&quot;);</span>
+<span class="fc" id="L53">        String name = WbsHierarchyPolicy.requireName(command.name(), 160, &quot;nombre&quot;);</span>
+<span class="fc" id="L54">        String description = WbsHierarchyPolicy.requireDescription(command.description(), 2000, &quot;descripción&quot;);</span>
+<span class="fc" id="L55">        Stage stage = Stage.create(project.id(), name, description, Instant.now(clock));</span>
+<span class="fc" id="L56">        return toResult(hierarchy.save(stage));</span>
+    }
+
+    @Override
+    public StageResult updateStage(UpdateStageCommand command) {
+<span class="fc" id="L61">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L62">        Stage stage = hierarchy.findStageForUpdate(command.stageId())</span>
+<span class="fc" id="L63">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, command.stageId()));</span>
+<span class="fc" id="L64">        Project project = requireManageableProject(actor, stage);</span>
+<span class="fc" id="L65">        WbsHierarchyPolicy.requireOpen(project, &quot;editar etapas&quot;);</span>
+<span class="fc" id="L66">        stage.verifyVersion(command.version());</span>
+<span class="fc" id="L67">        String name = WbsHierarchyPolicy.requireName(command.name(), 160, &quot;nombre&quot;);</span>
+<span class="fc" id="L68">        String description = WbsHierarchyPolicy.requireDescription(command.description(), 2000, &quot;descripción&quot;);</span>
+<span class="fc" id="L69">        stage.edit(name, description);</span>
+<span class="fc" id="L70">        return toResult(hierarchy.save(stage));</span>
+    }
+
+    @Override
+    public StageResult changeStageStatus(StageStatusCommand command) {
+<span class="fc" id="L75">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L76">        Stage stage = hierarchy.findStageForUpdate(command.stageId())</span>
+<span class="fc" id="L77">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, command.stageId()));</span>
+<span class="fc" id="L78">        Project project = requireManageableProject(actor, stage);</span>
+<span class="fc" id="L79">        WbsHierarchyPolicy.requireOpen(project, &quot;cambiar el estado de la etapa&quot;);</span>
+<span class="fc" id="L80">        stage.verifyVersion(command.version());</span>
+<span class="fc" id="L81">        apply(stage, parse(command.status()));</span>
+<span class="fc" id="L82">        return toResult(hierarchy.save(stage));</span>
+    }
+
+    @Override
+    public ActivityResult createActivity(CreateActivityCommand command) {
+<span class="fc" id="L87">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L88">        Stage stage = hierarchy.findStage(command.stageId())</span>
+<span class="pc" id="L89">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, command.stageId()));</span>
+<span class="fc" id="L90">        Project project = requireManageableProject(actor, stage);</span>
+<span class="fc" id="L91">        WbsHierarchyPolicy.requireOpen(project, &quot;crear actividades&quot;);</span>
+<span class="fc" id="L92">        String name = WbsHierarchyPolicy.requireName(command.name(), 160, &quot;nombre&quot;);</span>
+<span class="fc" id="L93">        String description = WbsHierarchyPolicy.requireDescription(command.description(), 2000, &quot;descripción&quot;);</span>
+<span class="fc" id="L94">        Activity activity = Activity.create(stage.id(), name, description, Instant.now(clock));</span>
+<span class="fc" id="L95">        return toResult(hierarchy.save(activity));</span>
+    }
+
+    @Override
+    public ActivityResult updateActivity(UpdateActivityCommand command) {
+<span class="fc" id="L100">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L101">        Activity activity = hierarchy.findActivityForUpdate(command.activityId())</span>
+<span class="fc" id="L102">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, command.activityId()));</span>
+<span class="fc" id="L103">        Stage stage = hierarchy.findStage(activity.stageId())</span>
+<span class="pc" id="L104">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, activity.stageId()));</span>
+<span class="fc" id="L105">        Project project = requireManageableProject(actor, stage);</span>
+<span class="fc" id="L106">        WbsHierarchyPolicy.requireOpen(project, &quot;editar actividades&quot;);</span>
+<span class="fc" id="L107">        activity.verifyVersion(command.version());</span>
+<span class="fc" id="L108">        String name = WbsHierarchyPolicy.requireName(command.name(), 160, &quot;nombre&quot;);</span>
+<span class="fc" id="L109">        String description = WbsHierarchyPolicy.requireDescription(command.description(), 2000, &quot;descripción&quot;);</span>
+<span class="fc" id="L110">        activity.edit(name, description);</span>
+<span class="fc" id="L111">        return toResult(hierarchy.save(activity));</span>
+    }
+
+    @Override
+    public ActivityResult changeActivityStatus(ActivityStatusCommand command) {
+<span class="fc" id="L116">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L117">        Activity activity = hierarchy.findActivityForUpdate(command.activityId())</span>
+<span class="fc" id="L118">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, command.activityId()));</span>
+<span class="fc" id="L119">        Stage stage = hierarchy.findStage(activity.stageId())</span>
+<span class="pc" id="L120">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, activity.stageId()));</span>
+<span class="fc" id="L121">        Project project = requireManageableProject(actor, stage);</span>
+<span class="fc" id="L122">        WbsHierarchyPolicy.requireOpen(project, &quot;cambiar el estado de la actividad&quot;);</span>
+<span class="fc" id="L123">        activity.verifyVersion(command.version());</span>
+<span class="fc" id="L124">        apply(activity, parse(command.status()));</span>
+<span class="fc" id="L125">        return toResult(hierarchy.save(activity));</span>
+    }
+
+    private Project loadManageable(Actor actor, Integer projectId) {
+<span class="fc" id="L129">        Project project = projects.findById(projectId)</span>
+<span class="fc" id="L130">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+<span class="fc" id="L131">        WbsHierarchyPolicy.requireCanManage(actor, project, &quot;gestionar este proyecto&quot;);</span>
+<span class="fc" id="L132">        return project;</span>
+    }
+
+    /** La etapa debe pertenecer a un proyecto que el actor pueda gestionar. */
+    private Project requireManageableProject(Actor actor, Stage stage) {
+<span class="fc" id="L137">        Project project = projects.findById(stage.projectId())</span>
+<span class="pc" id="L138">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, stage.projectId()));</span>
+<span class="fc" id="L139">        WbsHierarchyPolicy.requireSameProject(stage.projectId(), project.id(), Project.ENTITY);</span>
+<span class="fc" id="L140">        WbsHierarchyPolicy.requireCanManage(actor, project, &quot;gestionar este proyecto&quot;);</span>
+<span class="fc" id="L141">        return project;</span>
+    }
+
+    private static WorkStatus parse(String value) {
+        try {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            return WorkStatus.valueOf(value == null ? &quot;&quot; : value.strip().toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L147">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L148">            throw new DomainValidationException(&quot;Estado desconocido: &quot; + value);</span>
+        }
+    }
+
+    private static void apply(Stage stage, WorkStatus target) {
+<span class="pc bpc" id="L153" title="1 of 5 branches missed.">        switch (target) {</span>
+<span class="fc" id="L154">            case EN_PROGRESO -&gt; stage.start();</span>
+<span class="fc" id="L155">            case PENDIENTE -&gt; stage.pause();</span>
+<span class="fc" id="L156">            case COMPLETADA -&gt; stage.complete();</span>
+<span class="fc" id="L157">            case CANCELADA -&gt; stage.cancel();</span>
+        }
+<span class="fc" id="L159">    }</span>
+
+    private static void apply(Activity activity, WorkStatus target) {
+<span class="pc bpc" id="L162" title="1 of 5 branches missed.">        switch (target) {</span>
+<span class="fc" id="L163">            case EN_PROGRESO -&gt; activity.start();</span>
+<span class="fc" id="L164">            case PENDIENTE -&gt; activity.pause();</span>
+<span class="fc" id="L165">            case COMPLETADA -&gt; activity.complete();</span>
+<span class="fc" id="L166">            case CANCELADA -&gt; activity.cancel();</span>
+        }
+<span class="fc" id="L168">    }</span>
+
+    private static StageResult toResult(Stage stage) {
+<span class="fc" id="L171">        return new StageResult(stage.id(), stage.projectId(), stage.name(), stage.description(),</span>
+<span class="fc" id="L172">                stage.status().name(), stage.createdAt(), stage.updatedAt(), stage.version(), 0);</span>
+    }
+
+    private static ActivityResult toResult(Activity activity) {
+<span class="fc" id="L176">        return new ActivityResult(activity.id(), activity.stageId(), activity.name(), activity.description(),</span>
+<span class="fc" id="L177">                activity.status().name(), activity.createdAt(), activity.updatedAt(), activity.version(), 0);</span>
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void reorderStages(java.lang.Integer projectId, java.util.List&lt;java.lang.Integer&gt; stageIds) {
+<span class="nc" id="L183">        com.hardcoders.taskmanager.domain.model.Actor actor = currentActor.current();</span>
+<span class="nc" id="L184">        com.hardcoders.taskmanager.domain.model.Project project = projects.findById(projectId)</span>
+<span class="nc" id="L185">                .orElseThrow(() -&gt; new com.hardcoders.taskmanager.domain.exception.NotFoundException(com.hardcoders.taskmanager.domain.model.Project.ENTITY, projectId));</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        if (!com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy.canManageHierarchy(actor, project)) {</span>
+<span class="nc" id="L187">            throw new com.hardcoders.taskmanager.domain.exception.NotFoundException(com.hardcoders.taskmanager.domain.model.Project.ENTITY, projectId);</span>
+        }
+<span class="nc" id="L189">        hierarchy.reorderStages(projectId, stageIds);</span>
+<span class="nc" id="L190">    }</span>
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void reorderActivities(java.lang.Integer stageId, java.util.List&lt;java.lang.Integer&gt; activityIds) {
+<span class="nc" id="L195">        com.hardcoders.taskmanager.domain.model.Actor actor = currentActor.current();</span>
+<span class="nc" id="L196">        com.hardcoders.taskmanager.domain.model.Stage stage = hierarchy.findStage(stageId)</span>
+<span class="nc" id="L197">                .orElseThrow(() -&gt; new com.hardcoders.taskmanager.domain.exception.NotFoundException(com.hardcoders.taskmanager.domain.model.Stage.ENTITY, stageId));</span>
+<span class="nc" id="L198">        com.hardcoders.taskmanager.domain.model.Project project = projects.findById(stage.projectId())</span>
+<span class="nc" id="L199">                .orElseThrow(() -&gt; new com.hardcoders.taskmanager.domain.exception.NotFoundException(com.hardcoders.taskmanager.domain.model.Project.ENTITY, stage.projectId()));</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">        if (!com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy.canManageHierarchy(actor, project)) {</span>
+<span class="nc" id="L201">            throw new com.hardcoders.taskmanager.domain.exception.NotFoundException(com.hardcoders.taskmanager.domain.model.Stage.ENTITY, stageId);</span>
+        }
+<span class="nc" id="L203">        hierarchy.reorderActivities(stageId, activityIds);</span>
+<span class="nc" id="L204">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

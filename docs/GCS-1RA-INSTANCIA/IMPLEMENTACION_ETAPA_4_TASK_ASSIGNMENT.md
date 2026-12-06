@@ -381,3 +381,18 @@ npx playwright show-report
 ```
 
 **Prerrequisitos:** Backend en puerto 8081 conectado a `gestor_tareas_test`; Frontend en puerto 4200 con proxy-config; PostgreSQL en puerto 5432 con BD `gestor_tareas_test`.
+
+---
+
+## Adenda Etapa 6 (05/12/2026): estado real de ejecución
+
+Esta adenda no modifica el texto anterior. La sección "Estado de la ejecución", que decía que las pruebas no pudieron completarse, quedó **superada**:
+
+- **Esquemas del escenario.** ASG-INS-009/010 pasaron al esquema de INSERT como bloque `@bva` (junto al bloque `@pairwise`). ASG-UPD-001/003/006/007 forman un esquema con bloques `@ep` y `@bva`, y ASG-UPD-002/005 otro esquema `@ep`. Hay 9 definiciones de escenario y siguen los 18 casos.
+- **Corrida vigente.** Local, 05/12/2026 22:56 (-04:00), sobre `8ceee4b*` (el commit `8ceee4b` más los `.feature` reestructurados en esquemas y 4 Step Definitions sin uso eliminadas, sin commit): **18/18 casos de `task_assignment` PASS** (INSERT 8, UPDATE 7, DELETE 1, SELECT 2). Las corridas de 22:09 (sobre `8ceee4b` sin cambios) y 22:42 también dieron 18/18.
+- **Step Definition sin uso.** Se eliminó "intento asignar al trabajador disponible con motivo…", que ningún Feature usaba.
+  - Capturas: `evidencias/task-assignment/<CÓDIGO>.png`.
+  - Reporte: `evidencias/playwright/report-html/index.html`.
+- **Ejecución fallida anterior (≈10:30–10:40 del 05/12).** Está en `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/`, una ruta relativa equivocada que quedó dentro de `frontend/`. Se conservan `error-context.md` y `test-failed-1.png`. Sus `trace.zip` y la carpeta `.playwright-artifacts-8/` contenían la contraseña de prueba: se retiraron con `git rm`, sin commit.
+- **Casos no ejecutables desde la UI.** ASG-INS-005 y ASG-INS-006 siguen como **NO EJECUTADO (restricción UI)**.
+- **Observación sobre el Pairwise.** El Pairwise de INSERT varía un solo factor (motivo). Ver `ANALISIS_ALINEACION_RUBRICA.md` (PW-01).

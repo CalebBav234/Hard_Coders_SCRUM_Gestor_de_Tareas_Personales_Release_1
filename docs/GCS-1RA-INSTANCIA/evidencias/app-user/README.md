@@ -62,3 +62,11 @@ npx playwright test bdd --grep '@app_user'                     # ejecuta el CRUD
 ## Estado del Quality Gate
 
 Todos los criterios del Quality Gate de la Etapa 3 están APROBADOS (ver sección 10 de `IMPLEMENTACION_ETAPA_3_APP_USER.md`).
+
+---
+
+## Adenda Etapa 6 (05/12/2026)
+
+- **Capturas.** Las capturas de `screenshots/` son anteriores al commit `8ceee4b`: los correos con marca de tiempo las sitúan hacia las 08:51 del 05/12. Las vigentes, una por código, son `../app-user/<CÓDIGO>.png`, de la corrida local del 05/12 22:56 sobre `8ceee4b*` (Features reestructurados en esquemas y Step Definitions sin uso eliminadas, sin commit).
+- **Rutas citadas.** La carpeta `traces/` citada arriba no existe. La ruta correcta de Pairwise es `../pairwise/`.
+- **Resultado vigente.** 25/27 PASS y 2 FAIL intermitentes (USR-INS-001 y USR-INS-006). Repetidas por separado: 6/6. En la corrida de 22:09 fallaron USR-INS-005 y USR-INS-006. Ver `../README.md` y `../../REPORTE_INTEGRACION_REGRESION_CI.md`.

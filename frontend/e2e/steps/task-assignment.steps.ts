@@ -285,21 +285,6 @@ When('asigno al trabajador disponible con motivo {string}', async ({ page, proje
   try { ctx.lastInsertBody = await resp.json(); } catch { ctx.lastInsertBody = null; }
 });
 
-When('intento asignar al trabajador disponible con motivo {string}', async ({ page, projectWorkspacePage, assignmentDialogPage, scenarioContext }, motivo: string) => {
-  const ctx = getCtx(scenarioContext);
-  await openAssignmentsDialog(page, projectWorkspacePage, assignmentDialogPage, ctx);
-  await assignmentDialogPage.expectWorkerAvailable(ctx.workerName!);
-  await assignmentDialogPage.selectWorker(ctx.workerName!);
-  await assignmentDialogPage.fillReason(resolveReasonInput(motivo));
-
-  const [resp] = await Promise.all([
-    page.waitForResponse(r => r.url().includes(`/api/tasks/${ctx.taskId}/assignments`) && r.request().method() === 'POST'),
-    assignmentDialogPage.confirmAssign(),
-  ]);
-  ctx.lastInsertStatus = resp.status();
-  try { ctx.lastInsertBody = await resp.json(); } catch { ctx.lastInsertBody = null; }
-});
-
 Then('la asignación se crea correctamente', async ({ assignmentDialogPage, scenarioContext }) => {
   const ctx = getCtx(scenarioContext);
   await assignmentDialogPage.expectSuccess(/Personal asignado/);

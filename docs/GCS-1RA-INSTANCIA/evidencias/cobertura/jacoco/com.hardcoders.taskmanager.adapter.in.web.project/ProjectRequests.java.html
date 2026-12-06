@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectRequests.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.project</a> &gt; <span class="el_source">ProjectRequests.java</span></div><h1>ProjectRequests.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.project;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
+
+/** Cuerpos de petición de proyectos. El actor nunca viaja en el cuerpo: sale del token (INV-010). */
+public final class ProjectRequests {
+
+    private ProjectRequests() {
+    }
+
+<span class="fc" id="L19">    public record CreateProjectRequest(</span>
+            @NotBlank(message = &quot;El nombre es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotNull(message = &quot;El Encargado es obligatorio&quot;)
+            Integer managerUserId,
+            @NotNull(message = &quot;El presupuesto es obligatorio&quot;)
+            @DecimalMin(value = &quot;0.00&quot;, message = &quot;El presupuesto no puede ser negativo&quot;)
+            @Digits(integer = 13, fraction = 2, message = &quot;El presupuesto admite 13 enteros y 2 decimales&quot;)
+            BigDecimal budgetBob,
+            @NotNull(message = &quot;La duración estimada es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La duración no puede ser negativa&quot;)
+            @Max(value = Integer.MAX_VALUE, message = &quot;Duración demasiado grande&quot;)
+            Integer estimatedDurationMinutes,
+            @Size(max = 300, message = &quot;El motivo no puede superar 300 caracteres&quot;)
+            String reason
+    ) {
+    }
+
+<span class="fc" id="L40">    public record UpdateProjectDetailsRequest(</span>
+            @NotBlank(message = &quot;El nombre es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L51">    public record ReplanProjectRequest(</span>
+            @NotNull(message = &quot;El presupuesto es obligatorio&quot;)
+            @DecimalMin(value = &quot;0.00&quot;, message = &quot;El presupuesto no puede ser negativo&quot;)
+            @Digits(integer = 13, fraction = 2, message = &quot;El presupuesto admite 13 enteros y 2 decimales&quot;)
+            BigDecimal budgetBob,
+            @NotNull(message = &quot;La duración estimada es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La duración no puede ser negativa&quot;)
+            Integer estimatedDurationMinutes,
+            @NotBlank(message = &quot;El motivo del cambio es obligatorio&quot;)
+            @Size(max = 300, message = &quot;El motivo no puede superar 300 caracteres&quot;)
+            String reason,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L67">    public record ChangeProjectStatusRequest(</span>
+            @NotBlank(message = &quot;El estado es obligatorio&quot;)
+            String status,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L75">    public record DelegateProjectRequest(</span>
+            @NotNull(message = &quot;El nuevo Encargado es obligatorio&quot;)
+            Integer managerUserId,
+            @NotBlank(message = &quot;El motivo de la delegación es obligatorio&quot;)
+            @Size(max = 300, message = &quot;El motivo no puede superar 300 caracteres&quot;)
+            String reason,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            Long version
+    ) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

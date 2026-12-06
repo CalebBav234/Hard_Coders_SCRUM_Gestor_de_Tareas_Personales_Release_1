@@ -1,0 +1,54 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 (1.4s)
+  ✓  2 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 (1.3s)
+  ✘  3 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 (11.3s)
+  ✓  4 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 (1.4s)
+  ✓  5 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 (1.4s)
+  ✓  6 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 (1.4s)
+
+
+  1) [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 › Y el nuevo usuario puede iniciar sesión con sus credenciales 
+
+    Error: expect(page).not.toHaveURL(expected) failed
+
+    Expected pattern: not /\/login/
+    Received string: "http://localhost:4200/login"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "not toHaveURL" with timeout 10000ms
+        14 × unexpected value "http://localhost:4200/login"
+
+
+       at e2e/pages/LoginPage.ts:28
+
+      26 |     await this.passwordField.fill(password);
+      27 |     await this.signInButton.click();
+    > 28 |     await expect(this.page).not.toHaveURL(/\/login/);
+         |                                 ^
+      29 |   }
+      30 |
+      31 |   async logout(): Promise<void> {
+        at LoginPage.login (~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/e2e/pages/LoginPage.ts:28:33)
+        at Object.<anonymous> (~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/e2e/steps/app-user.steps.ts:161:3)
+        at ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/.features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:14:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../../../..<scratchpad>/rep2-results/e2e-features-app-user-crud-88b07-ributos-Pairwise-Ejemplos-1-bdd-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../../..<scratchpad>/rep2-results/e2e-features-app-user-crud-88b07-ributos-Pairwise-Ejemplos-1-bdd-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../../..<scratchpad>/rep2-results/e2e-features-app-user-crud-88b07-ributos-Pairwise-Ejemplos-1-bdd-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../../..<scratchpad>/rep2-results/e2e-features-app-user-crud-88b07-ributos-Pairwise-Ejemplos-1-bdd-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 
+  5 passed (21.3s)

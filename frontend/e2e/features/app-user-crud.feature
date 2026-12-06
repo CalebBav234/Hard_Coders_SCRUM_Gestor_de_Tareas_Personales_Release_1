@@ -45,14 +45,29 @@ Característica: CRUD de app_user (usuarios de la aplicación)
   # INSERT app_user — EP / BVA dirigidos (particiones inválidas y límites)
   # ---------------------------------------------------------------
 
-  @app_user @insert @ep @USR-INS-008
-  Escenario: Correo con formato inválido no se crea
+  @app_user @insert @USR-INS-008
+  Esquema del escenario: Dato inválido en la creación es rechazado (EP/BVA)
 
     Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con correo "formato_invalido"
-    Entonces el sistema rechaza el correo con error de formato
+    Cuando intento crear un usuario con <campo> "<valor>"
+    Entonces el sistema rechaza <rechazo_esperado>
     Y no se crea ningún usuario adicional
 
+    @ep
+    Ejemplos: Particiones inválidas (EP)
+      | conjunto    | campo     | valor            | rechazo_esperado               |
+      | USR-INS-008 | correo    | formato_invalido | el correo con error de formato |
+      | USR-INS-010 | correo    | vacío            | el correo vacío con error      |
+      | USR-INS-011 | nombres   | vacíos           | los nombres vacíos con error   |
+      | USR-INS-012 | apellidos | vacíos           | los apellidos vacíos con error |
+
+    @bva
+    Ejemplos: Límites inválidos de la contraseña (BVA)
+      | conjunto    | campo      | valor              | rechazo_esperado                        |
+      | USR-INS-013 | contraseña | mínimo_menos_1     | la contraseña corta con error           |
+      | USR-INS-014 | contraseña | máximo_mas_1_bytes | la contraseña demasiado larga con error |
+
+  # Correo duplicado: requiere una precondición propia (cuenta existente), por eso queda como escenario aparte.
   @app_user @insert @ep @USR-INS-009
   Escenario: Correo duplicado no se crea (precondición: cuenta existente)
 
@@ -60,46 +75,6 @@ Característica: CRUD de app_user (usuarios de la aplicación)
     Y existe una cuenta de prueba con correo "duplicado@test.local"
     Cuando intento crear un usuario con correo "duplicado@test.local"
     Entonces el sistema rechaza el correo duplicado con error
-    Y no se crea ningún usuario adicional
-
-  @app_user @insert @ep @USR-INS-010
-  Escenario: Correo vacío no se crea
-
-    Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con correo "vacío"
-    Entonces el sistema rechaza el correo vacío con error
-    Y no se crea ningún usuario adicional
-
-  @app_user @insert @ep @USR-INS-011
-  Escenario: Nombres vacíos o en blanco no se crean
-
-    Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con nombres "vacíos"
-    Entonces el sistema rechaza los nombres vacíos con error
-    Y no se crea ningún usuario adicional
-
-  @app_user @insert @ep @USR-INS-012
-  Escenario: Apellidos vacíos o en blanco no se crean
-
-    Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con apellidos "vacíos"
-    Entonces el sistema rechaza los apellidos vacíos con error
-    Y no se crea ningún usuario adicional
-
-  @app_user @insert @bva @USR-INS-013
-  Escenario: Contraseña por debajo del mínimo (7 < 8) no se crea
-
-    Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con contraseña "mínimo_menos_1"
-    Entonces el sistema rechaza la contraseña corta con error
-    Y no se crea ningún usuario adicional
-
-  @app_user @insert @bva @USR-INS-014
-  Escenario: Contraseña por encima del límite de bytes (73 > 72) no se crea
-
-    Dado que he iniciado sesión como Jefe
-    Cuando intento crear un usuario con contraseña "máximo_mas_1_bytes"
-    Entonces el sistema rechaza la contraseña demasiado larga con error
     Y no se crea ningún usuario adicional
 
   # ---------------------------------------------------------------
@@ -148,22 +123,18 @@ Característica: CRUD de app_user (usuarios de la aplicación)
     Y el detalle sigue mostrando el correo original
 
   @app_user @update @ep @USR-UPD-007
-  Escenario: Nombres vacíos en edición no modifican y conservan valores previos
+  Esquema del escenario: Campo obligatorio vacío en edición no modifica y conserva valores previos
 
     Dado que he iniciado sesión como Jefe
     Y existe un usuario de prueba con nombres "Original" apellidos "Usuario"
-    Cuando edito los nombres a "vacíos"
-    Entonces el sistema rechaza los nombres vacíos al editar con error
-    Y el detalle sigue mostrando nombres "Original"
+    Cuando edito los <campo> a "vacíos"
+    Entonces el sistema rechaza los <campo> vacíos al editar con error
+    Y el detalle sigue mostrando nombres "Original" y apellidos "Usuario"
 
-  @app_user @update @ep @USR-UPD-008
-  Escenario: Apellidos vacíos en edición no modifican y conservan valores previos
-
-    Dado que he iniciado sesión como Jefe
-    Y existe un usuario de prueba con apellidos "Original"
-    Cuando edito los apellidos a "vacíos"
-    Entonces el sistema rechaza los apellidos vacíos al editar con error
-    Y el detalle sigue mostrando apellidos "Original"
+    Ejemplos:
+      | conjunto    | campo     |
+      | USR-UPD-007 | nombres   |
+      | USR-UPD-008 | apellidos |
 
   @app_user @update @bva @USR-UPD-009
   Escenario: Correo al máximo válido (254) se actualiza

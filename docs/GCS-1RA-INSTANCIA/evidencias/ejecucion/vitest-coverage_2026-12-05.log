@@ -1,0 +1,70 @@
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.043 seconds] - 2026-12-06T02:04:59.183Z
+
+Build output files successfully dumped to '~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/.angular/cache/22.1.5/gestor-tareas/unit-test/output-files'.
+
+ RUN  v4.1.12 ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend
+      Coverage enabled with v8
+
+
+ Test Files  24 passed (24)
+      Tests  377 passed (377)
+   Start at  22:04:59
+   Duration  4.59s (transform 7.02s, setup 12.46s, import 11.68s, tests 9.53s, environment 19.82s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   93.09 |    89.01 |   87.55 |   94.35 |                   
+ app               |     100 |     87.5 |     100 |     100 |                   
+  app.ts           |     100 |     87.5 |     100 |     100 | 57-72             
+ app/core/auth     |      95 |    93.54 |     100 |   94.33 |                   
+  ...nterceptor.ts |     100 |    91.66 |     100 |     100 | 21                
+  auth.service.ts  |    92.3 |    93.33 |     100 |    90.9 | 71-72,76          
+ app/core/models   |     100 |       96 |     100 |     100 |                   
+  project.ts       |     100 |    95.83 |     100 |     100 | 137,144           
+ app/core/pipes    |      95 |     91.3 |     100 |     100 |                   
+  ...ormat.pipe.ts |      95 |     91.3 |     100 |     100 | 7                 
+ app/core/services |   99.52 |    96.59 |     100 |   99.46 |                   
+  task.service.ts  |    98.7 |    86.36 |     100 |   98.57 | 228               
+ ...res/auth/login |   98.61 |    94.11 |      80 |     100 |                   
+  login.ts         |   98.61 |    94.11 |      80 |     100 | 112               
+ ...egation-dialog |     100 |    96.66 |     100 |     100 |                   
+  ...ion-dialog.ts |     100 |    96.66 |     100 |     100 | 114               
+ ...ects/plan-form |   96.84 |      100 |     100 |   98.43 |                   
+  plan-form.ts     |   96.84 |      100 |     100 |   98.43 | 41                
+ ...s/project-form |   97.94 |       98 |     100 |   99.03 |                   
+  project-form.ts  |   97.94 |       98 |     100 |   99.03 | 69                
+ ...s/project-list |   95.13 |    93.75 |      85 |   97.43 |                   
+  project-list.ts  |   95.13 |    93.75 |      85 |   97.43 | 82,117,449,455    
+ ...ignment-dialog |   97.79 |    87.37 |      94 |   97.12 |                   
+  ...ent-dialog.ts |   97.79 |    87.37 |      94 |   97.12 | ...29-631,827-828 
+ ...progress-panel |     100 |    95.23 |     100 |     100 |                   
+  ...ress-panel.ts |     100 |    95.23 |     100 |     100 | 223               
+ ...ks/task-editor |   93.95 |    96.07 |    87.5 |      95 |                   
+  task-editor.ts   |   93.95 |    96.07 |    87.5 |      95 | 55-57,81-83,189   
+ ...asks/task-form |   98.24 |      100 |     100 |   97.77 |                   
+  task-form.ts     |   98.24 |      100 |     100 |   97.77 | 38-40             
+ ...asks/task-list |   84.96 |    77.03 |    73.5 |   87.16 |                   
+  task-list.ts     |   84.96 |    77.03 |    73.5 |   87.16 | ...2747,2757,2922 
+ ...ures/tasks/wbs |   96.42 |    84.52 |   89.53 |   97.39 |                   
+  wbs-panel.ts     |   96.42 |    84.52 |   89.53 |   97.39 | ...,997,1011-1013 
+ ...rs/user-detail |   93.33 |      100 |      70 |     100 |                   
+  user-detail.ts   |   93.33 |      100 |      70 |     100 |                   
+ ...sers/user-edit |    91.6 |       90 |   86.66 |   94.68 |                   
+  user-edit.ts     |    91.6 |       90 |   86.66 |   94.68 | 60,67,119-120,145 
+ ...sers/user-form |   86.27 |    93.75 |   85.71 |   93.84 |                   
+  user-form.ts     |   86.27 |    93.75 |   85.71 |   93.84 | 43,52,59,70       
+ ...sers/user-list |   96.36 |    94.28 |    91.3 |     100 |                   
+  user-list.ts     |   96.36 |    94.28 |    91.3 |     100 | 171-181           
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 93.09% ( 3979/4274 )
+Branches     : 89.01% ( 1207/1356 )
+Functions    : 87.55% ( 598/683 )
+Lines        : 94.35% ( 3090/3275 )
+================================================================================
+exit=0

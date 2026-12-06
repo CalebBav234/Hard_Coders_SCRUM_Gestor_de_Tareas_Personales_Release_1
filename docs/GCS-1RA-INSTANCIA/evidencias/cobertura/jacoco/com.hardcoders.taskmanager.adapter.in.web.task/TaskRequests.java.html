@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskRequests.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.task</a> &gt; <span class="el_source">TaskRequests.java</span></div><h1>TaskRequests.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.task;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
+
+/** Cuerpos de petición HTTP para tareas. La validación técnica vive en el adaptador. */
+public final class TaskRequests {
+
+    private TaskRequests() {
+    }
+
+    /**
+     * US2.2: la actividad es obligatoria, así que la tarea siempre cuelga de un proyecto.
+     * El presupuesto asignado y la duración los fija el Encargado del proyecto (o el Jefe).
+     */
+<span class="fc" id="L24">    public record CreateTaskRequest(</span>
+            @NotNull(message = &quot;La actividad es obligatoria&quot;)
+            Integer activityId,
+            @NotBlank(message = &quot;El título es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El título no puede superar 160 caracteres&quot;)
+            String title,
+            @Pattern(regexp = &quot;ALTA|MEDIA|BAJA&quot;, message = &quot;La prioridad debe ser ALTA, MEDIA o BAJA&quot;)
+            String priority,
+            @DecimalMin(value = &quot;0.00&quot;, message = &quot;El presupuesto asignado no puede ser negativo&quot;)
+            @Digits(integer = 13, fraction = 2, message = &quot;El presupuesto asignado admite 13 enteros y 2 decimales&quot;)
+            BigDecimal allocatedBudgetBob,
+            @PositiveOrZero(message = &quot;La duración no puede ser negativa&quot;)
+            @Max(value = Integer.MAX_VALUE, message = &quot;Duración demasiado grande&quot;)
+            Integer estimatedDurationMinutes
+    ) {
+    }
+
+<span class="fc" id="L41">    public record UpdateTaskRequest(</span>
+            @NotBlank(message = &quot;El título es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El título no puede superar 160 caracteres&quot;)
+            String title,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotBlank(message = &quot;La prioridad es obligatoria&quot;)
+            @Pattern(regexp = &quot;ALTA|MEDIA|BAJA&quot;, message = &quot;La prioridad debe ser ALTA, MEDIA o BAJA&quot;)
+            String priority,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+    /** US2.2: mover la tarea a otra actividad del mismo proyecto. */
+<span class="fc" id="L57">    public record ChangeActivityRequest(</span>
+            @NotNull(message = &quot;La actividad es obligatoria&quot;)
+            Integer activityId,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+    /** US2.2: presupuesto y duración de la tarea, con motivo obligatorio. */
+<span class="fc" id="L67">    public record UpdateTaskPlanRequest(</span>
+            @NotNull(message = &quot;El presupuesto asignado es obligatorio&quot;)
+            @DecimalMin(value = &quot;0.00&quot;, message = &quot;El presupuesto asignado no puede ser negativo&quot;)
+            @Digits(integer = 13, fraction = 2, message = &quot;El presupuesto asignado admite 13 enteros y 2 decimales&quot;)
+            BigDecimal allocatedBudgetBob,
+            @NotNull(message = &quot;La duración estimada es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La duración no puede ser negativa&quot;)
+            Integer estimatedDurationMinutes,
+            @NotBlank(message = &quot;El motivo del cambio es obligatorio&quot;)
+            @Size(max = 500, message = &quot;El motivo no puede superar 500 caracteres&quot;)
+            String reason,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+    /** Transición de estado. El motivo es obligatorio cuando la ejecuta el Jefe (US1.3). */
+<span class="fc" id="L85">    public record TransitionRequest(</span>
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version,
+            @Size(max = 500, message = &quot;El motivo no puede superar 500 caracteres&quot;)
+            String reason
+    ) {
+    }
+
+<span class="fc" id="L93">    public record CreateSubtaskRequest(</span>
+            @NotBlank(message = &quot;El título es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El título no puede superar 160 caracteres&quot;)
+            String title,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description
+    ) {
+    }
+
+<span class="fc" id="L102">    public record UpdateSubtaskRequest(</span>
+            @NotBlank(message = &quot;El título es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El título no puede superar 160 caracteres&quot;)
+            String title,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

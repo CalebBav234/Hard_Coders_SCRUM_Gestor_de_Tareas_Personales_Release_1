@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.security</a> &gt; <span class="el_source">JwtProperties.java</span></div><h1>JwtProperties.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.security;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Configuración del token. {@code secret} debe tener al menos 32 bytes (HS256); en producción se
+ * define con la variable de entorno {@code APP_JWT_SECRET}.
+ */
+@ConfigurationProperties(prefix = &quot;app.security.jwt&quot;)
+public record JwtProperties(String secret, long expirationMinutes, String issuer) {
+
+<span class="fc" id="L12">    public JwtProperties {</span>
+<span class="fc bfc" id="L13" title="All 4 branches covered.">        if (secret == null || secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length &lt; 32) {</span>
+<span class="fc" id="L14">            throw new IllegalStateException(&quot;app.security.jwt.secret debe tener al menos 32 bytes&quot;);</span>
+        }
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        if (expirationMinutes &lt;= 0) {</span>
+<span class="fc" id="L17">            expirationMinutes = 480;</span>
+        }
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (issuer == null || issuer.isBlank()) {</span>
+<span class="fc" id="L20">            issuer = &quot;gestor-tareas&quot;;</span>
+        }
+<span class="fc" id="L22">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

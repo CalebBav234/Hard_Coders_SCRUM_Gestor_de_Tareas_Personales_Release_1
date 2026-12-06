@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AssignmentPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.policy</a> &gt; <span class="el_source">AssignmentPolicy.java</span></div><h1>AssignmentPolicy.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.policy;
+
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+
+/**
+ * US2.3: asignación de Personal a tareas. Solo asigna el Encargado del proyecto (o el Jefe,
+ * por la excepción autorizada de US1.3); el trabajador debe estar activo y no puede asignarse a
+ * sí mismo. La duplicidad la protege la clave compuesta de V004.
+ */
+public final class AssignmentPolicy {
+
+    private AssignmentPolicy() {
+    }
+
+    public static boolean canAssign(Actor actor, Project project) {
+<span class="fc" id="L20">        return WbsHierarchyPolicy.canManage(actor, project);</span>
+    }
+
+    public static void requireCanAssign(Actor actor, Project project) {
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (!canAssign(actor, project)) {</span>
+<span class="fc" id="L25">            throw new ForbiddenException(&quot;Solo el Encargado del proyecto puede asignar Personal&quot;);</span>
+        }
+<span class="fc" id="L27">    }</span>
+
+    /** AC-US2.3-01: el trabajador debe existir y estar activo. */
+    public static void requireEligibleWorker(UserAccount worker) {
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (worker == null) {</span>
+<span class="fc" id="L32">            throw new DomainValidationException(&quot;El usuario indicado no existe&quot;);</span>
+        }
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (!worker.active()) {</span>
+<span class="fc" id="L35">            throw new DomainValidationException(&quot;No se puede asignar a un usuario inactivo&quot;);</span>
+        }
+<span class="fc" id="L37">    }</span>
+
+    /** AC-US2.3-03: nadie se asigna trabajo a sí mismo. */
+    public static void requireNotSelf(Actor actor, UserAccount worker) {
+<span class="fc bfc" id="L41" title="All 6 branches covered.">        if (actor != null &amp;&amp; worker != null &amp;&amp; worker.userId().equals(actor.userId())) {</span>
+<span class="fc" id="L42">            throw new ForbiddenException(&quot;No puedes asignarte trabajo a ti mismo&quot;);</span>
+        }
+<span class="fc" id="L44">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,154 @@
+
+Running 74 tests using 1 worker
+
+  ✓   1 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:10:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #1 @app_user @insert @pairwise @USR-INS-001 (1.5s)
+  ✓   2 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:18:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #2 @app_user @insert @pairwise @USR-INS-001 (1.3s)
+  ✓   3 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:26:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #3 @app_user @insert @pairwise @USR-INS-001 (1.3s)
+  ✓   4 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:34:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #4 @app_user @insert @pairwise @USR-INS-001 (1.3s)
+  ✘   5 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:42:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #5 @app_user @insert @pairwise @USR-INS-001 (1.1s)
+  ✘   6 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 (11.3s)
+  ✓   7 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:58:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #7 @app_user @insert @pairwise @USR-INS-001 (1.4s)
+  ✓   8 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:68:9 › CRUD de app_user (usuarios de la aplicación) › Correo con formato inválido no se crea @app_user @insert @ep @USR-INS-008 (1.2s)
+  ✓   9 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:75:9 › CRUD de app_user (usuarios de la aplicación) › Correo duplicado no se crea (precondición: cuenta existente) @app_user @insert @ep @USR-INS-009 (1.3s)
+  ✓  10 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:83:9 › CRUD de app_user (usuarios de la aplicación) › Correo vacío no se crea @app_user @insert @ep @USR-INS-010 (987ms)
+  ✓  11 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:90:9 › CRUD de app_user (usuarios de la aplicación) › Nombres vacíos o en blanco no se crean @app_user @insert @ep @USR-INS-011 (990ms)
+  ✓  12 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:97:9 › CRUD de app_user (usuarios de la aplicación) › Apellidos vacíos o en blanco no se crean @app_user @insert @ep @USR-INS-012 (1.0s)
+  ✓  13 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:104:9 › CRUD de app_user (usuarios de la aplicación) › Contraseña por debajo del mínimo (7 < 8) no se crea @app_user @insert @bva @USR-INS-013 (1.0s)
+  ✓  14 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:111:9 › CRUD de app_user (usuarios de la aplicación) › Contraseña por encima del límite de bytes (73 > 72) no se crea @app_user @insert @bva @USR-INS-014 (1.1s)
+  ✓  15 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:120:11 › CRUD de app_user (usuarios de la aplicación) › Editar perfil con combinación válida de campos (Pairwise) › Ejemplos: #1 @app_user @update @pairwise @USR-UPD-001 (1.6s)
+  ✓  16 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:129:11 › CRUD de app_user (usuarios de la aplicación) › Editar perfil con combinación válida de campos (Pairwise) › Ejemplos: #2 @app_user @update @pairwise @USR-UPD-001 (1.7s)
+  ✓  17 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:138:11 › CRUD de app_user (usuarios de la aplicación) › Editar perfil con combinación válida de campos (Pairwise) › Ejemplos: #3 @app_user @update @pairwise @USR-UPD-001 (1.6s)
+  ✓  18 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:147:11 › CRUD de app_user (usuarios de la aplicación) › Editar perfil con combinación válida de campos (Pairwise) › Ejemplos: #4 @app_user @update @pairwise @USR-UPD-001 (1.5s)
+  ✓  19 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:158:9 › CRUD de app_user (usuarios de la aplicación) › Correo inválido en edición no modifica y conserva valores previos @app_user @update @ep @USR-UPD-005 (4.3s)
+  ✓  20 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:167:9 › CRUD de app_user (usuarios de la aplicación) › Correo duplicado de otro usuario no modifica y conserva valores previos @app_user @update @ep @USR-UPD-006 (4.5s)
+  ✓  21 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:176:9 › CRUD de app_user (usuarios de la aplicación) › Nombres vacíos en edición no modifican y conservan valores previos @app_user @update @ep @USR-UPD-007 (1.4s)
+  ✓  22 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:184:9 › CRUD de app_user (usuarios de la aplicación) › Apellidos vacíos en edición no modifican y conservan valores previos @app_user @update @ep @USR-UPD-008 (1.2s)
+  ✓  23 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:192:9 › CRUD de app_user (usuarios de la aplicación) › Correo al máximo válido (254) se actualiza @app_user @update @bva @USR-UPD-009 (4.4s)
+  ✓  24 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:200:9 › CRUD de app_user (usuarios de la aplicación) › El formulario de edición no expone campos protegidos (sin mass assignment) @app_user @update @seguridad @USR-UPD-010 (1.3s)
+  ✓  25 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:209:9 › CRUD de app_user (usuarios de la aplicación) › Desactivar un usuario activo desde la UI (desactivación lógica) @app_user @delete @happy-path @USR-DEL-001 (1.7s)
+  ✓  26 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:221:9 › CRUD de app_user (usuarios de la aplicación) › Listado de usuarios visible con nombres, apellidos, correo y estado @app_user @select @happy-path @USR-SEL-LIST-001 (1.1s)
+  ✓  27 [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:230:9 › CRUD de app_user (usuarios de la aplicación) › Detalle de un usuario existente desde la UI @app_user @select @happy-path @USR-SEL-DETAIL-001 (1.2s)
+  ✓  28 [bdd] › .features-gen/bdd/e2e/features/proceso-principal.feature.spec.js:8:9 › Gestión del proceso principal › Crear una jerarquía de trabajo completa mediante la interfaz › Ejemplos: #1 (4.0s)
+  ✓  29 [bdd] › .features-gen/bdd/e2e/features/proceso-principal.feature.spec.js:19:9 › Gestión del proceso principal › Crear una jerarquía de trabajo completa mediante la interfaz › Ejemplos: #2 (3.5s)
+  ✓  30 [bdd] › .features-gen/bdd/e2e/features/proceso-principal.feature.spec.js:30:9 › Gestión del proceso principal › Crear una jerarquía de trabajo completa mediante la interfaz › Ejemplos: #3 (4.0s)
+  ✓  31 [bdd] › .features-gen/bdd/e2e/features/smoke/smoke.feature.spec.js:6:7 › Smoke de arquitectura BDD + POM › La página de login se carga y muestra el formulario de ingreso (456ms)
+  ✓  32 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:10:11 › CRUD de asignaciones de Personal (task_assignment) › Asignar Personal con combinación válida (Pairwise) › Ejemplos: #1 @asg @insert @pairwise @ASG-INS-001 (1.5s)
+  ✓  33 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:18:11 › CRUD de asignaciones de Personal (task_assignment) › Asignar Personal con combinación válida (Pairwise) › Ejemplos: #2 @asg @insert @pairwise @ASG-INS-001 (1.5s)
+  ✓  34 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:26:11 › CRUD de asignaciones de Personal (task_assignment) › Asignar Personal con combinación válida (Pairwise) › Ejemplos: #3 @asg @insert @pairwise @ASG-INS-001 (1.6s)
+  ✓  35 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:34:11 › CRUD de asignaciones de Personal (task_assignment) › Asignar Personal con combinación válida (Pairwise) › Ejemplos: #4 @asg @insert @pairwise @ASG-INS-001 (1.7s)
+  ✓  36 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:44:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 501 caracteres es rechazado (BVA máximo + 1) @asg @insert @bva @ASG-INS-004 (1.6s)
+  ✓  37 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:52:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 1 caracter se acepta (BVA mínimo) @asg @insert @bva @ASG-INS-009 (1.7s)
+  ✓  38 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:60:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 499 caracteres se acepta (BVA máximo - 1) @asg @insert @bva @ASG-INS-010 (1.5s)
+  ✓  39 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:68:9 › CRUD de asignaciones de Personal (task_assignment) › Personal sin autorización no puede asignar @asg @insert @ep @ASG-INS-007 (1.2s)
+  ✓  40 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:76:9 › CRUD de asignaciones de Personal (task_assignment) › Actualizar motivo con texto válido @asg @update @ep @ASG-UPD-001 (1.9s)
+  ✓  41 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:86:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo vacío se normaliza al valor predeterminado al actualizar @asg @update @ep @ASG-UPD-002 (1.8s)
+  ✓  42 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:96:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 500 caracteres se acepta al actualizar (BVA máximo) @asg @update @bva @ASG-UPD-003 (1.9s)
+  ✓  43 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:106:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 501 caracteres es rechazado y se conserva el previo (BVA máximo + 1) @asg @update @bva @ASG-UPD-004 (1.9s)
+  ✓  44 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:117:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 1 caracter se acepta al actualizar (BVA mínimo) @asg @update @bva @ASG-UPD-006 (1.7s)
+  ✓  45 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:127:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo de 499 caracteres se acepta al actualizar (BVA máximo - 1) @asg @update @bva @ASG-UPD-007 (1.7s)
+  ✓  46 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:137:9 › CRUD de asignaciones de Personal (task_assignment) › Motivo solo espacios se normaliza al valor predeterminado al actualizar @asg @update @ep @ASG-UPD-005 (1.7s)
+  ✓  47 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:147:9 › CRUD de asignaciones de Personal (task_assignment) › Revocar una asignación existente desde la UI @asg @delete @happy-path @ASG-DEL-001 (1.9s)
+  ✓  48 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:158:9 › CRUD de asignaciones de Personal (task_assignment) › Visualizar listado de asignaciones de una tarea @asg @select @happy-path @ASG-SEL-LIST-001 (1.4s)
+  ✓  49 [bdd] › .features-gen/bdd/e2e/features/task-assignment-crud.feature.spec.js:166:9 › CRUD de asignaciones de Personal (task_assignment) › Abrir detalle individual de una asignación existente @asg @select @happy-path @ASG-SEL-DETAIL-001 (1.5s)
+  ✓  50 [e2e] › e2e/auth/auth.spec.ts:5:7 › Autenticación y roles › login válido (Jefe) navega a la aplicación y muestra menú Usuarios (716ms)
+  ✓  51 [e2e] › e2e/auth/auth.spec.ts:11:7 › Autenticación y roles › login válido (Encargado) navega sin menú Usuarios (641ms)
+  ✓  52 [e2e] › e2e/auth/auth.spec.ts:17:7 › Autenticación y roles › credenciales incorrectas muestran error 401 (591ms)
+  ✓  53 [e2e] › e2e/auth/auth.spec.ts:26:7 › Autenticación y roles › usuario inactivo autenticado correctamente pero deshabilitado muestra mensaje de inactividad (562ms)
+  ✓  54 [e2e] › e2e/auth/auth.spec.ts:34:7 › Autenticación y roles › ruta /users/new protegida para Encargado (chiefGuard) (907ms)
+  ✓  55 [e2e] › e2e/auth/auth.spec.ts:40:7 › Autenticación y roles › ruta /users/new accesible para Jefe (886ms)
+  ✓  56 [e2e] › e2e/tasks/main-flow.spec.ts:5:7 › Proceso principal: Proyecto -> WBS -> Tarea -> Subtarea -> Asignación › flujo completo con persistencia observable (UI+API) y casos prioritarios EC3 (19.1s)
+  ✓  57 [e2e] › e2e/tasks/task-assignment.spec.ts:5:7 › CRUD de asignaciones de Personal (task_assignment) › flujo completo: crear, listar, detalle, editar motivo, revocar con confirmación y persistencia (2.2s)
+  ✓  58 [e2e] › e2e/tasks/task-assignment.spec.ts:121:7 › CRUD de asignaciones de Personal (task_assignment) › motivo vacío usa valor predeterminado DEFAULT_REASON (1.6s)
+  ✓  59 [e2e] › e2e/tasks/task-assignment.spec.ts:196:7 › CRUD de asignaciones de Personal (task_assignment) › actor sin autorización no puede gestionar asignaciones (403) (388ms)
+  ✓  60 [e2e] › e2e/tasks/validations.spec.ts:5:7 › Validaciones y casos negativos priorizados EC3 › tarea: validación duración no múltiplo 0.25 y presupuesto >2 decimales en UI; negativos API (-1 duración, -0.01 presupuesto) (3.1s)
+  ✓  61 [e2e] › e2e/tasks/validations.spec.ts:47:7 › Validaciones y casos negativos priorizados EC3 › asignación: motivo default/501/500, duplicado e inactivo vía API (persistencia y errores observables) (217ms)
+  ✓  62 [e2e] › e2e/tasks/validations.spec.ts:96:7 › Validaciones y casos negativos priorizados EC3 › proyecto: crear desde UI como Jefe con datos válidos (937ms)
+  ✓  63 [e2e] › e2e/users/user-create.spec.ts:5:7 › Gestión de usuarios (A6 - app_user CREATE) › Jefe crea usuario válido desde UI y el nuevo usuario puede iniciar sesión (1.3s)
+  ✓  64 [e2e] › e2e/users/user-create.spec.ts:47:7 › Gestión de usuarios (A6 - app_user CREATE) › email duplicado muestra error y no crea usuario adicional (1.1s)
+  ✓  65 [e2e] › e2e/users/user-create.spec.ts:69:7 › Gestión de usuarios (A6 - app_user CREATE) › validación UI: contraseña corta bloquea envío (977ms)
+  ✓  66 [e2e] › e2e/users/user-create.spec.ts:86:7 › Gestión de usuarios (A6 - app_user CREATE) › Personal no puede crear usuarios vía API (403) y no accede a /users/new (978ms)
+  ✓  67 [e2e] › e2e/users/user-crud.spec.ts:42:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › crear dos usuarios válidos y distinctos; el listado los muestra sin secretos (2.0s)
+  ✓  68 [e2e] › e2e/users/user-crud.spec.ts:74:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › detalle y edición de nombres y apellidos con persistencia tras recarga (1.9s)
+  ✓  69 [e2e] › e2e/users/user-crud.spec.ts:101:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › editar email válido único se persiste normalizado (1.8s)
+  ✓  70 [e2e] › e2e/users/user-crud.spec.ts:125:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › email inválido en alta y edición no crea ni modifica (1.9s)
+  ✓  71 [e2e] › e2e/users/user-crud.spec.ts:162:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › PUT ordinario no permite mass assignment de privilegios ni estado (96ms)
+  ✓  72 [e2e] › e2e/users/user-crud.spec.ts:195:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › desactivar usuario no referenciado y verificar estado inactivo (1.8s)
+  ✓  73 [e2e] › e2e/users/user-crud.spec.ts:216:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › usuario desactivado no puede iniciar sesión (contexto separado, sin registrar contraseña) (670ms)
+  ✓  74 [e2e] › e2e/users/user-crud.spec.ts:235:7 › CRUD de usuarios (app_user) — flujo completo de Jefe › usuario no Jefe no accede a administración (UI y backend 403) (1.1s)
+
+
+  1) [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:42:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #5 @app_user @insert @pairwise @USR-INS-001 › Cuando creo un usuario con correo "válido_único", nombres "máximo_100", apellidos "válido" y contraseña "máximo_72_bytes" 
+
+    Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+
+       at e2e/steps/app-user.steps.ts:142
+
+      140 |       userFormPage.submit(),
+      141 |     ]);
+    > 142 |     const body = await resp.json();
+          |                             ^
+      143 |     expect(resp.status()).toBe(201);
+      144 |     expect(body.password).toBeUndefined();
+      145 |     expect(body.passwordHash).toBeUndefined();
+        at Object.<anonymous> (~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/e2e/steps/app-user.steps.ts:142:29)
+        at ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/.features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:44:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-0416d-ributos-Pairwise-Ejemplos-5-bdd/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-0416d-ributos-Pairwise-Ejemplos-5-bdd/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-0416d-ributos-Pairwise-Ejemplos-5-bdd/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-0416d-ributos-Pairwise-Ejemplos-5-bdd/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 › Y el nuevo usuario puede iniciar sesión con sus credenciales 
+
+    Error: expect(page).not.toHaveURL(expected) failed
+
+    Expected pattern: not /\/login/
+    Received string: "http://localhost:4200/login"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "not toHaveURL" with timeout 10000ms
+        14 × unexpected value "http://localhost:4200/login"
+
+
+       at e2e/pages/LoginPage.ts:28
+
+      26 |     await this.passwordField.fill(password);
+      27 |     await this.signInButton.click();
+    > 28 |     await expect(this.page).not.toHaveURL(/\/login/);
+         |                                 ^
+      29 |   }
+      30 |
+      31 |   async logout(): Promise<void> {
+        at LoginPage.login (~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/e2e/pages/LoginPage.ts:28:33)
+        at Object.<anonymous> (~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/e2e/steps/app-user.steps.ts:161:3)
+        at ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/frontend/.features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:54:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-7861d-ributos-Pairwise-Ejemplos-6-bdd/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-7861d-ributos-Pairwise-Ejemplos-6-bdd/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-7861d-ributos-Pairwise-Ejemplos-6-bdd/trace.zip
+    Usage:
+
+        npx playwright show-trace ../docs/GCS-1RA-INSTANCIA/evidencias/playwright/test-results/e2e-features-app-user-crud-7861d-ributos-Pairwise-Ejemplos-6-bdd/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:42:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #5 @app_user @insert @pairwise @USR-INS-001 
+    [bdd] › .features-gen/bdd/e2e/features/app-user-crud.feature.spec.js:50:11 › CRUD de app_user (usuarios de la aplicación) › Crear usuario con combinación válida de atributos (Pairwise) › Ejemplos: #6 @app_user @insert @pairwise @USR-INS-001 
+  72 passed (2.5m)
+exit=1

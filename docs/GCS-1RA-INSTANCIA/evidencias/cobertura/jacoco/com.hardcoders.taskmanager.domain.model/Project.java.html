@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Project.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">Project.java</span></div><h1>Project.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.ProjectTransitionException;
+import com.hardcoders.taskmanager.domain.policy.BudgetPolicy;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Proyecto (V004 {@code project}). Cada cambio de plan (presupuesto, duración) y cada delegación
+ * agrega una revisión inmutable a {@code project_plan_history}, que el adaptador persiste en la
+ * misma transacción que el proyecto.
+ */
+public final class Project {
+
+    public static final String ENTITY = &quot;Proyecto&quot;;
+
+    private final Integer id;
+    private String name;
+    private String description;
+    private Integer managerUserId;
+    private ProjectStatus status;
+    private BigDecimal budgetBob;
+    private int estimatedDurationMinutes;
+    private final Integer createdByUserId;
+    private final Instant createdAt;
+    private final Instant updatedAt;
+    private final int lastRevisionNumber;
+<span class="fc" id="L34">    private final List&lt;PlanRevision&gt; pendingRevisions = new ArrayList&lt;&gt;();</span>
+
+    private Project(Integer id, String name, String description, Integer managerUserId, ProjectStatus status,
+                    BigDecimal budgetBob, int estimatedDurationMinutes, Integer createdByUserId,
+<span class="fc" id="L38">                    Instant createdAt, Instant updatedAt, int lastRevisionNumber) {</span>
+<span class="fc" id="L39">        this.id = id;</span>
+<span class="fc" id="L40">        this.name = name;</span>
+<span class="fc" id="L41">        this.description = description;</span>
+<span class="fc" id="L42">        this.managerUserId = Objects.requireNonNull(managerUserId, &quot;managerUserId&quot;);</span>
+<span class="fc" id="L43">        this.status = Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L44">        this.budgetBob = Objects.requireNonNull(budgetBob, &quot;budgetBob&quot;);</span>
+<span class="fc" id="L45">        this.estimatedDurationMinutes = estimatedDurationMinutes;</span>
+<span class="fc" id="L46">        this.createdByUserId = createdByUserId;</span>
+<span class="fc" id="L47">        this.createdAt = createdAt;</span>
+<span class="fc" id="L48">        this.updatedAt = updatedAt;</span>
+<span class="fc" id="L49">        this.lastRevisionNumber = lastRevisionNumber;</span>
+<span class="fc" id="L50">    }</span>
+
+    public static Project of(Integer id, String name, String description, Integer managerUserId, ProjectStatus status,
+                             BigDecimal budgetBob, Integer estimatedDurationMinutes, Integer createdByUserId,
+                             Instant createdAt, Instant updatedAt, int lastRevisionNumber) {
+<span class="fc" id="L55">        return new Project(id, name, description, managerUserId, status, budgetBob,</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                estimatedDurationMinutes == null ? 0 : estimatedDurationMinutes, createdByUserId,</span>
+                createdAt, updatedAt, lastRevisionNumber);
+    }
+
+    /** AC-US1.1-01: nuevo proyecto PLANIFICADO con su revisión 1. */
+    public static Project create(String name, String description, Integer managerUserId, BigDecimal budgetBob,
+                                 Integer estimatedDurationMinutes, String reason, Integer actorId, Instant now) {
+<span class="fc" id="L63">        BudgetPolicy.validatePositive(budgetBob);</span>
+<span class="fc" id="L64">        BudgetPolicy.validateDuration(estimatedDurationMinutes);</span>
+<span class="fc" id="L65">        Project project = new Project(null, WorkText.title(name), WorkText.description(description), managerUserId,</span>
+<span class="fc" id="L66">                ProjectStatus.PLANIFICADO, BudgetPolicy.normalize(budgetBob), estimatedDurationMinutes, actorId,</span>
+                now, now, 0);
+<span class="fc" id="L68">        project.addRevision(reasonOrDefault(reason, &quot;Plan inicial&quot;), actorId, now);</span>
+<span class="fc" id="L69">        return project;</span>
+    }
+
+    public static Project restore(Integer id, String name, String description, Integer managerUserId,
+                                  ProjectStatus status, BigDecimal budgetBob, int estimatedDurationMinutes,
+                                  Integer createdByUserId, Instant createdAt, Instant updatedAt,
+                                  int lastRevisionNumber) {
+<span class="fc" id="L76">        return new Project(id, name, description, managerUserId, status, budgetBob, estimatedDurationMinutes,</span>
+                createdByUserId, createdAt, updatedAt, lastRevisionNumber);
+    }
+
+    public void verifyVersion(Long expectedVersion) {
+<span class="fc" id="L81">        VersionToken.verify(ENTITY, id, expectedVersion, updatedAt);</span>
+<span class="fc" id="L82">    }</span>
+
+    public void editDetails(String newName, String newDescription) {
+<span class="fc" id="L85">        this.name = WorkText.title(newName);</span>
+<span class="fc" id="L86">        this.description = WorkText.description(newDescription);</span>
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * Nueva revisión del plan. {@code allocatedBob} es lo ya asignado a las tareas del proyecto:
+     * el presupuesto no puede quedar por debajo (AC-US1.1-04).
+     */
+    public void replan(BigDecimal newBudgetBob, Integer newEstimatedDurationMinutes, BigDecimal allocatedBob,
+                       String reason, Integer actorId, Instant now) {
+<span class="fc" id="L95">        requireOpen(&quot;cambiar el plan&quot;);</span>
+<span class="fc" id="L96">        BudgetPolicy.validatePositive(newBudgetBob);</span>
+<span class="fc" id="L97">        BudgetPolicy.validateDuration(newEstimatedDurationMinutes);</span>
+<span class="fc" id="L98">        BudgetPolicy.validateAllocationCap(newBudgetBob, allocatedBob);</span>
+<span class="fc" id="L99">        String motive = requiredReason(reason);</span>
+<span class="fc" id="L100">        BigDecimal normalized = BudgetPolicy.normalize(newBudgetBob);</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        if (normalized.compareTo(budgetBob) == 0 &amp;&amp; newEstimatedDurationMinutes == estimatedDurationMinutes) {</span>
+<span class="fc" id="L102">            throw new DomainValidationException(&quot;El plan no cambia: modifica el presupuesto o la duración&quot;);</span>
+        }
+<span class="fc" id="L104">        this.budgetBob = normalized;</span>
+<span class="fc" id="L105">        this.estimatedDurationMinutes = newEstimatedDurationMinutes;</span>
+<span class="fc" id="L106">        addRevision(motive, actorId, now);</span>
+<span class="fc" id="L107">    }</span>
+
+    /** US1.2: cambia el Encargado y deja la delegación registrada como revisión del plan. */
+    public void delegateTo(UserAccount newManager, UserAccount previousManager, String reason,
+                           Integer actorId, Instant now) {
+<span class="fc" id="L112">        requireOpen(&quot;delegar&quot;);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (newManager.userId().equals(managerUserId)) {</span>
+<span class="fc" id="L114">            throw new DomainValidationException(&quot;Ese usuario ya es el Encargado del proyecto&quot;);</span>
+        }
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        String from = previousManager == null ? &quot;usuario &quot; + managerUserId : previousManager.fullName();</span>
+<span class="fc" id="L117">        String motive = &quot;Delegación de &quot; + from + &quot; a &quot; + newManager.fullName() + &quot;: &quot; + requiredReason(reason);</span>
+<span class="fc" id="L118">        this.managerUserId = newManager.userId();</span>
+<span class="fc" id="L119">        addRevision(truncate(motive), actorId, now);</span>
+<span class="fc" id="L120">    }</span>
+
+    public void changeStatus(ProjectStatus target) {
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        if (target == null || !status.canMoveTo(target)) {</span>
+<span class="fc" id="L124">            throw new ProjectTransitionException(status, target);</span>
+        }
+<span class="fc" id="L126">        this.status = target;</span>
+<span class="fc" id="L127">    }</span>
+
+    private void requireOpen(String operation) {
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (status.isClosed()) {</span>
+<span class="fc" id="L131">            throw new ProjectTransitionException(&quot;No se puede &quot; + operation + &quot; en un proyecto &quot; + status);</span>
+        }
+<span class="fc" id="L133">    }</span>
+
+    private void addRevision(String reason, Integer actorId, Instant now) {
+<span class="fc" id="L136">        int next = lastRevisionNumber + pendingRevisions.size() + 1;</span>
+<span class="fc" id="L137">        pendingRevisions.add(new PlanRevision(next, budgetBob, estimatedDurationMinutes, now, actorId, reason));</span>
+<span class="fc" id="L138">    }</span>
+
+    private static String requiredReason(String reason) {
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">        if (reason == null || reason.isBlank()) {</span>
+<span class="fc" id="L142">            throw new DomainValidationException(&quot;El motivo del cambio es obligatorio&quot;);</span>
+        }
+<span class="fc" id="L144">        String stripped = reason.strip();</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        if (stripped.length() &gt; 300) {</span>
+<span class="nc" id="L146">            throw new DomainValidationException(&quot;El motivo no puede superar 300 caracteres&quot;);</span>
+        }
+<span class="fc" id="L148">        return stripped;</span>
+    }
+
+    private static String reasonOrDefault(String reason, String fallback) {
+<span class="fc bfc" id="L152" title="All 4 branches covered.">        return reason == null || reason.isBlank() ? fallback : requiredReason(reason);</span>
+    }
+
+    private static String truncate(String text) {
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">        return text.length() &lt;= PlanRevision.REASON_MAX ? text : text.substring(0, PlanRevision.REASON_MAX);</span>
+    }
+
+    public boolean isNew() {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        return id == null;</span>
+    }
+
+    public Integer id() {
+<span class="fc" id="L164">        return id;</span>
+    }
+
+    public String name() {
+<span class="fc" id="L168">        return name;</span>
+    }
+
+    public String description() {
+<span class="fc" id="L172">        return description;</span>
+    }
+
+    public Integer managerUserId() {
+<span class="fc" id="L176">        return managerUserId;</span>
+    }
+
+    public ProjectStatus status() {
+<span class="fc" id="L180">        return status;</span>
+    }
+
+    public BigDecimal budgetBob() {
+<span class="fc" id="L184">        return budgetBob;</span>
+    }
+
+    public int estimatedDurationMinutes() {
+<span class="fc" id="L188">        return estimatedDurationMinutes;</span>
+    }
+
+    public Integer createdByUserId() {
+<span class="fc" id="L192">        return createdByUserId;</span>
+    }
+
+    public Instant createdAt() {
+<span class="fc" id="L196">        return createdAt;</span>
+    }
+
+    public Instant updatedAt() {
+<span class="fc" id="L200">        return updatedAt;</span>
+    }
+
+    public int lastRevisionNumber() {
+<span class="fc" id="L204">        return lastRevisionNumber;</span>
+    }
+
+    public long version() {
+<span class="fc" id="L208">        return VersionToken.of(updatedAt);</span>
+    }
+
+    public List&lt;PlanRevision&gt; pendingRevisions() {
+<span class="fc" id="L212">        return Collections.unmodifiableList(pendingRevisions);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

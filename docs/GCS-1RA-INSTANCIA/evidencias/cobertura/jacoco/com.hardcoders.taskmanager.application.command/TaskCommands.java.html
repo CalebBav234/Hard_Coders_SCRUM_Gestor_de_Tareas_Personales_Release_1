@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskCommands.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.command</a> &gt; <span class="el_source">TaskCommands.java</span></div><h1>TaskCommands.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.command;
+
+import java.math.BigDecimal;
+
+/** Comandos de tareas: creación dentro de una actividad y cambio de plan. */
+public final class TaskCommands {
+
+    private TaskCommands() {
+    }
+
+    /**
+     * US2.2: la tarea se crea dentro de una actividad concreta (y por tanto de un proyecto).
+     * {@code activityId} es obligatorio: ya no se deduce del primer proyecto.
+     */
+<span class="nc" id="L15">    public record CreateTaskCommand(Integer activityId, String title, String priority,</span>
+                                    BigDecimal allocatedBudgetBob, Integer estimatedDurationMinutes) {
+    }
+
+    /** Presupuesto y duración de la tarea: los fija el Encargado del proyecto (US2.2). */
+<span class="fc" id="L20">    public record UpdateTaskPlanCommand(Integer taskId, BigDecimal allocatedBudgetBob,</span>
+                                        Integer estimatedDurationMinutes, String reason, Long version) {
+    }
+
+    /** Transición de estado con motivo obligatorio cuando la ejecuta el Jefe (US1.3). */
+<span class="fc" id="L25">    public record TransitionCommand(Integer id, String reason, Long version) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanRevision.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">PlanRevision.java</span></div><h1>PlanRevision.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Objects;
+
+/** Revisión de {@code project_plan_history}: presupuesto y duración vigentes desde {@code changedAt}. */
+public record PlanRevision(
+        int revisionNumber,
+        BigDecimal budgetBob,
+        int estimatedDurationMinutes,
+        Instant changedAt,
+        Integer changedByUserId,
+        String reason
+) {
+    public static final int REASON_MAX = 500;
+
+<span class="fc" id="L18">    public PlanRevision {</span>
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (revisionNumber &lt; 1) {</span>
+<span class="nc" id="L20">            throw new IllegalArgumentException(&quot;La revisión empieza en 1&quot;);</span>
+        }
+<span class="fc" id="L22">        Objects.requireNonNull(budgetBob, &quot;budgetBob&quot;);</span>
+<span class="fc" id="L23">        Objects.requireNonNull(changedAt, &quot;changedAt&quot;);</span>
+<span class="fc" id="L24">        Objects.requireNonNull(changedByUserId, &quot;changedByUserId&quot;);</span>
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">        if (reason == null || reason.isBlank()) {</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;El motivo de la revisión es obligatorio&quot;);</span>
+        }
+<span class="fc" id="L28">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

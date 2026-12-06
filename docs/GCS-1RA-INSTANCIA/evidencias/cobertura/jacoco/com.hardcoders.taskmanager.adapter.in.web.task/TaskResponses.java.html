@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskResponses.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.task</a> &gt; <span class="el_source">TaskResponses.java</span></div><h1>TaskResponses.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.task;
+
+import com.hardcoders.taskmanager.application.result.ActivityResult;
+import com.hardcoders.taskmanager.application.result.AssignedTaskResult;
+import com.hardcoders.taskmanager.application.result.StageResult;
+import com.hardcoders.taskmanager.application.result.StatusEventResult;
+import com.hardcoders.taskmanager.application.result.SubtaskResult;
+import com.hardcoders.taskmanager.application.result.TaskAssignmentResult;
+import com.hardcoders.taskmanager.application.result.TaskHistoryResult;
+import com.hardcoders.taskmanager.application.result.TaskResult;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+/** Contrato HTTP de lectura (V4). {@code version} es el token de concurrencia que el cliente devuelve. */
+public final class TaskResponses {
+
+    private TaskResponses() {
+    }
+
+<span class="fc" id="L22">    public record SubtaskResponse(</span>
+            Integer subtaskId,
+            Integer taskId,
+            String title,
+            String description,
+            String status,
+            Instant completedAt,
+            Instant createdAt,
+            Instant updatedAt,
+            long version
+    ) {
+        public static SubtaskResponse from(SubtaskResult result) {
+<span class="fc" id="L34">            return new SubtaskResponse(result.subtaskId(), result.taskId(), result.title(), result.description(),</span>
+<span class="fc" id="L35">                    result.status(), result.completedAt(), result.createdAt(), result.updatedAt(),</span>
+<span class="fc" id="L36">                    result.version());</span>
+        }
+    }
+
+<span class="fc" id="L40">    public record TaskResponse(</span>
+            Integer taskId,
+            Integer activityId,
+            String activityName,
+            String title,
+            String description,
+            String status,
+            String priority,
+            BigDecimal allocatedBudgetBob,
+            int estimatedDurationMinutes,
+            Integer actualDurationMinutes,
+            long trackedSeconds,
+            Instant currentSegmentStartedAt,
+            Instant completedAt,
+            Instant createdAt,
+            Instant updatedAt,
+            long version,
+            List&lt;Integer&gt; assignedWorkerIds,
+            List&lt;SubtaskResponse&gt; subtasks
+    ) {
+        public static TaskResponse from(TaskResult result, List&lt;Integer&gt; assignedWorkerIds) {
+<span class="fc" id="L61">            return new TaskResponse(result.taskId(), result.activityId(), result.activityName(), result.title(),</span>
+<span class="fc" id="L62">                    result.description(), result.status(), result.priority(), result.allocatedBudgetBob(),</span>
+<span class="fc" id="L63">                    result.estimatedDurationMinutes(), result.actualDurationMinutes(), result.trackedSeconds(),</span>
+<span class="fc" id="L64">                    result.currentSegmentStartedAt(), result.completedAt(), result.createdAt(),</span>
+<span class="fc" id="L65">                    result.updatedAt(), result.version(), assignedWorkerIds,</span>
+<span class="fc" id="L66">                    result.subtasks().stream().map(SubtaskResponse::from).toList());</span>
+        }
+    }
+
+    /**
+     * US3.1: proyección del Personal. No incluye presupuesto ni duración estimada
+     * (AC-US3.1-02) y solo llega si la tarea está asignada al usuario del token.
+     */
+<span class="fc" id="L74">    public record AssignedTaskResponse(</span>
+            Integer taskId,
+            Integer projectId,
+            Integer activityId,
+            String activityName,
+            String title,
+            String description,
+            String status,
+            String priority,
+            Integer actualDurationMinutes,
+            long trackedSeconds,
+            Instant currentSegmentStartedAt,
+            Instant completedAt,
+            Instant createdAt,
+            Instant updatedAt,
+            long version,
+            List&lt;SubtaskResponse&gt; subtasks
+    ) {
+        public static AssignedTaskResponse from(AssignedTaskResult result) {
+<span class="fc" id="L93">            return new AssignedTaskResponse(result.taskId(), result.projectId(), result.activityId(),</span>
+<span class="fc" id="L94">                    result.activityName(), result.title(), result.description(), result.status(), result.priority(),</span>
+<span class="fc" id="L95">                    result.actualDurationMinutes(), result.trackedSeconds(), result.currentSegmentStartedAt(),</span>
+<span class="fc" id="L96">                    result.completedAt(), result.createdAt(), result.updatedAt(), result.version(),</span>
+<span class="fc" id="L97">                    result.subtasks().stream().map(SubtaskResponse::from).toList());</span>
+        }
+    }
+
+<span class="fc" id="L101">    public record StageResponse(</span>
+            Integer stageId,
+            Integer projectId,
+            String name,
+            String description,
+            String status,
+            Instant createdAt,
+            Instant updatedAt,
+            long version,
+            int activityCount
+    ) {
+        public static StageResponse from(StageResult result) {
+<span class="fc" id="L113">            return new StageResponse(result.stageId(), result.projectId(), result.name(), result.description(),</span>
+<span class="fc" id="L114">                    result.status(), result.createdAt(), result.updatedAt(), result.version(),</span>
+<span class="fc" id="L115">                    result.activityCount());</span>
+        }
+    }
+
+<span class="fc" id="L119">    public record ActivityResponse(</span>
+            Integer activityId,
+            Integer stageId,
+            String name,
+            String description,
+            String status,
+            Instant createdAt,
+            Instant updatedAt,
+            long version,
+            int taskCount
+    ) {
+        public static ActivityResponse from(ActivityResult result) {
+<span class="fc" id="L131">            return new ActivityResponse(result.activityId(), result.stageId(), result.name(), result.description(),</span>
+<span class="fc" id="L132">                    result.status(), result.createdAt(), result.updatedAt(), result.version(),</span>
+<span class="fc" id="L133">                    result.taskCount());</span>
+        }
+    }
+
+<span class="fc" id="L137">    public record TaskAssignmentResponse(</span>
+            Integer taskId,
+            String taskTitle,
+            Integer workerUserId,
+            String workerName,
+            Instant assignedAt,
+            Integer assignedByUserId,
+            String assignedByName,
+            String reason
+    ) {
+        public static TaskAssignmentResponse from(TaskAssignmentResult result) {
+<span class="fc" id="L148">            return new TaskAssignmentResponse(result.taskId(), result.taskTitle(), result.workerUserId(),</span>
+<span class="fc" id="L149">                    result.workerName(), result.assignedAt(), result.assignedByUserId(), result.assignedByName(),</span>
+<span class="fc" id="L150">                    result.reason());</span>
+        }
+    }
+
+<span class="fc" id="L154">    public record StatusEventResponse(</span>
+            Integer eventId,
+            String previousStatus,
+            String newStatus,
+            String reason,
+            Instant changedAt
+    ) {
+        public static StatusEventResponse from(StatusEventResult result) {
+<span class="fc" id="L162">            return new StatusEventResponse(result.eventId(), result.previousStatus(), result.newStatus(),</span>
+<span class="fc" id="L163">                    result.reason(), result.changedAt());</span>
+        }
+    }
+
+<span class="fc" id="L167">    public record TaskHistoryResponse(TaskResponse task, Instant cancelledAt, List&lt;StatusEventResponse&gt; events) {</span>
+        public static TaskHistoryResponse from(TaskHistoryResult result, List&lt;Integer&gt; assignedWorkerIds) {
+<span class="fc" id="L169">            return new TaskHistoryResponse(TaskResponse.from(result.task(), assignedWorkerIds), result.cancelledAt(),</span>
+<span class="fc" id="L170">                    result.events().stream().map(StatusEventResponse::from).toList());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

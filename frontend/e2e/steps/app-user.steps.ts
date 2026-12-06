@@ -340,20 +340,6 @@ Given('existe un usuario de prueba con nombres {string} apellidos {string}',
     ctx.editUserFamilyNames = surnames;
   });
 
-Given('existe un usuario de prueba con apellidos {string}',
-  async ({ request, scenarioContext }, surnames: string) => {
-    const ctx = getCtx(scenarioContext);
-    const token = await chiefToken(request, ctx);
-    const email = uniqueEmail('orig');
-    const created = await createUserViaApi(request, token, {
-      email, givenNames: 'Original', familyNames: surnames, password: 'ClaveSegura123',
-    });
-    ctx.editUserId = created.userId as number;
-    ctx.editUserEmail = email;
-    ctx.editUserGivenNames = 'Original';
-    ctx.editUserFamilyNames = surnames;
-  });
-
 Given('existe un usuario de prueba para consultar',
   async ({ request, scenarioContext }) => {
     const ctx = getCtx(scenarioContext);
@@ -486,20 +472,6 @@ Then('el detalle sigue mostrando el correo original', async ({ request, scenario
   const token = await chiefToken(request, ctx);
   const u = await getUserViaApi(request, token, ctx.editUserId!);
   expect(u.email).toBe(ctx.editUserEmail);
-});
-
-Then('el detalle sigue mostrando nombres {string}', async ({ request, scenarioContext }, names: string) => {
-  const ctx = getCtx(scenarioContext);
-  const token = await chiefToken(request, ctx);
-  const u = await getUserViaApi(request, token, ctx.editUserId!);
-  expect(u.givenNames).toBe(names);
-});
-
-Then('el detalle sigue mostrando apellidos {string}', async ({ request, scenarioContext }, surnames: string) => {
-  const ctx = getCtx(scenarioContext);
-  const token = await chiefToken(request, ctx);
-  const u = await getUserViaApi(request, token, ctx.editUserId!);
-  expect(u.familyNames).toBe(surnames);
 });
 
 /* ------------------------------------------------------------------ */

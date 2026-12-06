@@ -6,6 +6,7 @@ Característica: Gestión del proceso principal
   Quiero crear la estructura de trabajo de un proyecto
   Para organizar las actividades y tareas del equipo
 
+  @proceso_principal @happy-path
   Esquema del escenario: Crear una jerarquía de trabajo completa mediante la interfaz
 
     Dado que he iniciado sesión como Jefe
@@ -17,7 +18,7 @@ Característica: Gestión del proceso principal
     Entonces la jerarquía completa debe mostrarse en la UI
     Y al recargar la página la jerarquía debe persistir
 
-    Ejemplos:
+    Ejemplos: Tres entradas Happy Path
       | conjunto | proyecto | etapa   | actividad | tarea   | subtarea  |
       | PP-01    | Proyecto A | Etapa A | Actividad A | Tarea A | Subtarea A |
       | PP-02    | Proyecto B | Etapa B | Actividad B | Tarea B | Subtarea B |

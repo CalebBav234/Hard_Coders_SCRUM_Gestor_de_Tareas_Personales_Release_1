@@ -1,0 +1,73 @@
+{
+ "sha": "8ceee4b47b5dcd43960a68e801c8725879d99193",
+ "sha_corto": "8ceee4b",
+ "rama": "Refactor-E2",
+ "repositorio": "https://github.com/CalebBav234/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1",
+ "fecha": "05/12/2026",
+ "tipo": "Ejecución LOCAL (no GitHub Actions)",
+ "entorno": "Linux; Node 22.22.3; JDK Temurin 25.0.2; PostgreSQL 18.6 (contenedor Docker desechable con migraciones V001–V006 y usuarios semilla del workflow ec4-quality.yml); Playwright 1.58.2; playwright-bdd 9.2.1; Chromium (Desktop Chrome); 1 worker; retries 0",
+ "backend": {
+  "comando": "mvn -B clean verify",
+  "inicio": "2026-12-05T22:05:01-04:00",
+  "fin": "2026-12-05T22:05:44-04:00",
+  "tests": 412,
+  "fallos": 0,
+  "errores": 0,
+  "omitidos": 0,
+  "cucumber": "19 Scenarios (19 passed)",
+  "resultado": "BUILD SUCCESS; All coverage checks have been met",
+  "log": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/backend-mvn-verify_2026-12-05.log"
+ },
+ "frontend_unit": {
+  "comando": "npx ng test --watch=false --coverage",
+  "inicio": "2026-12-05T22:04:56-04:00",
+  "fin": "2026-12-05T22:05:04-04:00",
+  "archivos": 24,
+  "tests": 377,
+  "fallos": 0,
+  "log": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/vitest-coverage_2026-12-05.log"
+ },
+ "playwright": {
+  "comando": "npx bddgen && npx playwright test -c playwright.evidence.config.ts (config temporal: igual a playwright.config.ts con screenshot 'on', trace 'off' y reporter json/html hacia evidencias/playwright)",
+  "inicio": "2026-12-05T22:56:49-04:00",
+  "fin": "2026-12-05T22:59:03-04:00",
+  "log": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/playwright-bdd-e2e_2026-12-05_2256.log",
+  "json": "docs/GCS-1RA-INSTANCIA/evidencias/playwright/resultados.json",
+  "html": "docs/GCS-1RA-INSTANCIA/evidencias/playwright/report-html/index.html"
+ },
+ "repeticion": {
+  "comando": "npx playwright test --project bdd -g \"Ejemplos: #[16] @app_user @insert @pairwise\" --repeat-each=3",
+  "inicio": "2026-12-05T22:59:20-04:00",
+  "fin": "2026-12-05T22:59:31-04:00",
+  "resultado": "6 ejecuciones: 6 passed (USR-INS-001 3/3, USR-INS-006 3/3)",
+  "log": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/playwright-repeticion-USR-INS-001-006_2026-12-05_2256.log"
+ },
+ "intento_previo_descartado": "Un primer intento antes de la corrida de las 22:09 se interrumpió: mvn verify (pruebas de integración) había vaciado app_user en la misma BD y el login del Jefe fallaba. En CI cada job usa su propio servicio PostgreSQL, por lo que se recreó la BD con el mismo procedimiento del job e2e y se repitió la corrida completa. Los artefactos de ese intento se eliminaron antes de la corrida oficial.",
+ "historica": {
+  "descripcion": "Corrida previa registrada en frontend/playwright-report/index.html (equipo de un integrante, Windows)",
+  "fecha": "2026-12-05T21:03:25-04:00",
+  "resultado": "74 de 74 tests passed (49 BDD + 25 e2e), 0 flaky, 0 skipped",
+  "sha": "anterior a 8ceee4b (el reporte se incluyó en ese commit, 21:17)"
+ },
+ "ci": {
+  "workflow": ".github/workflows/ec4-quality.yml",
+  "estado": "PENDIENTE",
+  "motivo": "No se pudo consultar ningún run de GitHub Actions desde este entorno (gh CLI no instalado); no se afirma CI verde."
+ },
+ "sha_ui_corto": "8ceee4b*",
+ "arbol_ui": "La corrida UI se hizo sobre 8ceee4b más estos cambios, preparados en el índice para el próximo commit: los tres .feature reestructurados (los escenarios con los mismos pasos unidos en Esquemas del escenario, con bloques Ejemplos etiquetados @pairwise/@ep/@bva), los specs regenerados en frontend/.features-gen y la eliminación de 4 Step Definitions sin uso. No cambió el código de producto ni los Page Objects. Cuando el equipo haga el commit de esos cambios, ese será el SHA definitivo de la corrida UI.",
+ "corrida_previa": {
+  "descripcion": "Corrida local anterior sobre 8ceee4b sin cambios (features con 35 definiciones de escenario, antes de unir escenarios en esquemas)",
+  "inicio": "2026-12-05T22:09:07-04:00",
+  "fin": "2026-12-05T22:11:36-04:00",
+  "resultado": "74 tests: 72 passed, 2 failed (USR-INS-005: lectura del cuerpo HTTP; USR-INS-006: login tras Salir). Repetición x3: 5/6 passed",
+  "evidencia": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/corrida-previa-8ceee4b-2209/"
+ },
+ "corrida_intermedia": {
+  "descripcion": "Corrida local con los .feature ya reestructurados, pero antes de borrar las 4 Step Definitions sin uso",
+  "inicio": "2026-12-05T22:42:56-04:00",
+  "fin": "2026-12-05T22:45:09-04:00",
+  "resultado": "74 tests: 72 passed, 2 failed (USR-INS-001 y USR-INS-006, login tras 'Salir'). Repetición x3: 5/6 passed",
+  "evidencia": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/corrida-intermedia-2242/"
+ }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogLookup.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence</a> &gt; <span class="el_source">CatalogLookup.java</span></div><h1>CatalogLookup.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence;
+
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.ProjectStatusEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskPriorityEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.WorkStatusEntity;
+import com.hardcoders.taskmanager.domain.model.TaskPriority;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Component;
+
+/** Resuelve las filas de los catálogos de V004 por nombre. */
+@Component
+<span class="fc" id="L14">class CatalogLookup {</span>
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    WorkStatusEntity workStatus(WorkStatus status) {
+<span class="fc" id="L20">        return entityManager.createQuery(</span>
+                        &quot;select s from WorkStatusEntity s where s.name = :name&quot;, WorkStatusEntity.class)
+<span class="fc" id="L22">                .setParameter(&quot;name&quot;, status.name())</span>
+<span class="fc" id="L23">                .getResultList().stream()</span>
+<span class="fc" id="L24">                .findFirst()</span>
+<span class="fc" id="L25">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Falta el estado &quot; + status + &quot; en work_status&quot;));</span>
+    }
+
+    TaskPriorityEntity priority(TaskPriority priority) {
+<span class="fc" id="L29">        return entityManager.createQuery(</span>
+                        &quot;select p from TaskPriorityEntity p where p.name = :name&quot;, TaskPriorityEntity.class)
+<span class="fc" id="L31">                .setParameter(&quot;name&quot;, priority.name())</span>
+<span class="fc" id="L32">                .getResultList().stream()</span>
+<span class="fc" id="L33">                .findFirst()</span>
+<span class="fc" id="L34">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Falta la prioridad &quot; + priority + &quot; en task_priority&quot;));</span>
+    }
+
+    ProjectStatusEntity projectStatus(String name) {
+<span class="fc" id="L38">        return entityManager.createQuery(</span>
+                        &quot;select p from ProjectStatusEntity p where p.name = :name&quot;, ProjectStatusEntity.class)
+<span class="fc" id="L40">                .setParameter(&quot;name&quot;, name)</span>
+<span class="fc" id="L41">                .getResultList().stream()</span>
+<span class="fc" id="L42">                .findFirst()</span>
+<span class="fc" id="L43">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Falta el estado &quot; + name + &quot; en project_status&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

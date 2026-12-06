@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Subtask.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">Subtask.java</span></div><h1>Subtask.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import com.hardcoders.taskmanager.domain.exception.InvalidStatusTransitionException;
+
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * Subtarea (V004 {@code subtask}). Mismo ciclo de vida que la tarea, pero V4 no guarda
+ * historial, prioridad ni tiempo de las subtareas.
+ */
+public final class Subtask {
+
+    public static final String ENTITY = &quot;Subtarea&quot;;
+
+    private final Integer id;
+    private final Integer taskId;
+    private String title;
+    private String description;
+    private WorkStatus status;
+    private Instant completedAt;
+    private Integer completedByUserId;
+    private final Instant createdAt;
+    private final Instant updatedAt;
+
+    private Subtask(Integer id, Integer taskId, String title, String description, WorkStatus status,
+<span class="fc" id="L27">                    Instant completedAt, Integer completedByUserId, Instant createdAt, Instant updatedAt) {</span>
+<span class="fc" id="L28">        this.id = id;</span>
+<span class="fc" id="L29">        this.taskId = Objects.requireNonNull(taskId, &quot;taskId&quot;);</span>
+<span class="fc" id="L30">        this.title = title;</span>
+<span class="fc" id="L31">        this.description = description;</span>
+<span class="fc" id="L32">        this.status = Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L33">        this.completedAt = completedAt;</span>
+<span class="fc" id="L34">        this.completedByUserId = completedByUserId;</span>
+<span class="fc" id="L35">        this.createdAt = createdAt;</span>
+<span class="fc" id="L36">        this.updatedAt = updatedAt;</span>
+<span class="fc" id="L37">    }</span>
+
+    public static Subtask create(Integer taskId, String title, String description, Instant now) {
+<span class="fc" id="L40">        return new Subtask(null, taskId, WorkText.title(title), WorkText.description(description),</span>
+                WorkStatus.PENDIENTE, null, null, now, now);
+    }
+
+    public static Subtask restore(Integer id, Integer taskId, String title, String description, WorkStatus status,
+                                  Instant completedAt, Integer completedByUserId, Instant createdAt, Instant updatedAt) {
+<span class="fc" id="L46">        return new Subtask(id, taskId, title, description, status, completedAt, completedByUserId, createdAt, updatedAt);</span>
+    }
+
+    public void verifyVersion(Long expectedVersion) {
+<span class="fc" id="L50">        VersionToken.verify(ENTITY, id, expectedVersion, updatedAt);</span>
+<span class="fc" id="L51">    }</span>
+
+    public void edit(String newTitle, String newDescription) {
+<span class="fc" id="L54">        this.title = WorkText.title(newTitle);</span>
+<span class="fc" id="L55">        this.description = WorkText.description(newDescription);</span>
+<span class="fc" id="L56">    }</span>
+
+    public void start() {
+<span class="fc" id="L59">        transition(WorkStatus.PENDIENTE, WorkStatus.EN_PROGRESO);</span>
+<span class="fc" id="L60">    }</span>
+
+    public void pause() {
+<span class="fc" id="L63">        transition(WorkStatus.EN_PROGRESO, WorkStatus.PENDIENTE);</span>
+<span class="fc" id="L64">    }</span>
+
+    public void complete(Integer actorId, Instant now) {
+<span class="fc" id="L67">        transition(WorkStatus.EN_PROGRESO, WorkStatus.COMPLETADA);</span>
+<span class="fc" id="L68">        this.completedAt = now;</span>
+<span class="fc" id="L69">        this.completedByUserId = actorId;</span>
+<span class="fc" id="L70">    }</span>
+
+    public void reopen() {
+<span class="fc" id="L73">        transition(WorkStatus.COMPLETADA, WorkStatus.EN_PROGRESO);</span>
+<span class="fc" id="L74">        this.completedAt = null;</span>
+<span class="fc" id="L75">        this.completedByUserId = null;</span>
+<span class="fc" id="L76">    }</span>
+    public void cancel() {
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (status == WorkStatus.CANCELADA) {</span>
+<span class="nc" id="L79">            throw new InvalidStatusTransitionException(status, WorkStatus.CANCELADA);</span>
+        }
+<span class="fc" id="L81">        this.status = WorkStatus.CANCELADA;</span>
+<span class="fc" id="L82">    }</span>
+
+    private void transition(WorkStatus expected, WorkStatus target) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (status != expected) {</span>
+<span class="fc" id="L86">            throw new InvalidStatusTransitionException(status, target);</span>
+        }
+<span class="fc" id="L88">        this.status = target;</span>
+<span class="fc" id="L89">    }</span>
+
+    public boolean isNew() {
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        return id == null;</span>
+    }
+
+    public Integer id() {
+<span class="fc" id="L96">        return id;</span>
+    }
+
+    public Integer taskId() {
+<span class="fc" id="L100">        return taskId;</span>
+    }
+
+    public String title() {
+<span class="fc" id="L104">        return title;</span>
+    }
+
+    public String description() {
+<span class="fc" id="L108">        return description;</span>
+    }
+
+    public WorkStatus status() {
+<span class="fc" id="L112">        return status;</span>
+    }
+
+    public Instant completedAt() {
+<span class="fc" id="L116">        return completedAt;</span>
+    }
+
+    public Integer completedByUserId() {
+<span class="fc" id="L120">        return completedByUserId;</span>
+    }
+
+    public Instant createdAt() {
+<span class="fc" id="L124">        return createdAt;</span>
+    }
+
+    public Instant updatedAt() {
+<span class="fc" id="L128">        return updatedAt;</span>
+    }
+
+    public long version() {
+<span class="fc" id="L132">        return VersionToken.of(updatedAt);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

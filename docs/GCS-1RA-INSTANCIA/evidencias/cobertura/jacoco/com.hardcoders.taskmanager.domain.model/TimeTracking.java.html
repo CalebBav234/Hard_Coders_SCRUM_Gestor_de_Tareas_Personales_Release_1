@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TimeTracking.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">TimeTracking.java</span></div><h1>TimeTracking.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Tiempo de trabajo de una tarea derivado de su historial de estados: cada intervalo en
+ * {@link WorkStatus#EN_PROGRESO} es un segmento. Así no se necesita una columna extra en V4.
+ *
+ * @param trackedSeconds   segundos de los segmentos ya cerrados
+ * @param currentSegmentStart inicio del segmento abierto, o nulo si la tarea no está en progreso
+ */
+<span class="fc" id="L14">public record TimeTracking(long trackedSeconds, Instant currentSegmentStart) {</span>
+
+<span class="fc" id="L16">    public static final TimeTracking NONE = new TimeTracking(0, null);</span>
+
+    public static TimeTracking from(List&lt;StatusChange&gt; changes, WorkStatus currentStatus) {
+<span class="fc" id="L19">        List&lt;StatusChange&gt; ordered = changes.stream()</span>
+<span class="fc" id="L20">                .sorted(StatusChange.CHRONOLOGICAL)</span>
+<span class="fc" id="L21">                .toList();</span>
+<span class="fc" id="L22">        long closed = 0;</span>
+<span class="fc" id="L23">        Instant openSince = null;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (StatusChange change : ordered) {</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (change.newStatus() == WorkStatus.EN_PROGRESO) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">                if (openSince == null) {</span>
+<span class="fc" id="L27">                    openSince = change.changedAt();</span>
+                }
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            } else if (openSince != null) {</span>
+<span class="fc" id="L30">                closed += Math.max(0, Duration.between(openSince, change.changedAt()).getSeconds());</span>
+<span class="fc" id="L31">                openSince = null;</span>
+            }
+<span class="fc" id="L33">        }</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        Instant current = currentStatus == WorkStatus.EN_PROGRESO ? openSince : null;</span>
+<span class="fc" id="L35">        return new TimeTracking(closed, current);</span>
+    }
+
+    /** Segundos totales a la fecha indicada, incluido el segmento abierto. */
+    public long totalSecondsAt(Instant now) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (currentSegmentStart == null) {</span>
+<span class="fc" id="L41">            return trackedSeconds;</span>
+        }
+<span class="fc" id="L43">        return trackedSeconds + Math.max(0, Duration.between(currentSegmentStart, now).getSeconds());</span>
+    }
+
+    /** Minutos para {@code actual_duration_minutes}: redondeo hacia arriba, nulo si no hubo trabajo. */
+    public static Integer toMinutes(long seconds) {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (seconds &lt;= 0) {</span>
+<span class="fc" id="L49">            return null;</span>
+        }
+<span class="fc" id="L51">        return Math.toIntExact((seconds + 59) / 60);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

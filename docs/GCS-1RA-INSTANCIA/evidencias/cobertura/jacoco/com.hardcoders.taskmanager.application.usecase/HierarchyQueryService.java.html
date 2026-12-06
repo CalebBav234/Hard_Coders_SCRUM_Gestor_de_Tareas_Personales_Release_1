@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HierarchyQueryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">HierarchyQueryService.java</span></div><h1>HierarchyQueryService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.port.in.QueryHierarchyUseCase;
+import com.hardcoders.taskmanager.application.result.ActivityResult;
+import com.hardcoders.taskmanager.application.result.StageResult;
+import com.hardcoders.taskmanager.application.result.TaskResult;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Activity;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Stage;
+import com.hardcoders.taskmanager.domain.model.SearchText;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * US2.1: lecturas de la jerarquía. El filtrado se hace en el servidor con el actor del token:
+ * el Jefe ve cualquier proyecto, el Encargado solo los que dirige y el Personal ninguno.
+ */
+public class HierarchyQueryService implements QueryHierarchyUseCase {
+
+    private final TaskRepository tasks;
+    private final SubtaskRepository subtasks;
+    private final HierarchyRepository hierarchy;
+    private final ProjectRepository projects;
+    private final AssignmentRepository assignments;
+    private final CurrentActor currentActor;
+
+    public HierarchyQueryService(TaskRepository tasks, SubtaskRepository subtasks, HierarchyRepository hierarchy,
+                                 ProjectRepository projects, AssignmentRepository assignments,
+<span class="fc" id="L43">                                 CurrentActor currentActor) {</span>
+<span class="fc" id="L44">        this.tasks = tasks;</span>
+<span class="fc" id="L45">        this.subtasks = subtasks;</span>
+<span class="fc" id="L46">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L47">        this.projects = projects;</span>
+<span class="fc" id="L48">        this.assignments = assignments;</span>
+<span class="fc" id="L49">        this.currentActor = currentActor;</span>
+<span class="fc" id="L50">    }</span>
+
+    @Override
+    public List&lt;StageResult&gt; stagesOf(Integer projectId) {
+<span class="fc" id="L54">        requireVisibleProject(currentActor.current(), projectId);</span>
+<span class="fc" id="L55">        List&lt;Stage&gt; stages = hierarchy.stagesOf(projectId);</span>
+<span class="fc" id="L56">        Map&lt;Integer, Integer&gt; activityCounts = hierarchy.countActivitiesByStage(</span>
+<span class="fc" id="L57">                stages.stream().map(Stage::id).toList());</span>
+<span class="fc" id="L58">        return stages.stream()</span>
+<span class="fc" id="L59">                .map(stage -&gt; toResult(stage, activityCounts.getOrDefault(stage.id(), 0)))</span>
+<span class="fc" id="L60">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;StageResult&gt; searchStages(String query) {
+<span class="fc" id="L65">        Actor actor = currentActor.current();</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L67">            return List.of();</span>
+        }
+<span class="fc" id="L69">        String like = SearchText.likePattern(query).orElse(null);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        List&lt;Stage&gt; stages = actor.chief() ? hierarchy.searchStages(like) : hierarchy.searchStagesVisibleFor(actor.userId(), like);</span>
+<span class="fc" id="L71">        Map&lt;Integer, Integer&gt; activityCounts = hierarchy.countActivitiesByStage(</span>
+<span class="fc" id="L72">                stages.stream().map(Stage::id).toList());</span>
+<span class="fc" id="L73">        return stages.stream()</span>
+<span class="pc" id="L74">                .map(stage -&gt; toResult(stage, activityCounts.getOrDefault(stage.id(), 0)))</span>
+<span class="fc" id="L75">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;ActivityResult&gt; searchActivities(String query) {
+<span class="fc" id="L80">        Actor actor = currentActor.current();</span>
+<span class="fc bfc" id="L81" title="All 4 branches covered.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L82">            return List.of();</span>
+        }
+<span class="fc" id="L84">        String like = SearchText.likePattern(query).orElse(null);</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        List&lt;Activity&gt; activities = actor.chief() ? hierarchy.searchActivities(like) : hierarchy.searchActivitiesVisibleFor(actor.userId(), like);</span>
+<span class="pc" id="L86">        return activities.stream().map(activity -&gt; ResultMapper.toResult(activity)).toList();</span>
+    }
+
+    @Override
+    public List&lt;ActivityResult&gt; activitiesOf(Integer stageId) {
+<span class="fc" id="L91">        Stage stage = hierarchy.findStage(stageId)</span>
+<span class="fc" id="L92">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, stageId));</span>
+<span class="fc" id="L93">        requireVisibleProject(currentActor.current(), stage.projectId());</span>
+<span class="fc" id="L94">        List&lt;Activity&gt; activities = hierarchy.activitiesOf(stageId);</span>
+<span class="fc" id="L95">        Map&lt;Integer, Integer&gt; taskCounts = hierarchy.countTasksByActivity(</span>
+<span class="fc" id="L96">                activities.stream().map(Activity::id).toList());</span>
+<span class="fc" id="L97">        return activities.stream()</span>
+<span class="fc" id="L98">                .map(activity -&gt; toResult(activity, taskCounts.getOrDefault(activity.id(), 0)))</span>
+<span class="fc" id="L99">                .toList();</span>
+    }
+
+    private static ActivityResult toResult(Activity activity, int taskCount) {
+<span class="fc" id="L103">        return ResultMapper.toResult(activity, taskCount);</span>
+    }
+
+    @Override
+    public List&lt;TaskResult&gt; tasksOf(Integer activityId) {
+<span class="fc" id="L108">        Activity activity = hierarchy.findActivity(activityId)</span>
+<span class="fc" id="L109">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, activityId));</span>
+<span class="fc" id="L110">        Stage stage = hierarchy.findStage(activity.stageId())</span>
+<span class="fc" id="L111">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, activity.stageId()));</span>
+<span class="fc" id="L112">        requireVisibleProject(currentActor.current(), stage.projectId());</span>
+<span class="fc" id="L113">        List&lt;Task&gt; found = tasks.findVisible(stage.projectId(), (String) null).stream()</span>
+<span class="fc" id="L114">                .filter(task -&gt; task.activity().id().equals(activityId))</span>
+<span class="fc" id="L115">                .toList();</span>
+<span class="fc" id="L116">        Map&lt;Integer, List&lt;Subtask&gt;&gt; byTask = subtasks</span>
+<span class="fc" id="L117">                .findVisibleByTaskIds(found.stream().map(Task::id).toList())</span>
+<span class="fc" id="L118">                .stream()</span>
+<span class="fc" id="L119">                .collect(Collectors.groupingBy(Subtask::taskId));</span>
+<span class="fc" id="L120">        Map&lt;Integer, List&lt;Integer&gt;&gt; workers = assignments.findForTasks(</span>
+<span class="fc" id="L121">                        found.stream().map(Task::id).toList()).entrySet().stream()</span>
+<span class="fc" id="L122">                .collect(Collectors.toMap(Map.Entry::getKey,</span>
+<span class="fc" id="L123">                        entry -&gt; entry.getValue().stream().map(a -&gt; a.workerUserId()).toList()));</span>
+<span class="fc" id="L124">        return found.stream()</span>
+<span class="fc" id="L125">                .map(task -&gt; ResultMapper.toResult(task, byTask.getOrDefault(task.id(), List.of()),</span>
+<span class="fc" id="L126">                        workers.getOrDefault(task.id(), List.of())))</span>
+<span class="fc" id="L127">                .toList();</span>
+    }
+
+    private void requireVisibleProject(Actor actor, Integer projectId) {
+<span class="pc bpc" id="L131" title="1 of 4 branches missed.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L132">            throw new NotFoundException(Project.ENTITY, projectId);</span>
+        }
+<span class="fc" id="L134">        Project project = projects.findById(projectId)</span>
+<span class="fc" id="L135">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (!ProjectAccessPolicy.canView(actor, project)) {</span>
+<span class="fc" id="L137">            throw new NotFoundException(Project.ENTITY, projectId);</span>
+        }
+<span class="fc" id="L139">    }</span>
+
+    private static StageResult toResult(Stage stage, int activityCount) {
+<span class="fc" id="L142">        return new StageResult(stage.id(), stage.projectId(), stage.name(), stage.description(),</span>
+<span class="fc" id="L143">                stage.status().name(), stage.createdAt(), stage.updatedAt(), stage.version(),</span>
+                activityCount);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

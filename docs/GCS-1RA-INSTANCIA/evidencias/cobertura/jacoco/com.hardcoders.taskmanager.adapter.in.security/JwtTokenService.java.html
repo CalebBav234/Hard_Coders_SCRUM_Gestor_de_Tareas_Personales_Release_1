@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtTokenService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.security</a> &gt; <span class="el_source">JwtTokenService.java</span></div><h1>JwtTokenService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.security;
+
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
+/** Emite tokens JWT firmados (HS256). El sujeto es el {@code user_id}; los roles se recalculan en cada petición. */
+public class JwtTokenService {
+
+    private final JwtEncoder encoder;
+    private final JwtProperties properties;
+    private final Clock clock;
+
+<span class="fc" id="L21">    public JwtTokenService(JwtEncoder encoder, JwtProperties properties, Clock clock) {</span>
+<span class="fc" id="L22">        this.encoder = encoder;</span>
+<span class="fc" id="L23">        this.properties = properties;</span>
+<span class="fc" id="L24">        this.clock = clock;</span>
+<span class="fc" id="L25">    }</span>
+
+    public IssuedToken issue(UserAccount user) {
+<span class="fc" id="L28">        Instant now = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS);</span>
+<span class="fc" id="L29">        Instant expiresAt = now.plus(properties.expirationMinutes(), ChronoUnit.MINUTES);</span>
+<span class="fc" id="L30">        JwtClaimsSet claims = JwtClaimsSet.builder()</span>
+<span class="fc" id="L31">                .issuer(properties.issuer())</span>
+<span class="fc" id="L32">                .subject(String.valueOf(user.userId()))</span>
+<span class="fc" id="L33">                .issuedAt(now)</span>
+<span class="fc" id="L34">                .expiresAt(expiresAt)</span>
+<span class="fc" id="L35">                .claim(&quot;email&quot;, user.email())</span>
+<span class="fc" id="L36">                .claim(&quot;chief&quot;, user.chief())</span>
+<span class="fc" id="L37">                .build();</span>
+<span class="fc" id="L38">        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();</span>
+<span class="fc" id="L39">        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();</span>
+<span class="fc" id="L40">        return new IssuedToken(token, expiresAt);</span>
+    }
+
+<span class="fc" id="L43">    public record IssuedToken(String value, Instant expiresAt) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

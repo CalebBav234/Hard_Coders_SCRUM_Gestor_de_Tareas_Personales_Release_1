@@ -35,8 +35,8 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
   #     re-seleccionar desde la UI (regla de backend, cubierta por la clave compuesta).
   # ================================================================
 
-  @asg @insert @pairwise @ASG-INS-001
-  Esquema del escenario: Asignar Personal con combinación válida (Pairwise)
+  @asg @insert @ASG-INS-001
+  Esquema del escenario: Asignar Personal con motivo válido (Pairwise + BVA)
 
     Dado que inicio sesión como Jefe
     Y existe una tarea abierta del proyecto con Personal disponible
@@ -44,12 +44,19 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
     Entonces la asignación se crea correctamente
     Y el motivo se muestra "<motivo>"
 
-    Ejemplos:
+    @pairwise
+    Ejemplos: Combinaciones válidas (Pairwise)
       | código      | motivo      |
       | ASG-INS-001 | explícito   |
       | ASG-INS-002 | vacío       |
       | ASG-INS-003 | 500         |
       | ASG-INS-008 | espacios    |
+
+    @bva
+    Ejemplos: Límites válidos del motivo (BVA)
+      | código      | motivo |
+      | ASG-INS-009 | 1      |
+      | ASG-INS-010 | 499    |
 
   @asg @insert @bva @ASG-INS-004
   Escenario: Motivo de 501 caracteres es rechazado (BVA máximo + 1)
@@ -59,24 +66,6 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
     Cuando asigno al trabajador disponible con motivo "501"
     Entonces la asignación es rechazada con error de longitud máxima
     Y no se crea ninguna asignación
-
-  @asg @insert @bva @ASG-INS-009
-  Escenario: Motivo de 1 caracter se acepta (BVA mínimo)
-
-    Dado que inicio sesión como Jefe
-    Y existe una tarea abierta del proyecto con Personal disponible
-    Cuando asigno al trabajador disponible con motivo "1"
-    Entonces la asignación se crea correctamente
-    Y el motivo se muestra "1"
-
-  @asg @insert @bva @ASG-INS-010
-  Escenario: Motivo de 499 caracteres se acepta (BVA máximo - 1)
-
-    Dado que inicio sesión como Jefe
-    Y existe una tarea abierta del proyecto con Personal disponible
-    Cuando asigno al trabajador disponible con motivo "499"
-    Entonces la asignación se crea correctamente
-    Y el motivo se muestra "499"
 
   @asg @insert @ep @ASG-INS-007
   Escenario: Personal sin autorización no puede asignar
@@ -94,38 +83,44 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
   # Códigos: ASG-UPD-001 .. ASG-UPD-005.
   # ================================================================
 
-  @asg @update @ep @ASG-UPD-001
-  Escenario: Actualizar motivo con texto válido
+  @asg @update @ASG-UPD-001
+  Esquema del escenario: Actualizar el motivo con un valor válido (EP + BVA)
 
     Dado que inicio sesión como Jefe
-    Y existe una asignación de prueba con motivo "Motivo original"
+    Y existe una asignación de prueba con motivo "<motivo_previo>"
     Cuando abro las asignaciones de la tarea
     Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "Motivo actualizado"
-    Entonces el motivo se actualiza con "Motivo actualizado"
+    Y edito el motivo a "<motivo_nuevo>"
+    Entonces el motivo se actualiza con "<motivo_nuevo>"
     Y la identidad y auditoría de la asignación se conservan
 
+    @ep
+    Ejemplos: Partición válida (EP)
+      | código      | motivo_previo   | motivo_nuevo       |
+      | ASG-UPD-001 | Motivo original | Motivo actualizado |
+
+    @bva
+    Ejemplos: Límites válidos del motivo (BVA)
+      | código      | motivo_previo  | motivo_nuevo |
+      | ASG-UPD-006 | Motivo vigente | 1            |
+      | ASG-UPD-007 | Motivo vigente | 499          |
+      | ASG-UPD-003 | Motivo vigente | 500          |
+
   @asg @update @ep @ASG-UPD-002
-  Escenario: Motivo vacío se normaliza al valor predeterminado al actualizar
+  Esquema del escenario: Motivo vacío o en blanco se normaliza al valor predeterminado al actualizar
 
     Dado que inicio sesión como Jefe
     Y existe una asignación de prueba con motivo "Motivo vigente"
     Cuando abro las asignaciones de la tarea
     Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "vacío"
+    Y edito el motivo a "<motivo_nuevo>"
     Entonces el motivo se muestra como "Asignación de Personal"
     Y la identidad y auditoría de la asignación se conservan
 
-  @asg @update @bva @ASG-UPD-003
-  Escenario: Motivo de 500 caracteres se acepta al actualizar (BVA máximo)
-
-    Dado que inicio sesión como Jefe
-    Y existe una asignación de prueba con motivo "Motivo vigente"
-    Cuando abro las asignaciones de la tarea
-    Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "500"
-    Entonces el motivo se actualiza con "500"
-    Y la identidad y auditoría de la asignación se conservan
+    Ejemplos:
+      | código      | motivo_nuevo |
+      | ASG-UPD-002 | vacío        |
+      | ASG-UPD-005 | espacios     |
 
   @asg @update @bva @ASG-UPD-004
   Escenario: Motivo de 501 caracteres es rechazado y se conserva el previo (BVA máximo + 1)
@@ -137,39 +132,6 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
     Y edito el motivo a "501"
     Entonces la actualización es rechazada con error de longitud máxima
     Y el motivo se conserva como "Motivo vigente"
-    Y la identidad y auditoría de la asignación se conservan
-
-  @asg @update @bva @ASG-UPD-006
-  Escenario: Motivo de 1 caracter se acepta al actualizar (BVA mínimo)
-
-    Dado que inicio sesión como Jefe
-    Y existe una asignación de prueba con motivo "Motivo vigente"
-    Cuando abro las asignaciones de la tarea
-    Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "1"
-    Entonces el motivo se actualiza con "1"
-    Y la identidad y auditoría de la asignación se conservan
-
-  @asg @update @bva @ASG-UPD-007
-  Escenario: Motivo de 499 caracteres se acepta al actualizar (BVA máximo - 1)
-
-    Dado que inicio sesión como Jefe
-    Y existe una asignación de prueba con motivo "Motivo vigente"
-    Cuando abro las asignaciones de la tarea
-    Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "499"
-    Entonces el motivo se actualiza con "499"
-    Y la identidad y auditoría de la asignación se conservan
-
-  @asg @update @ep @ASG-UPD-005
-  Escenario: Motivo solo espacios se normaliza al valor predeterminado al actualizar
-
-    Dado que inicio sesión como Jefe
-    Y existe una asignación de prueba con motivo "Motivo vigente"
-    Cuando abro las asignaciones de la tarea
-    Y abro el detalle del trabajador "Trabajador Uno"
-    Y edito el motivo a "espacios"
-    Entonces el motivo se muestra como "Asignación de Personal"
     Y la identidad y auditoría de la asignación se conservan
 
   # ================================================================

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubtaskCommandService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">SubtaskCommandService.java</span></div><h1>SubtaskCommandService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.command.CreateSubtaskCommand;
+import com.hardcoders.taskmanager.application.command.TaskCommands.TransitionCommand;
+import com.hardcoders.taskmanager.application.command.UpdateSubtaskCommand;
+import com.hardcoders.taskmanager.application.command.VersionedCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageSubtasksUseCase;
+import com.hardcoders.taskmanager.application.result.SubtaskResult;
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.policy.CompletionPolicy;
+import com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicy;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+/**
+ * Comandos sobre subtareas (US2.2 alta, US3.2 ejecución, US1.3 excepción del Jefe).
+ * La ejecución se autoriza contra la asignación de la tarea contenedora: V4 no guarda quién
+ * ejecuta cada subtarea, solo {@code completed_by_user_id}, que se atribuye al usuario autenticado.
+ */
+public class SubtaskCommandService implements ManageSubtasksUseCase {
+
+    private final TaskRepository tasks;
+    private final SubtaskRepository subtasks;
+    private final HierarchyRepository hierarchy;
+    private final ProjectRepository projects;
+    private final AssignmentRepository assignments;
+    private final CurrentActor actor;
+    private final Clock clock;
+
+    public SubtaskCommandService(TaskRepository tasks, SubtaskRepository subtasks, HierarchyRepository hierarchy,
+                                 ProjectRepository projects, AssignmentRepository assignments, CurrentActor actor,
+<span class="fc" id="L46">                                 Clock clock) {</span>
+<span class="fc" id="L47">        this.tasks = tasks;</span>
+<span class="fc" id="L48">        this.subtasks = subtasks;</span>
+<span class="fc" id="L49">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L50">        this.projects = projects;</span>
+<span class="fc" id="L51">        this.assignments = assignments;</span>
+<span class="fc" id="L52">        this.actor = actor;</span>
+<span class="fc" id="L53">        this.clock = clock;</span>
+<span class="fc" id="L54">    }</span>
+
+    @Override
+    public SubtaskResult create(CreateSubtaskCommand command) {
+<span class="fc" id="L58">        Actor current = actor.current();</span>
+<span class="fc" id="L59">        Task task = loadManageableTask(current, command.taskId());</span>
+<span class="fc" id="L60">        Subtask subtask = Subtask.create(task.id(), command.title(), command.description(), Instant.now(clock));</span>
+<span class="fc" id="L61">        return ResultMapper.toResult(subtasks.save(subtask));</span>
+    }
+
+    @Override
+    public SubtaskResult update(UpdateSubtaskCommand command) {
+<span class="fc" id="L66">        Actor current = actor.current();</span>
+<span class="fc" id="L67">        Subtask subtask = loadManageable(current, command.subtaskId());</span>
+<span class="fc" id="L68">        subtask.verifyVersion(command.version());</span>
+<span class="fc" id="L69">        subtask.edit(command.title(), command.description());</span>
+<span class="fc" id="L70">        return ResultMapper.toResult(subtasks.save(subtask));</span>
+    }
+
+    @Override
+    public SubtaskResult start(TransitionCommand command) {
+<span class="fc" id="L75">        return execute(command, (subtask, reason) -&gt; subtask.start(), &quot;Subtarea iniciada&quot;);</span>
+    }
+
+    @Override
+    public SubtaskResult pause(TransitionCommand command) {
+<span class="fc" id="L80">        return execute(command, (subtask, reason) -&gt; subtask.pause(), &quot;Subtarea pausada&quot;);</span>
+    }
+
+    @Override
+    public SubtaskResult complete(TransitionCommand command) {
+<span class="fc" id="L85">        Integer actorId = actor.userId();</span>
+<span class="fc" id="L86">        Instant now = Instant.now(clock);</span>
+<span class="fc" id="L87">        return execute(command, (subtask, reason) -&gt; subtask.complete(actorId, now), &quot;Subtarea completada&quot;);</span>
+    }
+
+    @Override
+    public SubtaskResult reopen(TransitionCommand command) {
+<span class="fc" id="L92">        return execute(command, (subtask, reason) -&gt; subtask.reopen(), &quot;Subtarea reabierta&quot;);</span>
+    }
+
+    @Override
+    public void cancel(VersionedCommand command) {
+<span class="fc" id="L97">        Actor current = actor.current();</span>
+<span class="fc" id="L98">        Subtask subtask = load(current, command.id());</span>
+<span class="fc" id="L99">        subtask.verifyVersion(command.version());</span>
+<span class="fc" id="L100">        subtask.cancel();</span>
+<span class="fc" id="L101">        subtasks.save(subtask);</span>
+<span class="fc" id="L102">    }</span>
+
+    private SubtaskResult execute(TransitionCommand command, SubtaskAction change, String defaultReason) {
+<span class="fc" id="L105">        Actor current = actor.current();</span>
+<span class="fc" id="L106">        Subtask subtask = load(current, command.id());</span>
+<span class="fc" id="L107">        subtask.verifyVersion(command.version());</span>
+<span class="fc" id="L108">        boolean assigned = isAssignedToTask(subtask.taskId(), current.userId());</span>
+<span class="fc" id="L109">        CompletionPolicy.requireCanComplete(current, assigned);</span>
+<span class="fc" id="L110">        change.accept(subtask, defaultReason);</span>
+<span class="fc" id="L111">        return ResultMapper.toResult(subtasks.save(subtask));</span>
+    }
+
+    /** El Personal asignado a la tarea contenedora; el Jefe, en cualquier proyecto (US1.3). */
+    private Subtask load(Actor current, Integer subtaskId) {
+<span class="fc" id="L116">        Integer taskId = subtasks.taskIdOf(subtaskId)</span>
+<span class="pc" id="L117">                .orElseThrow(() -&gt; new NotFoundException(Subtask.ENTITY, subtaskId));</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (current.chief()) {</span>
+<span class="fc" id="L119">            return subtasks.findOpenForUpdate(tasks.projectIdOf(taskId).orElse(null), subtaskId)</span>
+<span class="pc" id="L120">                    .orElseThrow(() -&gt; new NotFoundException(Subtask.ENTITY, subtaskId));</span>
+        }
+<span class="fc" id="L122">        Optional&lt;Subtask&gt; assigned = subtasks.findForUpdate(taskId, subtaskId)</span>
+<span class="fc" id="L123">                .filter(subtask -&gt; isAssignedToTask(taskId, current.userId()));</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (assigned.isPresent()) {</span>
+<span class="fc" id="L125">            return assigned.get();</span>
+        }
+        // La subtarea existe pero el actor no está asignado: 403 y no 404 (AC-US3.2-01).
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (subtasks.taskIdOf(subtaskId).isPresent()) {</span>
+<span class="fc" id="L129">            throw new ForbiddenException(&quot;Solo el Personal asignado puede ejecutar esta tarea&quot;);</span>
+        }
+<span class="fc" id="L131">        throw new NotFoundException(Subtask.ENTITY, subtaskId);</span>
+    }
+
+    private Subtask loadManageable(Actor current, Integer subtaskId) {
+<span class="fc" id="L135">        Subtask subtask = subtasks.findForUpdate(taskOf(subtaskId), subtaskId)</span>
+<span class="pc" id="L136">                .orElseThrow(() -&gt; new NotFoundException(Subtask.ENTITY, subtaskId));</span>
+<span class="fc" id="L137">        requireManageableProject(current, subtask.taskId());</span>
+<span class="fc" id="L138">        return subtask;</span>
+    }
+
+    private Task loadManageableTask(Actor current, Integer taskId) {
+<span class="fc" id="L142">        Integer projectId = tasks.projectIdOf(taskId)</span>
+<span class="fc" id="L143">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L144">        Task task = tasks.findVisible(projectId, taskId)</span>
+<span class="pc" id="L145">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L146">        requireManageableProject(current, taskId);</span>
+<span class="fc" id="L147">        return task;</span>
+    }
+
+    private void requireManageableProject(Actor current, Integer taskId) {
+<span class="fc" id="L151">        Integer projectId = tasks.projectIdOf(taskId)</span>
+<span class="pc" id="L152">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L153">        Project project = projects.findById(projectId)</span>
+<span class="pc" id="L154">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+<span class="fc" id="L155">        WbsHierarchyPolicy.requireCanManage(current, project, &quot;gestionar las subtareas de este proyecto&quot;);</span>
+<span class="fc" id="L156">    }</span>
+
+    private Integer taskOf(Integer subtaskId) {
+<span class="fc" id="L159">        return subtasks.taskIdOf(subtaskId)</span>
+<span class="fc" id="L160">                .orElseThrow(() -&gt; new NotFoundException(Subtask.ENTITY, subtaskId));</span>
+    }
+
+    private boolean isAssignedToTask(Integer taskId, Integer userId) {
+<span class="fc" id="L164">        return assignments.find(taskId, userId).isPresent();</span>
+    }
+
+    /** Acción de transición sobre una subtarea. */
+    private interface SubtaskAction {
+        void accept(Subtask subtask, String reason);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

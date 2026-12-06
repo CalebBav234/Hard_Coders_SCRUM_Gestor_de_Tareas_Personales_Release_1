@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityCurrentActorAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.security</a> &gt; <span class="el_source">SecurityCurrentActorAdapter.java</span></div><h1>SecurityCurrentActorAdapter.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.security;
+
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Component;
+
+/**
+ * Resuelve el actor a partir del JWT validado. Rol y estado se leen de {@code app_user} en cada
+ * petición: quitar {@code is_chief} o desactivar a un usuario tiene efecto sin esperar a que expire el token.
+ */
+@Component
+class SecurityCurrentActorAdapter implements CurrentActor {
+
+    private final UserDirectory users;
+
+<span class="fc" id="L22">    SecurityCurrentActorAdapter(UserDirectory users) {</span>
+<span class="fc" id="L23">        this.users = users;</span>
+<span class="fc" id="L24">    }</span>
+
+    @Override
+    public Actor current() {
+<span class="fc" id="L28">        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {</span>
+<span class="fc" id="L30">            throw new ForbiddenException(&quot;Operación sin usuario autenticado&quot;);</span>
+        }
+        Integer userId;
+        try {
+<span class="fc" id="L34">            userId = Integer.valueOf(jwt.getSubject());</span>
+<span class="fc" id="L35">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L36">            throw new ForbiddenException(&quot;Token sin usuario válido&quot;);</span>
+<span class="fc" id="L37">        }</span>
+<span class="fc" id="L38">        UserAccount account = users.findById(userId)</span>
+<span class="fc" id="L39">                .orElseThrow(() -&gt; new ForbiddenException(&quot;El usuario del token ya no existe&quot;));</span>
+<span class="fc" id="L40">        return new Actor(account.userId(), account.chief(), account.active());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
