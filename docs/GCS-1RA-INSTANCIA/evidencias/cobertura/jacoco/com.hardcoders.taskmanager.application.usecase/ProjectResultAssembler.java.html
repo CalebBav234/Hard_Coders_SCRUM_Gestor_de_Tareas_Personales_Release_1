@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectResultAssembler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">ProjectResultAssembler.java</span></div><h1>ProjectResultAssembler.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.result.PlanRevisionResult;
+import com.hardcoders.taskmanager.application.result.ProjectResult;
+import com.hardcoders.taskmanager.application.result.UserSummaryResult;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.PlanRevision;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.ProjectStatus;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.policy.DelegationPolicy;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicy;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Arma los resultados de proyectos con nombres de usuarios y permisos del actor. */
+final class ProjectResultAssembler {
+
+    private final ProjectRepository projects;
+    private final UserDirectory users;
+
+<span class="fc" id="L29">    ProjectResultAssembler(ProjectRepository projects, UserDirectory users) {</span>
+<span class="fc" id="L30">        this.projects = projects;</span>
+<span class="fc" id="L31">        this.users = users;</span>
+<span class="fc" id="L32">    }</span>
+
+    List&lt;ProjectResult&gt; toResults(Actor actor, Collection&lt;Project&gt; found) {
+<span class="fc" id="L35">        Set&lt;Integer&gt; ids = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L36">        found.forEach(project -&gt; {</span>
+<span class="fc" id="L37">            ids.add(project.managerUserId());</span>
+<span class="fc" id="L38">            ids.add(project.createdByUserId());</span>
+<span class="fc" id="L39">        });</span>
+<span class="fc" id="L40">        Map&lt;Integer, UserAccount&gt; accounts = users.findByIds(ids);</span>
+<span class="fc" id="L41">        return found.stream().map(project -&gt; toResult(actor, project, accounts)).toList();</span>
+    }
+
+    ProjectResult toResult(Actor actor, Project project) {
+<span class="fc" id="L45">        return toResults(actor, List.of(project)).getFirst();</span>
+    }
+
+    private ProjectResult toResult(Actor actor, Project project, Map&lt;Integer, UserAccount&gt; accounts) {
+<span class="fc" id="L49">        boolean chief = actor.isActiveChief();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        boolean open = !project.status().isClosed();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        List&lt;String&gt; statuses = chief</span>
+<span class="fc" id="L52">                ? project.status().allowedTargets().stream().map(ProjectStatus::name).sorted().toList()</span>
+<span class="fc" id="L53">                : List.of();</span>
+<span class="fc" id="L54">        return new ProjectResult(</span>
+<span class="fc" id="L55">                project.id(),</span>
+<span class="fc" id="L56">                project.name(),</span>
+<span class="fc" id="L57">                project.description(),</span>
+<span class="fc" id="L58">                project.status().name(),</span>
+<span class="fc" id="L59">                project.status().isClosed(),</span>
+<span class="fc" id="L60">                project.budgetBob(),</span>
+<span class="fc" id="L61">                projects.allocatedBudget(project.id()),</span>
+<span class="fc" id="L62">                project.estimatedDurationMinutes(),</span>
+<span class="fc" id="L63">                summary(accounts.get(project.managerUserId()), project.managerUserId()),</span>
+<span class="fc" id="L64">                summary(accounts.get(project.createdByUserId()), project.createdByUserId()),</span>
+<span class="fc" id="L65">                project.lastRevisionNumber(),</span>
+<span class="fc" id="L66">                project.createdAt(),</span>
+<span class="fc" id="L67">                project.updatedAt(),</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                project.version(),</span>
+<span class="pc bpc" id="L69" title="1 of 8 branches missed.">                open &amp;&amp; ProjectAccessPolicy.canView(actor, project),</span>
+                open &amp;&amp; chief,
+<span class="fc bfc" id="L71" title="All 4 branches covered.">                open &amp;&amp; DelegationPolicy.canDelegate(actor),</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                open &amp;&amp; WbsHierarchyPolicy.canManage(actor, project),</span>
+                statuses);
+    }
+
+    List&lt;PlanRevisionResult&gt; toRevisionResults(List&lt;PlanRevision&gt; revisions) {
+<span class="fc" id="L77">        Map&lt;Integer, UserAccount&gt; accounts = users.findByIds(</span>
+<span class="fc" id="L78">                revisions.stream().map(PlanRevision::changedByUserId).distinct().toList());</span>
+<span class="fc" id="L79">        return revisions.stream()</span>
+<span class="fc" id="L80">                .map(revision -&gt; new PlanRevisionResult(</span>
+<span class="fc" id="L81">                        revision.revisionNumber(),</span>
+<span class="fc" id="L82">                        revision.budgetBob(),</span>
+<span class="fc" id="L83">                        revision.estimatedDurationMinutes(),</span>
+<span class="fc" id="L84">                        revision.changedAt(),</span>
+<span class="fc" id="L85">                        summary(accounts.get(revision.changedByUserId()), revision.changedByUserId()),</span>
+<span class="fc" id="L86">                        revision.reason()))</span>
+<span class="fc" id="L87">                .toList();</span>
+    }
+
+    static UserSummaryResult summary(UserAccount account) {
+<span class="fc" id="L91">        return new UserSummaryResult(account.userId(), account.fullName(), account.email(), account.chief(),</span>
+<span class="fc" id="L92">                account.active());</span>
+    }
+
+    private static UserSummaryResult summary(UserAccount account, Integer fallbackId) {
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        return account == null</span>
+<span class="nc" id="L97">                ? new UserSummaryResult(fallbackId, &quot;Usuario &quot; + fallbackId, null, false, false)</span>
+<span class="fc" id="L98">                : summary(account);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

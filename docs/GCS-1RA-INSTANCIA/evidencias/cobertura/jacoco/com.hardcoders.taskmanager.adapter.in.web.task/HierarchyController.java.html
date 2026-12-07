@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HierarchyController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.task</a> &gt; <span class="el_source">HierarchyController.java</span></div><h1>HierarchyController.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.task;
+
+import com.hardcoders.taskmanager.adapter.in.web.project.ProjectResponses;
+import com.hardcoders.taskmanager.application.command.AssignmentCommands.AssignWorkerCommand;
+import com.hardcoders.taskmanager.application.command.AssignmentCommands.UnassignWorkerCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.ActivityStatusCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.CreateActivityCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.CreateStageCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.StageStatusCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.UpdateActivityCommand;
+import com.hardcoders.taskmanager.application.command.HierarchyCommands.UpdateStageCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageAssignmentsUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageHierarchyUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageTasksUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryHierarchyUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryProjectsUseCase;
+import com.hardcoders.taskmanager.application.result.ActivityResult;
+import com.hardcoders.taskmanager.application.result.StageResult;
+import com.hardcoders.taskmanager.application.result.TaskAssignmentResult;
+import com.hardcoders.taskmanager.application.result.TaskResult;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
+import java.util.List;
+
+/**
+ * Jerarquía Proyecto → Etapa → Actividad → Tarea y asignaciones (Épica 2).
+ * Cada ruta valida en el servidor que el recurso pertenezca al proyecto indicado y que el actor
+ * del token pueda gestionarlo; un identificador ajeno responde 404.
+ */
+@RestController
+@RequestMapping(&quot;/api&quot;)
+public class HierarchyController {
+
+    private final ManageHierarchyUseCase manageHierarchy;
+    private final QueryHierarchyUseCase queryHierarchy;
+    private final ManageAssignmentsUseCase manageAssignments;
+    private final ManageTasksUseCase manageTasks;
+    private final QueryProjectsUseCase queryProjects;
+
+    public HierarchyController(ManageHierarchyUseCase manageHierarchy, QueryHierarchyUseCase queryHierarchy,
+                               ManageAssignmentsUseCase manageAssignments, ManageTasksUseCase manageTasks,
+<span class="fc" id="L53">                               QueryProjectsUseCase queryProjects) {</span>
+<span class="fc" id="L54">        this.manageHierarchy = manageHierarchy;</span>
+<span class="fc" id="L55">        this.queryHierarchy = queryHierarchy;</span>
+<span class="fc" id="L56">        this.manageAssignments = manageAssignments;</span>
+<span class="fc" id="L57">        this.manageTasks = manageTasks;</span>
+<span class="fc" id="L58">        this.queryProjects = queryProjects;</span>
+<span class="fc" id="L59">    }</span>
+
+    // ---------------------------------------------------------------- etapas
+
+    @GetMapping(&quot;/projects/{projectId}/stages&quot;)
+    public List&lt;TaskResponses.StageResponse&gt; stages(@PathVariable Integer projectId) {
+<span class="fc" id="L65">        return queryHierarchy.stagesOf(projectId).stream().map(TaskResponses.StageResponse::from).toList();</span>
+    }
+
+    @GetMapping(value = &quot;/stages&quot;, params = &quot;q&quot;)
+    public List&lt;TaskResponses.StageResponse&gt; searchStages(@RequestParam(&quot;q&quot;) String q) {
+<span class="nc" id="L70">        return queryHierarchy.searchStages(q).stream().map(TaskResponses.StageResponse::from).toList();</span>
+    }
+
+    @GetMapping(value = &quot;/activities&quot;, params = &quot;q&quot;)
+    public List&lt;TaskResponses.ActivityResponse&gt; searchActivities(@RequestParam(&quot;q&quot;) String q) {
+<span class="nc" id="L75">        return queryHierarchy.searchActivities(q).stream().map(TaskResponses.ActivityResponse::from).toList();</span>
+    }
+
+    @PostMapping(&quot;/projects/{projectId}/stages&quot;)
+    public ResponseEntity&lt;TaskResponses.StageResponse&gt; createStage(
+            @PathVariable Integer projectId,
+            @Valid @RequestBody HierarchyRequests.CreateStageRequest request) {
+<span class="fc" id="L82">        StageResult created = manageHierarchy.createStage(</span>
+<span class="fc" id="L83">                new CreateStageCommand(projectId, request.name(), request.description()));</span>
+<span class="fc" id="L84">        return ResponseEntity.created(URI.create(&quot;/api/stages/&quot; + created.stageId()))</span>
+<span class="fc" id="L85">                .body(TaskResponses.StageResponse.from(created));</span>
+    }
+
+    @PutMapping(&quot;/stages/{stageId}&quot;)
+    public TaskResponses.StageResponse updateStage(@PathVariable Integer stageId,
+                                                   @Valid @RequestBody HierarchyRequests.UpdateStageRequest request) {
+<span class="fc" id="L91">        return TaskResponses.StageResponse.from(manageHierarchy.updateStage(</span>
+<span class="fc" id="L92">                new UpdateStageCommand(stageId, request.name(), request.description(), request.version())));</span>
+    }
+
+    @PutMapping(&quot;/stages/{stageId}/status&quot;)
+    public TaskResponses.StageResponse changeStageStatus(
+            @PathVariable Integer stageId,
+            @Valid @RequestBody HierarchyRequests.StatusRequest request) {
+<span class="fc" id="L99">        return TaskResponses.StageResponse.from(manageHierarchy.changeStageStatus(</span>
+<span class="fc" id="L100">                new StageStatusCommand(stageId, request.status(), request.version())));</span>
+    }
+
+    // ------------------------------------------------------------ actividades
+
+    @GetMapping(&quot;/stages/{stageId}/activities&quot;)
+    public List&lt;TaskResponses.ActivityResponse&gt; activities(@PathVariable Integer stageId) {
+<span class="fc" id="L107">        return queryHierarchy.activitiesOf(stageId).stream().map(TaskResponses.ActivityResponse::from).toList();</span>
+    }
+
+    @PostMapping(&quot;/stages/{stageId}/activities&quot;)
+    public ResponseEntity&lt;TaskResponses.ActivityResponse&gt; createActivity(
+            @PathVariable Integer stageId,
+            @Valid @RequestBody HierarchyRequests.CreateActivityRequest request) {
+<span class="fc" id="L114">        ActivityResult created = manageHierarchy.createActivity(</span>
+<span class="fc" id="L115">                new CreateActivityCommand(stageId, request.name(), request.description()));</span>
+<span class="fc" id="L116">        return ResponseEntity.created(URI.create(&quot;/api/activities/&quot; + created.activityId()))</span>
+<span class="fc" id="L117">                .body(TaskResponses.ActivityResponse.from(created));</span>
+    }
+
+    @PutMapping(&quot;/activities/{activityId}&quot;)
+    public TaskResponses.ActivityResponse updateActivity(
+            @PathVariable Integer activityId,
+            @Valid @RequestBody HierarchyRequests.UpdateActivityRequest request) {
+<span class="fc" id="L124">        return TaskResponses.ActivityResponse.from(manageHierarchy.updateActivity(</span>
+<span class="fc" id="L125">                new UpdateActivityCommand(activityId, request.name(), request.description(), request.version())));</span>
+    }
+
+    @PutMapping(&quot;/activities/{activityId}/status&quot;)
+    public TaskResponses.ActivityResponse changeActivityStatus(
+            @PathVariable Integer activityId,
+            @Valid @RequestBody HierarchyRequests.StatusRequest request) {
+<span class="fc" id="L132">        return TaskResponses.ActivityResponse.from(manageHierarchy.changeActivityStatus(</span>
+<span class="fc" id="L133">                new ActivityStatusCommand(activityId, request.status(), request.version())));</span>
+    }
+
+    @GetMapping(&quot;/activities/{activityId}/tasks&quot;)
+    public List&lt;TaskResponses.TaskResponse&gt; tasksOfActivity(@PathVariable Integer activityId) {
+<span class="fc" id="L138">        return toResponses(queryHierarchy.tasksOf(activityId));</span>
+    }
+
+    @PutMapping(&quot;/projects/{projectId}/stages/reorder&quot;)
+    public ResponseEntity&lt;Void&gt; reorderStages(@PathVariable Integer projectId, @org.springframework.web.bind.annotation.RequestBody java.util.List&lt;Integer&gt; stageIds) {
+<span class="nc" id="L143">        manageHierarchy.reorderStages(projectId, stageIds);</span>
+<span class="nc" id="L144">        return ResponseEntity.ok().build();</span>
+    }
+
+    @PutMapping(&quot;/stages/{stageId}/activities/reorder&quot;)
+    public ResponseEntity&lt;Void&gt; reorderActivities(@PathVariable Integer stageId, @org.springframework.web.bind.annotation.RequestBody java.util.List&lt;Integer&gt; activityIds) {
+<span class="nc" id="L149">        manageHierarchy.reorderActivities(stageId, activityIds);</span>
+<span class="nc" id="L150">        return ResponseEntity.ok().build();</span>
+    }
+
+    @PutMapping(&quot;/activities/{activityId}/tasks/reorder&quot;)
+    public ResponseEntity&lt;Void&gt; reorderTasks(@PathVariable Integer activityId, @org.springframework.web.bind.annotation.RequestBody java.util.List&lt;Integer&gt; taskIds) {
+<span class="nc" id="L155">        manageTasks.reorderTasks(activityId, taskIds);</span>
+<span class="nc" id="L156">        return ResponseEntity.ok().build();</span>
+    }
+
+    // ------------------------------------------------------------- asignaciones
+
+    @PostMapping(&quot;/tasks/{taskId}/assignments&quot;)
+    public ResponseEntity&lt;TaskResponses.TaskAssignmentResponse&gt; assign(
+            @PathVariable Integer taskId,
+            @Valid @RequestBody HierarchyRequests.AssignWorkerRequest request) {
+<span class="fc" id="L165">        TaskAssignmentResult result = manageAssignments.assign(</span>
+<span class="fc" id="L166">                new AssignWorkerCommand(taskId, request.workerUserId(), request.reason()));</span>
+<span class="fc" id="L167">        return ResponseEntity.ok(TaskResponses.TaskAssignmentResponse.from(result));</span>
+    }
+
+    @DeleteMapping(&quot;/tasks/{taskId}/assignments/{workerUserId}&quot;)
+    public ResponseEntity&lt;Void&gt; unassign(@PathVariable Integer taskId, @PathVariable Integer workerUserId) {
+<span class="fc" id="L172">        manageAssignments.unassign(new UnassignWorkerCommand(taskId, workerUserId, null));</span>
+<span class="fc" id="L173">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @GetMapping(&quot;/tasks/{taskId}/assignments/{workerUserId}&quot;)
+    public TaskResponses.TaskAssignmentResponse assignment(
+            @PathVariable Integer taskId, @PathVariable Integer workerUserId) {
+<span class="fc" id="L179">        return TaskResponses.TaskAssignmentResponse.from(manageAssignments.getAssignment(taskId, workerUserId));</span>
+    }
+
+    @PutMapping(&quot;/tasks/{taskId}/assignments/{workerUserId}&quot;)
+    public TaskResponses.TaskAssignmentResponse updateAssignmentReason(
+            @PathVariable Integer taskId,
+            @PathVariable Integer workerUserId,
+            @Valid @RequestBody HierarchyRequests.UpdateAssignmentReasonRequest request) {
+<span class="fc" id="L187">        return TaskResponses.TaskAssignmentResponse.from(manageAssignments.updateReason(</span>
+<span class="fc" id="L188">                taskId, workerUserId, request.reason()));</span>
+    }
+
+    @GetMapping(&quot;/tasks/{taskId}/assignments&quot;)
+    public List&lt;TaskResponses.TaskAssignmentResponse&gt; assignments(@PathVariable Integer taskId) {
+<span class="fc" id="L193">        return manageAssignments.assignmentsForTask(taskId).stream()</span>
+<span class="fc" id="L194">                .map(TaskResponses.TaskAssignmentResponse::from).toList();</span>
+    }
+
+    /** Usuarios activos que el Encargado puede asignar en el proyecto. */
+    @GetMapping(&quot;/projects/{projectId}/workers&quot;)
+    public List&lt;ProjectResponses.UserSummaryResponse&gt; workers(@PathVariable Integer projectId) {
+<span class="fc" id="L200">        return manageAssignments.assignableWorkers(projectId).stream()</span>
+<span class="fc" id="L201">                .map(ProjectResponses.UserSummaryResponse::from).toList();</span>
+    }
+
+    /** Proyectos válidos para el selector de la interfaz, con los permisos del actor. */
+    @GetMapping(&quot;/projects/manageable&quot;)
+    public List&lt;ProjectResponses.ProjectResponse&gt; manageableProjects() {
+<span class="fc" id="L207">        return queryProjects.listProjects().stream()</span>
+<span class="fc" id="L208">                .filter(project -&gt; project.canManageHierarchy())</span>
+<span class="fc" id="L209">                .map(ProjectResponses.ProjectResponse::from)</span>
+<span class="fc" id="L210">                .toList();</span>
+    }
+
+    static List&lt;TaskResponses.TaskResponse&gt; toResponses(List&lt;TaskResult&gt; results) {
+<span class="fc" id="L214">        return results.stream()</span>
+<span class="fc" id="L215">                .map(result -&gt; TaskResponses.TaskResponse.from(result, result.assignedWorkerIds()))</span>
+<span class="fc" id="L216">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

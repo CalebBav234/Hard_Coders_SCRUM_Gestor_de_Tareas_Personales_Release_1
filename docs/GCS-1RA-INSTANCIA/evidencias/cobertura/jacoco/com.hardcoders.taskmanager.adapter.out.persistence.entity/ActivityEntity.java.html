@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence.entity</a> &gt; <span class="el_source">ActivityEntity.java</span></div><h1>ActivityEntity.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+/** Actividad de una etapa. Tabla {@code task_manager.activity}. */
+@Entity
+@Table(name = &quot;activity&quot;, schema = &quot;task_manager&quot;)
+<span class="fc" id="L16">public class ActivityEntity extends AuditedEntity {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;activity_id&quot;)
+    private Integer activityId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;stage_id&quot;, nullable = false)
+    private StageEntity stage;
+
+    @Column(name = &quot;name&quot;, nullable = false, length = 160)
+    private String name;
+
+    @Column(name = &quot;description&quot;, length = 2000)
+    private String description;
+
+<span class="fc" id="L33">    @Column(name = &quot;sort_order&quot;)</span>
+<span class="fc" id="L34">    private Integer sortOrder = 0;</span>
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;work_status_id&quot;, nullable = false)
+    private WorkStatusEntity status;
+
+    public Integer getSortOrder() {
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        return sortOrder == null ? 0 : sortOrder;</span>
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+<span class="nc" id="L45">        this.sortOrder = sortOrder;</span>
+<span class="nc" id="L46">    }</span>
+
+    public Integer getActivityId() {
+<span class="fc" id="L49">        return activityId;</span>
+    }
+
+    public void setActivityId(Integer activityId) {
+<span class="fc" id="L53">        this.activityId = activityId;</span>
+<span class="fc" id="L54">    }</span>
+
+    public StageEntity getStage() {
+<span class="fc" id="L57">        return stage;</span>
+    }
+
+    public void setStage(StageEntity stage) {
+<span class="fc" id="L61">        this.stage = stage;</span>
+<span class="fc" id="L62">    }</span>
+
+    public String getName() {
+<span class="fc" id="L65">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="fc" id="L69">        this.name = name;</span>
+<span class="fc" id="L70">    }</span>
+
+    public String getDescription() {
+<span class="fc" id="L73">        return description;</span>
+    }
+
+    public void setDescription(String description) {
+<span class="fc" id="L77">        this.description = description;</span>
+<span class="fc" id="L78">    }</span>
+
+    public WorkStatusEntity getStatus() {
+<span class="fc" id="L81">        return status;</span>
+    }
+
+    public void setStatus(WorkStatusEntity status) {
+<span class="fc" id="L85">        this.status = status;</span>
+<span class="fc" id="L86">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

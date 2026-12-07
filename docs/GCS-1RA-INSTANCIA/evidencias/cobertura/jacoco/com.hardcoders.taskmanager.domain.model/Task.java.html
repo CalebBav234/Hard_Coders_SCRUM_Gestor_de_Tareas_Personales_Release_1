@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Task.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">Task.java</span></div><h1>Task.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.InvalidStatusTransitionException;
+import com.hardcoders.taskmanager.domain.exception.OpenSubtasksException;
+import com.hardcoders.taskmanager.domain.policy.BudgetPolicy;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Tarea (V004 {@code task}). Encapsula el ciclo de vida
+ * PENDIENTE ⇄ EN_PROGRESO → COMPLETADA → EN_PROGRESO (reabrir) y la cancelación,
+ * registrando cada transición como {@link StatusChange} pendiente de persistir, y cada cambio de
+ * presupuesto o duración como {@link PlanRevision} pendiente.
+ */
+public final class Task {
+
+    public static final String ENTITY = &quot;Tarea&quot;;
+
+    private final Integer id;
+    private Activity activity;
+    private String title;
+    private String description;
+    private WorkStatus status;
+    private TaskPriority priority;
+    private BigDecimal allocatedBudgetBob;
+    private int estimatedDurationMinutes;
+    private Integer actualDurationMinutes;
+    private Instant completedAt;
+    private Integer completedByUserId;
+    private final Instant createdAt;
+    private final Instant updatedAt;
+    private final List&lt;StatusChange&gt; history;
+    private final int lastRevisionNumber;
+    private final List&lt;PlanRevision&gt; pendingRevisions;
+<span class="fc" id="L41">    private final List&lt;StatusChange&gt; pendingChanges = new ArrayList&lt;&gt;();</span>
+
+    private Task(Integer id, Activity activity, String title, String description, WorkStatus status,
+                 TaskPriority priority, BigDecimal allocatedBudgetBob, int estimatedDurationMinutes,
+                 Integer actualDurationMinutes, Instant completedAt, Integer completedByUserId,
+                 Instant createdAt, Instant updatedAt, List&lt;StatusChange&gt; history, int lastRevisionNumber,
+<span class="fc" id="L47">                 List&lt;PlanRevision&gt; revisions) {</span>
+<span class="fc" id="L48">        this.id = id;</span>
+<span class="fc" id="L49">        this.activity = Objects.requireNonNull(activity, &quot;activity&quot;);</span>
+<span class="fc" id="L50">        this.title = title;</span>
+<span class="fc" id="L51">        this.description = description;</span>
+<span class="fc" id="L52">        this.status = Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L53">        this.priority = Objects.requireNonNull(priority, &quot;priority&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        this.allocatedBudgetBob = allocatedBudgetBob == null ? BigDecimal.ZERO.setScale(2) : allocatedBudgetBob;</span>
+<span class="fc" id="L55">        this.estimatedDurationMinutes = estimatedDurationMinutes;</span>
+<span class="fc" id="L56">        this.actualDurationMinutes = actualDurationMinutes;</span>
+<span class="fc" id="L57">        this.completedAt = completedAt;</span>
+<span class="fc" id="L58">        this.completedByUserId = completedByUserId;</span>
+<span class="fc" id="L59">        this.createdAt = createdAt;</span>
+<span class="fc" id="L60">        this.updatedAt = updatedAt;</span>
+<span class="fc" id="L61">        this.history = new ArrayList&lt;&gt;(history);</span>
+<span class="fc" id="L62">        this.lastRevisionNumber = lastRevisionNumber;</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        this.pendingRevisions = revisions == null ? new ArrayList&lt;&gt;() : new ArrayList&lt;&gt;(revisions);</span>
+<span class="fc" id="L64">    }</span>
+
+    /**
+     * Nueva tarea en PENDIENTE con su registro de creación y la revisión 1 de su plan.
+     * El presupuesto asignado cuenta para el tope de presupuesto del proyecto (AC-US1.1-04).
+     */
+    public static Task create(String title, TaskPriority priority, Activity activity, Integer actorId, Instant now,
+                              BigDecimal allocatedBudgetBob, Integer estimatedDurationMinutes) {
+<span class="fc" id="L72">        BudgetPolicy.validatePositive(allocatedBudgetBob);</span>
+<span class="fc" id="L73">        BudgetPolicy.validateDuration(estimatedDurationMinutes);</span>
+<span class="fc" id="L74">        Task task = new Task(null, activity, WorkText.title(title), null, WorkStatus.PENDIENTE,</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                priority == null ? TaskPriority.MEDIA : priority, BudgetPolicy.normalize(allocatedBudgetBob),</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                estimatedDurationMinutes == null ? 0 : estimatedDurationMinutes, null, null, null,</span>
+<span class="fc" id="L77">                now, now, List.of(), 0, List.of());</span>
+<span class="fc" id="L78">        task.record(null, WorkStatus.PENDIENTE, actorId, now, &quot;Tarea creada&quot;);</span>
+<span class="fc" id="L79">        task.addRevision(&quot;Plan inicial&quot;, actorId, now);</span>
+<span class="fc" id="L80">        return task;</span>
+    }
+
+    /** Reconstruye una tarea persistida. */
+    public static Task restore(Integer id, Activity activity, String title, String description, WorkStatus status,
+                               TaskPriority priority, BigDecimal allocatedBudgetBob, int estimatedDurationMinutes,
+                               Integer actualDurationMinutes, Instant completedAt, Integer completedByUserId,
+                               Instant createdAt, Instant updatedAt, List&lt;StatusChange&gt; history) {
+<span class="fc" id="L88">        return new Task(id, activity, title, description, status, priority, allocatedBudgetBob,</span>
+                estimatedDurationMinutes, actualDurationMinutes, completedAt, completedByUserId,
+<span class="fc" id="L90">                createdAt, updatedAt, history, 0, List.of());</span>
+    }
+
+    /** Reconstruye una tarea persistida indicando su última revisión de plan. */
+    public static Task restore(Integer id, Activity activity, String title, String description, WorkStatus status,
+                               TaskPriority priority, BigDecimal allocatedBudgetBob, int estimatedDurationMinutes,
+                               Integer actualDurationMinutes, Instant completedAt, Integer completedByUserId,
+                               Instant createdAt, Instant updatedAt, List&lt;StatusChange&gt; history,
+                               int lastRevisionNumber) {
+<span class="fc" id="L99">        return new Task(id, activity, title, description, status, priority, allocatedBudgetBob,</span>
+                estimatedDurationMinutes, actualDurationMinutes, completedAt, completedByUserId,
+<span class="fc" id="L101">                createdAt, updatedAt, history, lastRevisionNumber, List.of());</span>
+    }
+
+    public void verifyVersion(Long expectedVersion) {
+<span class="fc" id="L105">        VersionToken.verify(ENTITY, id, expectedVersion, updatedAt);</span>
+<span class="fc" id="L106">    }</span>
+
+    public void edit(String newTitle, String newDescription, TaskPriority newPriority) {
+<span class="fc" id="L109">        this.title = WorkText.title(newTitle);</span>
+<span class="fc" id="L110">        this.description = WorkText.description(newDescription);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        this.priority = newPriority == null ? this.priority : newPriority;</span>
+<span class="fc" id="L112">    }</span>
+
+    public void moveTo(Activity newActivity) {
+<span class="fc" id="L115">        this.activity = Objects.requireNonNull(newActivity, &quot;activity&quot;);</span>
+<span class="fc" id="L116">    }</span>
+
+    /**
+     * US2.2: cambia el presupuesto asignado o la duración estimada y deja la revisión
+     * correspondiente en {@code task_plan_history}. El motivo es obligatorio.
+     */
+    public void replan(BigDecimal newAllocatedBudgetBob, Integer newEstimatedDurationMinutes, String reason,
+                       Integer actorId, Instant now) {
+<span class="fc" id="L124">        BudgetPolicy.validatePositive(newAllocatedBudgetBob);</span>
+<span class="fc" id="L125">        BudgetPolicy.validateDuration(newEstimatedDurationMinutes);</span>
+<span class="fc" id="L126">        String motive = requiredReason(reason);</span>
+<span class="fc" id="L127">        BigDecimal normalized = BudgetPolicy.normalize(newAllocatedBudgetBob);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        int minutes = newEstimatedDurationMinutes == null ? 0 : newEstimatedDurationMinutes;</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        if (normalized.compareTo(allocatedBudgetBob) == 0 &amp;&amp; minutes == estimatedDurationMinutes) {</span>
+<span class="fc" id="L130">            throw new DomainValidationException(&quot;El plan de la tarea no cambia: modifica el presupuesto o la duración&quot;);</span>
+        }
+<span class="fc" id="L132">        this.allocatedBudgetBob = normalized;</span>
+<span class="fc" id="L133">        this.estimatedDurationMinutes = minutes;</span>
+<span class="fc" id="L134">        addRevision(motive, actorId, now);</span>
+<span class="fc" id="L135">    }</span>
+
+    private void addRevision(String reason, Integer actorId, Instant now) {
+<span class="fc" id="L138">        int next = lastRevisionNumber + pendingRevisions.size() + 1;</span>
+<span class="fc" id="L139">        pendingRevisions.add(new PlanRevision(next, allocatedBudgetBob, estimatedDurationMinutes, now, actorId, reason));</span>
+<span class="fc" id="L140">    }</span>
+
+    public void start(Integer actorId, Instant now) {
+<span class="fc" id="L143">        start(actorId, now, &quot;Tarea iniciada&quot;);</span>
+<span class="fc" id="L144">    }</span>
+
+    public void start(Integer actorId, Instant now, String reason) {
+<span class="fc" id="L147">        transition(WorkStatus.PENDIENTE, WorkStatus.EN_PROGRESO, actorId, now, reason);</span>
+<span class="fc" id="L148">    }</span>
+
+    public void pause(Integer actorId, Instant now) {
+<span class="fc" id="L151">        pause(actorId, now, &quot;Tarea pausada&quot;);</span>
+<span class="fc" id="L152">    }</span>
+
+    public void pause(Integer actorId, Instant now, String reason) {
+<span class="fc" id="L155">        transition(WorkStatus.EN_PROGRESO, WorkStatus.PENDIENTE, actorId, now, reason);</span>
+<span class="fc" id="L156">        refreshActualDuration(now);</span>
+<span class="fc" id="L157">    }</span>
+
+    public void complete(Integer actorId, Instant now) {
+<span class="fc" id="L160">        complete(actorId, now, &quot;Tarea completada&quot;);</span>
+<span class="fc" id="L161">    }</span>
+
+    public void complete(Integer actorId, Instant now, String reason) {
+<span class="fc" id="L164">        transition(WorkStatus.EN_PROGRESO, WorkStatus.COMPLETADA, actorId, now, reason);</span>
+<span class="fc" id="L165">        this.completedAt = now;</span>
+<span class="fc" id="L166">        this.completedByUserId = actorId;</span>
+<span class="fc" id="L167">        refreshActualDuration(now);</span>
+<span class="fc" id="L168">    }</span>
+
+    public void reopen(Integer actorId, Instant now) {
+<span class="fc" id="L171">        reopen(actorId, now, &quot;Tarea reabierta&quot;);</span>
+<span class="fc" id="L172">    }</span>
+
+    public void reopen(Integer actorId, Instant now, String reason) {
+<span class="fc" id="L175">        transition(WorkStatus.COMPLETADA, WorkStatus.EN_PROGRESO, actorId, now, reason);</span>
+<span class="fc" id="L176">        this.completedAt = null;</span>
+<span class="fc" id="L177">        this.completedByUserId = null;</span>
+<span class="fc" id="L178">    }</span>
+
+    /** Equivale al borrado lógico del modelo anterior: la tarea pasa a CANCELADA y sale de la lista. */
+    public void cancel(boolean hasOpenSubtasks, Integer actorId, Instant now) {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (status == WorkStatus.CANCELADA) {</span>
+<span class="fc" id="L183">            throw new InvalidStatusTransitionException(status, WorkStatus.CANCELADA);</span>
+        }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (hasOpenSubtasks) {</span>
+<span class="fc" id="L186">            throw new OpenSubtasksException(id);</span>
+        }
+<span class="fc" id="L188">        WorkStatus previous = status;</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (previous == WorkStatus.EN_PROGRESO) {</span>
+<span class="nc" id="L190">            refreshActualDuration(now);</span>
+        }
+<span class="fc" id="L192">        this.status = WorkStatus.CANCELADA;</span>
+<span class="fc" id="L193">        record(previous, WorkStatus.CANCELADA, actorId, now, &quot;Tarea eliminada&quot;);</span>
+<span class="fc" id="L194">    }</span>
+
+    /** Tiempo trabajado según el historial (incluye los cambios aún no persistidos). */
+    public TimeTracking timeTracking() {
+<span class="fc" id="L198">        TimeTracking tracking = TimeTracking.from(allChanges(), status);</span>
+        // Tareas migradas sin segmentos en el historial conservan sus minutos registrados.
+<span class="fc bfc" id="L200" title="All 6 branches covered.">        if (tracking.trackedSeconds() == 0 &amp;&amp; tracking.currentSegmentStart() == null</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                &amp;&amp; actualDurationMinutes != null &amp;&amp; actualDurationMinutes &gt; 0) {</span>
+<span class="fc" id="L202">            return new TimeTracking(actualDurationMinutes * 60L, null);</span>
+        }
+<span class="fc" id="L204">        return tracking;</span>
+    }
+
+    private void transition(WorkStatus expected, WorkStatus target, Integer actorId, Instant now, String reason) {
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (status != expected) {</span>
+<span class="fc" id="L209">            throw new InvalidStatusTransitionException(status, target);</span>
+        }
+<span class="fc" id="L211">        WorkStatus previous = status;</span>
+<span class="fc" id="L212">        this.status = target;</span>
+<span class="fc" id="L213">        record(previous, target, actorId, now, reason);</span>
+<span class="fc" id="L214">    }</span>
+
+    private void refreshActualDuration(Instant now) {
+<span class="fc" id="L217">        long seconds = TimeTracking.from(allChanges(), WorkStatus.EN_PROGRESO).totalSecondsAt(now);</span>
+<span class="fc" id="L218">        Integer minutes = TimeTracking.toMinutes(seconds);</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (minutes != null) {</span>
+<span class="fc" id="L220">            this.actualDurationMinutes = minutes;</span>
+        }
+<span class="fc" id="L222">    }</span>
+
+    private void record(WorkStatus previous, WorkStatus next, Integer actorId, Instant now, String reason) {
+<span class="fc" id="L225">        pendingChanges.add(new StatusChange(null, previous, next, now, actorId, reason));</span>
+<span class="fc" id="L226">    }</span>
+
+    private List&lt;StatusChange&gt; allChanges() {
+<span class="fc" id="L229">        List&lt;StatusChange&gt; all = new ArrayList&lt;&gt;(history);</span>
+<span class="fc" id="L230">        all.addAll(pendingChanges);</span>
+<span class="fc" id="L231">        return all;</span>
+    }
+
+    public boolean isNew() {
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        return id == null;</span>
+    }
+
+    public Integer id() {
+<span class="fc" id="L239">        return id;</span>
+    }
+
+    public Activity activity() {
+<span class="fc" id="L243">        return activity;</span>
+    }
+
+    public String title() {
+<span class="fc" id="L247">        return title;</span>
+    }
+
+    public String description() {
+<span class="fc" id="L251">        return description;</span>
+    }
+
+    public WorkStatus status() {
+<span class="fc" id="L255">        return status;</span>
+    }
+
+    public TaskPriority priority() {
+<span class="fc" id="L259">        return priority;</span>
+    }
+
+    public BigDecimal allocatedBudgetBob() {
+<span class="fc" id="L263">        return allocatedBudgetBob;</span>
+    }
+
+    public int estimatedDurationMinutes() {
+<span class="fc" id="L267">        return estimatedDurationMinutes;</span>
+    }
+
+    public Integer actualDurationMinutes() {
+<span class="fc" id="L271">        return actualDurationMinutes;</span>
+    }
+
+    public Instant completedAt() {
+<span class="fc" id="L275">        return completedAt;</span>
+    }
+
+    public Integer completedByUserId() {
+<span class="fc" id="L279">        return completedByUserId;</span>
+    }
+
+    public Instant createdAt() {
+<span class="fc" id="L283">        return createdAt;</span>
+    }
+
+    public Instant updatedAt() {
+<span class="fc" id="L287">        return updatedAt;</span>
+    }
+
+    public long version() {
+<span class="fc" id="L291">        return VersionToken.of(updatedAt);</span>
+    }
+
+    /** Revisiones de plan pendientes de persistir. */
+    public List&lt;PlanRevision&gt; pendingRevisions() {
+<span class="fc" id="L296">        return Collections.unmodifiableList(pendingRevisions);</span>
+    }
+
+    public int lastRevisionNumber() {
+<span class="fc" id="L300">        return lastRevisionNumber;</span>
+    }
+
+    public static Task of(Integer id, Activity activity, String title, String description, WorkStatus status,
+                          TaskPriority priority, BigDecimal allocatedBudgetBob, Integer estimatedDurationMinutes,
+                          Integer actualDurationMinutes, Instant completedAt, Integer completedByUserId,
+                          Instant createdAt, Instant updatedAt, List&lt;StatusChange&gt; history,
+                          int lastRevisionNumber) {
+<span class="nc" id="L308">        return new Task(id, activity, title, description, status, priority, allocatedBudgetBob,</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">                estimatedDurationMinutes == null ? 0 : estimatedDurationMinutes, actualDurationMinutes,</span>
+                completedAt, completedByUserId, createdAt, updatedAt, history, lastRevisionNumber,
+<span class="nc" id="L311">                java.util.Collections.&lt;PlanRevision&gt;emptyList());</span>
+    }
+
+    public void markDuration(Integer minutes) {
+<span class="nc bnc" id="L315" title="All 4 branches missed.">        if (minutes != null &amp;&amp; minutes &lt; 0) {</span>
+<span class="nc" id="L316">            throw new DomainValidationException(&quot;La duración real no puede ser negativa&quot;);</span>
+        }
+<span class="nc" id="L318">        this.actualDurationMinutes = minutes;</span>
+<span class="nc" id="L319">    }</span>
+
+    private static String requiredReason(String reason) {
+<span class="pc bpc" id="L322" title="2 of 4 branches missed.">        if (reason == null || reason.isBlank()) {</span>
+<span class="nc" id="L323">            throw new DomainValidationException(&quot;El motivo del cambio es obligatorio&quot;);</span>
+        }
+<span class="fc" id="L325">        String stripped = reason.strip();</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">        if (stripped.length() &gt; PlanRevision.REASON_MAX) {</span>
+<span class="nc" id="L327">            throw new DomainValidationException(&quot;El motivo no puede superar &quot; + PlanRevision.REASON_MAX + &quot; caracteres&quot;);</span>
+        }
+<span class="fc" id="L329">        return stripped;</span>
+    }
+
+    public List&lt;StatusChange&gt; history() {
+<span class="fc" id="L333">        return Collections.unmodifiableList(history);</span>
+    }
+
+    public List&lt;StatusChange&gt; pendingChanges() {
+<span class="fc" id="L337">        return Collections.unmodifiableList(pendingChanges);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

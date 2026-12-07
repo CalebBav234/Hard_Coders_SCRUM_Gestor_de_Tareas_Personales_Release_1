@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubtaskEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence.entity</a> &gt; <span class="el_source">SubtaskEntity.java</span></div><h1>SubtaskEntity.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+
+/** Subtarea de una tarea. Tabla {@code task_manager.subtask}. */
+@Entity
+@Table(name = &quot;subtask&quot;, schema = &quot;task_manager&quot;)
+<span class="fc" id="L17">public class SubtaskEntity extends AuditedEntity {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;subtask_id&quot;)
+    private Integer subtaskId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;task_id&quot;, nullable = false)
+    private TaskEntity task;
+
+    @Column(name = &quot;title&quot;, nullable = false, length = 160)
+    private String title;
+
+    @Column(name = &quot;description&quot;, length = 2000)
+    private String description;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;work_status_id&quot;, nullable = false)
+    private WorkStatusEntity status;
+
+    @Column(name = &quot;completed_at&quot;)
+    private Instant completedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;completed_by_user_id&quot;)
+    private AppUserEntity completedBy;
+
+    public Integer getSubtaskId() {
+<span class="fc" id="L46">        return subtaskId;</span>
+    }
+
+    public void setSubtaskId(Integer subtaskId) {
+<span class="fc" id="L50">        this.subtaskId = subtaskId;</span>
+<span class="fc" id="L51">    }</span>
+
+    public TaskEntity getTask() {
+<span class="fc" id="L54">        return task;</span>
+    }
+
+    public void setTask(TaskEntity task) {
+<span class="fc" id="L58">        this.task = task;</span>
+<span class="fc" id="L59">    }</span>
+
+    public String getTitle() {
+<span class="fc" id="L62">        return title;</span>
+    }
+
+    public void setTitle(String title) {
+<span class="fc" id="L66">        this.title = title;</span>
+<span class="fc" id="L67">    }</span>
+
+    public String getDescription() {
+<span class="fc" id="L70">        return description;</span>
+    }
+
+    public void setDescription(String description) {
+<span class="fc" id="L74">        this.description = description;</span>
+<span class="fc" id="L75">    }</span>
+
+    public WorkStatusEntity getStatus() {
+<span class="fc" id="L78">        return status;</span>
+    }
+
+    public void setStatus(WorkStatusEntity status) {
+<span class="fc" id="L82">        this.status = status;</span>
+<span class="fc" id="L83">    }</span>
+
+    public Instant getCompletedAt() {
+<span class="fc" id="L86">        return completedAt;</span>
+    }
+
+    public void setCompletedAt(Instant completedAt) {
+<span class="fc" id="L90">        this.completedAt = completedAt;</span>
+<span class="fc" id="L91">    }</span>
+
+    public AppUserEntity getCompletedBy() {
+<span class="fc" id="L94">        return completedBy;</span>
+    }
+
+    public void setCompletedBy(AppUserEntity completedBy) {
+<span class="fc" id="L98">        this.completedBy = completedBy;</span>
+<span class="fc" id="L99">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

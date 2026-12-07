@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectAccessPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.policy</a> &gt; <span class="el_source">ProjectAccessPolicy.java</span></div><h1>ProjectAccessPolicy.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.policy;
+
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+
+/**
+ * Matriz de permisos del plan (sección 7): el Jefe gestiona todos los proyectos y su presupuesto;
+ * el Encargado ve y edita nombre/descripción de los proyectos que dirige; el resto no los ve.
+ */
+public final class ProjectAccessPolicy {
+
+    private ProjectAccessPolicy() {
+    }
+
+    public static boolean canView(Actor actor, Project project) {
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L18">            return false;</span>
+        }
+<span class="fc bfc" id="L20" title="All 4 branches covered.">        return actor.chief() || project.managerUserId().equals(actor.userId());</span>
+    }
+
+    /** Crear proyectos, cambiar presupuesto/plan y estado: solo el Jefe (AC-US1.1-02). */
+    public static void requireChief(Actor actor, String operation) {
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        if (actor == null || !actor.isActiveChief()) {</span>
+<span class="fc" id="L26">            throw new ForbiddenException(&quot;Solo el Jefe puede &quot; + operation);</span>
+        }
+<span class="fc" id="L28">    }</span>
+
+    /** Nombre y descripción: el Jefe o el Encargado del proyecto. */
+    public static void requireCanEditDetails(Actor actor, Project project) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (!canView(actor, project)) {</span>
+<span class="fc" id="L33">            throw new ForbiddenException(&quot;No puedes editar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L35">    }</span>
+
+    /** Gestionar jerarquía: el Jefe o el Encargado del proyecto. */
+    public static boolean canManageHierarchy(Actor actor, Project project) {
+<span class="fc bfc" id="L39" title="All 4 branches covered.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L40">            return false;</span>
+        }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (actor.chief()) {</span>
+<span class="fc" id="L43">            return true;</span>
+        }
+<span class="pc bpc" id="L45" title="2 of 6 branches missed.">        return project != null &amp;&amp; project.managerUserId() != null &amp;&amp; project.managerUserId().equals(actor.userId());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

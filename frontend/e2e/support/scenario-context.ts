@@ -1,0 +1,90 @@
+export interface ScenarioContext {
+  projectId?: number;
+  stageId?: number;
+  activityId?: number;
+  taskId?: number;
+  subtaskId?: number;
+  workerUserId?: number;
+  workerName?: string;
+  workerEmail?: string;
+  createdUserId?: number;
+  createdUserEmail?: string;
+  createdUserPassword?: string;
+  editUserId?: number;
+  editUserEmail?: string;
+  editUserGivenNames?: string;
+  editUserFamilyNames?: string;
+  conflictEmail?: string;
+  authToken?: string;
+chiefEmail?: string;
+managerUserId?: number;
+assignmentReason?: string;
+  previousReason?: string;
+  assignedByName?: string;
+  assignedAt?: string;
+  lastInsertStatus?: number;
+  lastInsertBody?: any;
+  lastUpdateStatus?: number;
+  lastUpdateBody?: any;
+  reset(): void;
+}
+
+export class ScenarioContextImpl implements ScenarioContext {
+  projectId?: number;
+  stageId?: number;
+  activityId?: number;
+  taskId?: number;
+  subtaskId?: number;
+  workerUserId?: number;
+  workerName?: string;
+  workerEmail?: string;
+  createdUserId?: number;
+  createdUserEmail?: string;
+  createdUserPassword?: string;
+  editUserId?: number;
+  editUserEmail?: string;
+  editUserGivenNames?: string;
+  editUserFamilyNames?: string;
+  conflictEmail?: string;
+  authToken?: string;
+chiefEmail?: string;
+managerUserId?: number;
+assignmentReason?: string;
+  previousReason?: string;
+  assignedByName?: string;
+  assignedAt?: string;
+  lastInsertStatus?: number;
+  lastInsertBody?: any;
+  lastUpdateStatus?: number;
+  lastUpdateBody?: any;
+
+  reset(): void {
+    this.projectId = undefined;
+    this.stageId = undefined;
+    this.activityId = undefined;
+    this.taskId = undefined;
+    this.subtaskId = undefined;
+    this.workerUserId = undefined;
+    this.workerName = undefined;
+    this.workerEmail = undefined;
+    this.createdUserId = undefined;
+    this.createdUserEmail = undefined;
+    this.createdUserPassword = undefined;
+    this.editUserId = undefined;
+    this.editUserEmail = undefined;
+    this.editUserGivenNames = undefined;
+    this.editUserFamilyNames = undefined;
+    this.conflictEmail = undefined;
+    this.authToken = undefined;
+    this.chiefEmail = undefined;
+    this.managerUserId = undefined;
+    this.assignmentReason = undefined;
+    this.previousReason = undefined;
+    this.assignedByName = undefined;
+    this.assignedAt = undefined;
+    this.lastInsertStatus = undefined;
+    this.lastInsertBody = undefined;
+    this.lastUpdateStatus = undefined;
+    this.lastUpdateBody = undefined;
+  }
+}

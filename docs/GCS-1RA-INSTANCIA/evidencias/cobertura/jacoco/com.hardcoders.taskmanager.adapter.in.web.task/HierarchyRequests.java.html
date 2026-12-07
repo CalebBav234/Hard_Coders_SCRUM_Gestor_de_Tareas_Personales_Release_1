@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HierarchyRequests.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.task</a> &gt; <span class="el_source">HierarchyRequests.java</span></div><h1>HierarchyRequests.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.task;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
+/** Cuerpos de petición de la jerarquía y de las asignaciones (Épica 2). */
+public final class HierarchyRequests {
+
+    private HierarchyRequests() {
+    }
+
+<span class="fc" id="L15">    public record CreateStageRequest(</span>
+            @NotBlank(message = &quot;El nombre de la etapa es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description
+    ) {
+    }
+
+<span class="fc" id="L24">    public record CreateActivityRequest(</span>
+            @NotBlank(message = &quot;El nombre de la actividad es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description
+    ) {
+    }
+
+<span class="fc" id="L33">    public record UpdateStageRequest(</span>
+            @NotBlank(message = &quot;El nombre de la etapa es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L45">    public record UpdateActivityRequest(</span>
+            @NotBlank(message = &quot;El nombre de la actividad es obligatorio&quot;)
+            @Size(max = 160, message = &quot;El nombre no puede superar 160 caracteres&quot;)
+            String name,
+            @Size(max = 2000, message = &quot;La descripción no puede superar 2000 caracteres&quot;)
+            String description,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L57">    public record StatusRequest(</span>
+            @NotBlank(message = &quot;El estado es obligatorio&quot;)
+            @Pattern(regexp = &quot;PENDIENTE|EN_PROGRESO|COMPLETADA|CANCELADA&quot;,
+                    message = &quot;El estado debe ser PENDIENTE, EN_PROGRESO, COMPLETADA o CANCELADA&quot;)
+            String status,
+            @NotNull(message = &quot;La versión es obligatoria&quot;)
+            @PositiveOrZero(message = &quot;La versión no puede ser negativa&quot;)
+            Long version
+    ) {
+    }
+
+<span class="fc" id="L68">    public record AssignWorkerRequest(</span>
+            @NotNull(message = &quot;El trabajador es obligatorio&quot;)
+            Integer workerUserId,
+            @Size(max = 500, message = &quot;El motivo no puede superar 500 caracteres&quot;)
+            String reason
+    ) {
+    }
+
+<span class="fc" id="L76">    public record UpdateAssignmentReasonRequest(</span>
+            @Size(max = 500, message = &quot;El motivo no puede superar 500 caracteres&quot;)
+            String reason
+    ) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

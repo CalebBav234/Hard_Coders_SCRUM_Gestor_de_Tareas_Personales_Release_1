@@ -1,0 +1,48 @@
+# Pruebas por API — EC4 (sección 6 de la guía)  01/12/2026 08:12
+# Backend: http://localhost:8081/api · usuario: jefe@gestor.local · tarea MANUAL-Tarea id=8 · trabajador Pedro Rojas id=4
+
+## USR-SEL-02  GET /users (listado; se muestran 3 filas)
+total: 17
+claves de un usuario: ['active', 'chief', 'email', 'familyNames', 'fullName', 'givenNames', 'userId']
+¿algún password/passwordHash?: False
+  {"userId": 7, "email": "e2e-dup-1795020332377-fmsta@test.local", "givenNames": "Dup", "familyNames": "User", "fullName": "Dup User", "chief": false, "active": true}
+  {"userId": 9, "email": "e2e-dup-1795020366545-c4801@test.local", "givenNames": "Dup", "familyNames": "User", "fullName": "Dup User", "chief": false, "active": true}
+  {"userId": 11, "email": "e2e-dup-1795020371376-xk4qk@test.local", "givenNames": "Dup", "familyNames": "User", "fullName": "Dup User", "chief": false, "active": true}
+
+## USR-SEL-01  GET /users/16
+{"userId":16,"email":"maria.nueva@gestor.local","givenNames":"María","familyNames":"MANUAL-López","fullName":"María MANUAL-López","chief":false,"active":true}
+
+## USR-UPD-03  PUT /users/16 con email inválido  (esperado 400)
+{"error":"VALIDATION_ERROR","message":"email: El correo no tiene un formato válido","timestamp":"2026-12-01T12:12:54.151308248Z"}
+HTTP 400
+-- estado tras el rechazo:
+{"userId":16,"email":"maria.nueva@gestor.local","givenNames":"María","familyNames":"MANUAL-López","fullName":"María MANUAL-López","chief":false,"active":true}
+
+## USR-INS-03  POST /users con email inválido  (esperado 400)
+{"error":"VALIDATION_ERROR","message":"email: El correo no tiene un formato válido","timestamp":"2026-12-01T12:12:54.178148712Z"}
+HTTP 400
+
+## ASG-SEL-02  GET /tasks/8/assignments
+[{"taskId":8,"taskTitle":"MANUAL-Tarea","workerUserId":4,"workerName":"Pedro Rojas","assignedAt":"2026-12-01T12:11:36.257794Z","assignedByUserId":1,"assignedByName":"Julia Mendoza","reason":"Asignación de Personal"}]
+
+## ASG-SEL-01  GET /tasks/8/assignments/4
+{"taskId":8,"taskTitle":"MANUAL-Tarea","workerUserId":4,"workerName":"Pedro Rojas","assignedAt":"2026-12-01T12:11:36.257794Z","assignedByUserId":1,"assignedByName":"Julia Mendoza","reason":"Asignación de Personal"}
+
+## ASG-UPD-03  PUT motivo de 501 caracteres  (esperado 400, motivo previo intacto)
+{"error":"VALIDATION_ERROR","message":"reason: El motivo no puede superar 500 caracteres","timestamp":"2026-12-01T12:12:54.244815366Z"}
+HTTP 400
+-- estado tras el rechazo:
+{"taskId":8,"taskTitle":"MANUAL-Tarea","workerUserId":4,"workerName":"Pedro Rojas","assignedAt":"2026-12-01T12:11:36.257794Z","assignedByUserId":1,"assignedByName":"Julia Mendoza","reason":"Asignación de Personal"}
+
+## ASG-INS-03  POST asignación con motivo de 501 caracteres  (esperado 400, sin crear)
+{"error":"VALIDATION_ERROR","message":"reason: El motivo no puede superar 500 caracteres","timestamp":"2026-12-01T12:12:54.288067598Z"}
+HTTP 400
+-- asignaciones tras el rechazo:
+['Pedro Rojas']
+
+## Seguridad  POST asignación como personal@gestor.local  (esperado 403)
+{"error":"FORBIDDEN","message":"Solo el Encargado del proyecto puede asignar Personal","timestamp":"2026-12-01T12:12:54.420371408Z"}
+HTTP 403
+
+## Seguridad  GET /users sin token  (esperado 401)
+HTTP 401

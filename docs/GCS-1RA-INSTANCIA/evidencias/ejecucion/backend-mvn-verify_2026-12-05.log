@@ -1,0 +1,724 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.hardcoders:gestor-tareas-backend >----------------
+[INFO] Building gestor-tareas-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/cucumber/messages/maven-metadata.xml
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/cucumber/messages/maven-metadata.xml (3.7 kB at 568 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/cucumber/query/maven-metadata.xml
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/cucumber/query/maven-metadata.xml (1.4 kB at 2.5 kB/s)
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ gestor-tareas-backend ---
+[INFO] Deleting ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target
+[INFO] 
+[INFO] --- jacoco:0.8.15:prepare-agent (prepare-agent) @ gestor-tareas-backend ---
+[INFO] argLine set to -javaagent:~/.m2/repository/org/jacoco/org.jacoco.agent/0.8.15/org.jacoco.agent-0.8.15-runtime.jar=destfile=~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ gestor-tareas-backend ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ gestor-tareas-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 160 source files with javac [debug parameters release 21] to target/classes
+[INFO] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/main/java/com/hardcoders/taskmanager/adapter/out/persistence/HierarchyPersistenceAdapter.java: Some input files use unchecked or unsafe operations.
+[INFO] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/main/java/com/hardcoders/taskmanager/adapter/out/persistence/HierarchyPersistenceAdapter.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ gestor-tareas-backend ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ gestor-tareas-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 69 source files with javac [debug parameters release 21] to target/test-classes
+[WARNING] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/test/java/com/hardcoders/taskmanager/adapter/out/persistence/AssignmentPersistenceAdapterTest.java:[60,34] non-varargs call of varargs method with inexact argument type for last parameter;
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskAssignmentEntity for a varargs call
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskAssignmentEntity[] for a non-varargs call and to suppress this warning
+[WARNING] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/test/java/com/hardcoders/taskmanager/adapter/out/persistence/ProjectPersistenceAdapterTest.java:[78,37] non-varargs call of varargs method with inexact argument type for last parameter;
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.ProjectEntity for a varargs call
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.ProjectEntity[] for a non-varargs call and to suppress this warning
+[WARNING] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/test/java/com/hardcoders/taskmanager/adapter/out/persistence/SubtaskPersistenceAdapterCoverageTest.java:[109,78] non-varargs call of varargs method with inexact argument type for last parameter;
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.SubtaskEntity for a varargs call
+  cast to com.hardcoders.taskmanager.adapter.out.persistence.entity.SubtaskEntity[] for a non-varargs call and to suppress this warning
+[INFO] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/test/java/com/hardcoders/taskmanager/adapter/out/persistence/CatalogLookupTest.java: Some input files use unchecked or unsafe operations.
+[INFO] ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/src/test/java/com/hardcoders/taskmanager/adapter/out/persistence/CatalogLookupTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ gestor-tareas-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hardcoders.taskmanager.configuration.TransactionalUseCasesTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (~/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.087 s -- in com.hardcoders.taskmanager.configuration.TransactionalUseCasesTest
+[INFO] Running com.hardcoders.taskmanager.bdd.CucumberIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-05T22:05:17.973-04:00  INFO 26714 --- [           main] c.h.t.bdd.CucumberSpringConfiguration    : Starting CucumberSpringConfiguration using Java 25.0.2 with PID 26714 (started by <usuario> in ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend)
+2026-12-05T22:05:17.977-04:00  INFO 26714 --- [           main] c.h.t.bdd.CucumberSpringConfiguration    : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T22:05:18.588-04:00  INFO 26714 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05T22:05:18.640-04:00  INFO 26714 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 45 ms. Found 15 JPA repository interfaces.
+2026-12-05T22:05:19.084-04:00  INFO 26714 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-05T22:05:19.103-04:00  INFO 26714 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-05T22:05:19.103-04:00  INFO 26714 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-05T22:05:19.130-04:00  INFO 26714 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1137 ms
+2026-12-05T22:05:19.308-04:00  INFO 26714 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05T22:05:19.377-04:00  INFO 26714 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-05T22:05:19.596-04:00  INFO 26714 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05T22:05:19.623-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-05T22:05:19.763-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@21de8770
+2026-12-05T22:05:19.764-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-05T22:05:19.838-04:00  INFO 26714 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/gestor_tareas_test?currentSchema=task_manager]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.6
+	Default catalog/schema: gestor_tareas_test/task_manager
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05T22:05:20.707-04:00  INFO 26714 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05T22:05:20.761-04:00  INFO 26714 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T22:05:20.828-04:00  INFO 26714 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05T22:05:21.771-04:00  INFO 26714 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 36401 (http) with context path '/'
+2026-12-05T22:05:21.776-04:00  INFO 26714 --- [           main] c.h.t.bdd.CucumberSpringConfiguration    : Started CucumberSpringConfiguration in 4.127 seconds (process running for 6.65)
+
+@USR @USR @USR-INS-01
+Scenario: Create a valid user (Happy Path)                                   # src/test/resources/features/ec4/app-user-crud.feature:12
+2026-12-05T22:05:21.958-04:00  INFO 26714 --- [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05T22:05:21.959-04:00  INFO 26714 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-05T22:05:21.960-04:00  INFO 26714 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+  Given an authenticated chief user                                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a valid user with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_valid_user_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  Then the user is created with status 201                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_created_with_status_201()
+  And the response has no password_hash, password or token                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+  And the user is stored in PostgreSQL as active and non-chief               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_stored_in_postgresql_as_active_and_non_chief()
+
+@USR @USR @USR-INS-02
+Scenario: Create a second valid and distinct user (Happy Path)                # src/test/resources/features/ec4/app-user-crud.feature:19
+  Given an authenticated chief user                                           # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a valid user with given names "Luis" and family names "Gómez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_valid_user_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  Then the user is created with status 201                                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_created_with_status_201()
+  And the response has no password_hash, password or token                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+  And the user is stored in PostgreSQL as active and non-chief                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_stored_in_postgresql_as_active_and_non_chief()
+
+@USR @USR @USR-INS-03
+Scenario: Reject creation with invalid email (Unhappy Path)               # src/test/resources/features/ec4/app-user-crud.feature:26
+  Given an authenticated chief user                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  When I create a user with email "invalido" and valid names and password # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_create_a_user_with_email_and_valid_names_and_password(java.lang.String)
+  Then the response is 400                                                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And no user is stored in PostgreSQL                                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.no_user_is_stored_in_postgresql()
+
+@USR @USR @USR-UPD-01
+Scenario: Update names and family names (Happy Path)                  # src/test/resources/features/ec4/app-user-crud.feature:32
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's names to "María" and "López"               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_names_to_and(java.lang.String,java.lang.String)
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user's names are "María" and "López" in PostgreSQL          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_names_are_and_in_postgresql(java.lang.String,java.lang.String)
+
+@USR @USR @USR-UPD-02
+Scenario: Update email to a valid unique email (Happy Path)           # src/test/resources/features/ec4/app-user-crud.feature:39
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's email to "MARIA.NUEVA@GESTOR.LOCAL"        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_email_to(java.lang.String)
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user's email is stored normalized in PostgreSQL             # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_email_is_stored_normalized_in_postgresql()
+
+@USR @USR @USR-UPD-03
+Scenario: Reject update with invalid email and preserve previous data (Unhappy Path) # src/test/resources/features/ec4/app-user-crud.feature:46
+  Given an authenticated chief user                                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I update the user's email to "invalido"                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_update_the_user_s_email_to(java.lang.String)
+  Then the response is 400                                                           # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And the user's previous names are preserved in PostgreSQL                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_s_previous_names_are_preserved_in_postgresql()
+
+@USR @USR @USR-DEL-01
+Scenario: Deactivate a non-referenced test user (Happy Path)          # src/test/resources/features/ec4/app-user-crud.feature:53
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I deactivate the user                                          # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_deactivate_the_user()
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the user is inactive in PostgreSQL                              # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_is_inactive_in_postgresql()
+  And the user row is preserved and not physically deleted            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_user_row_is_preserved_not_physically_deleted()
+
+@USR @USR @USR-SEL-01
+Scenario: Consult an existing individual user without secrets (Happy Path) # src/test/resources/features/ec4/app-user-crud.feature:61
+  Given an authenticated chief user                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"      # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I consult the user by id                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_consult_the_user_by_id()
+  Then the response is 200                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response shows given names, family names, email and status       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_shows_given_names_family_names_email_and_status()
+  And the response has no password_hash, password or token                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_has_no_password_hash_password_or_token()
+
+@USR @USR @USR-SEL-02
+Scenario: List users representing status without secrets (Happy Path)       # src/test/resources/features/ec4/app-user-crud.feature:69
+  Given an authenticated chief user                                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a user exists with given names "Ana" and family names "Pérez"       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  And a second user exists with given names "Luis" and family names "Gómez" # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.a_second_user_exists_with_given_names_and_family_names(java.lang.String,java.lang.String)
+  When I list users                                                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.i_list_users()
+  Then the response is 200                                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the list contains the created users                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_list_contains_the_created_users()
+  And no entry exposes password_hash, password or token                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.no_entry_exposes_password_hash_password_or_token()
+
+@PP-01 @PP-01
+Scenario: Create complete work hierarchy (Happy Path)                                                     # src/test/resources/features/ec4/proceso-principal.feature:9
+  Given an authenticated chief user with email "chief.ec4@test.gestor.local" and password "<contraseña-de-prueba>" # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.an_authenticated_chief_user_with_email_and_password(java.lang.String,java.lang.String)
+  When I create a project with name "Proyecto EC4" and description "Proyecto de prueba para EC4"          # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_project_with_name_and_description(java.lang.String,java.lang.String)
+  And I create a stage with name "Etapa EC4" in the project                                               # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_stage_with_name_in_the_project(java.lang.String)
+  And I create an activity with name "Actividad EC4" in the stage                                         # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_an_activity_with_name_in_the_stage(java.lang.String)
+  And I create a task with title "Tarea EC4" in the activity                                              # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_task_with_title_in_the_activity(java.lang.String)
+  And I create a subtask with title "Subtarea EC4" in the task                                            # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.i_create_a_subtask_with_title_in_the_task(java.lang.String)
+  Then the hierarchy Project - Stage - Activity - Task - Subtask is persisted                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_hierarchy_is_persisted()
+  And the project has 1 stage                                                                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_project_has_1_stage()
+  And the stage has 1 activity                                                                            # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_stage_has_1_activity()
+  And the activity has 1 task                                                                             # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_activity_has_1_task()
+  And the task has 1 subtask                                                                              # com.hardcoders.taskmanager.bdd.steps.PrincipalProcessSteps.the_task_has_1_subtask()
+
+@ASG @ASG @ASG-INS-01
+Scenario: Create an assignment with explicit reason (Happy Path)                    # src/test/resources/features/ec4/task-assignment-crud.feature:12
+  Given an authenticated chief user                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task with reason "  Experiencia en cimentación  " # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_with_reason(java.lang.String)
+  Then the assignment is created with status 200                                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_created_with_status_200()
+  And the response reason is normalized to "Experiencia en cimentación"             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_normalized_to(java.lang.String)
+  And the assignment is stored in PostgreSQL with the normalized reason             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_stored_in_postgresql_with_the_normalized_reason()
+
+@ASG @ASG @ASG-INS-02
+Scenario: Create an assignment without reason uses default (Happy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:21
+  Given an authenticated chief user                                     # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                           # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task without a reason                 # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_without_a_reason()
+  Then the assignment is created with status 200                        # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_created_with_status_200()
+  And the response reason is the default "Asignación de Personal"       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_the_default(java.lang.String)
+  And the assignment is stored in PostgreSQL with the default reason    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_is_stored_in_postgresql_with_the_default_reason()
+
+@ASG @ASG @ASG-INS-03
+Scenario: Reject assignment with reason over 500 characters (Unhappy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:30
+  Given an authenticated chief user                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  When I assign the worker to the task with a reason of 501 characters     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_assign_the_worker_to_the_task_with_a_reason_of_501_characters()
+  Then the response is 400                                                 # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And no assignment is stored in PostgreSQL for that worker                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.no_assignment_is_stored_in_postgresql_for_that_worker()
+
+@ASG @ASG @ASG-UPD-01
+Scenario: Update the reason of an existing assignment (Happy Path)     # src/test/resources/features/ec4/task-assignment-crud.feature:38
+  Given an authenticated chief user                                    # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project            # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                          # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo original" # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to "Motivo actualizado"          # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to(java.lang.String)
+  Then the response is 200                                             # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response reason is "Motivo actualizado"                      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is(java.lang.String)
+  And the assignment keeps the same task, worker and audit fields      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_keeps_the_same_task_worker_and_audit_fields()
+
+@ASG @ASG @ASG-UPD-02
+Scenario: Update assignment reason to empty uses default (Happy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:48
+  Given an authenticated chief user                                   # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project           # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo previo"  # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to an empty value               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to_an_empty_value()
+  Then the response is 200                                            # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response reason is the default "Asignación de Personal"     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_reason_is_the_default(java.lang.String)
+  And the assignment keeps the same task, worker and audit fields     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_keeps_the_same_task_worker_and_audit_fields()
+
+@ASG @ASG @ASG-UPD-03
+Scenario: Reject reason over 500 characters on update and preserve previous reason (Unhappy Path) # src/test/resources/features/ec4/task-assignment-crud.feature:58
+  Given an authenticated chief user                                                               # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project                                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                                                     # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo vigente"                             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I update the assignment reason to a value of 501 characters                                # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_update_the_assignment_reason_to_a_value_of_characters(int)
+  Then the response is 400                                                                        # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_400()
+  And the assignment still has reason "Motivo vigente" in PostgreSQL                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_still_has_reason_in_postgresql(java.lang.String)
+
+@ASG @ASG @ASG-DEL-01
+Scenario: Revoke an existing assignment (Happy Path)        # src/test/resources/features/ec4/task-assignment-crud.feature:67
+  Given an authenticated chief user                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task()
+  When I revoke the worker's assignment from the task       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_revoke_the_workers_assignment_from_the_task()
+  Then the response is 204                                  # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_is_204()
+  And the assignment no longer exists in PostgreSQL         # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_assignment_no_longer_exists_in_postgresql()
+
+@ASG @ASG @ASG-SEL-01
+Scenario: Consult an individual assignment by composite key (Happy Path)  # src/test/resources/features/ec4/task-assignment-crud.feature:76
+  Given an authenticated chief user                                       # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project               # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And an active worker exists                                             # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.an_active_worker_exists()
+  And the worker is assigned to the task with reason "Motivo de consulta" # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_worker_is_assigned_to_the_task_with_reason(java.lang.String)
+  When I consult the assignment by task and worker                        # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_consult_the_assignment_by_task_and_worker()
+  Then the response is 200                                                # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the response shows the worker, task and reason                      # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_response_shows_the_worker_task_and_reason()
+
+@ASG @ASG @ASG-SEL-02
+Scenario: List assignments of a task (Happy Path)           # src/test/resources/features/ec4/task-assignment-crud.feature:85
+  Given an authenticated chief user                         # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.an_authenticated_chief_user()
+  Given a task exists for the authenticated chief's project # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.a_task_exists_for_the_authenticated_chiefs_project()
+  And two active workers exist                              # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.two_active_workers_exist()
+  And both workers are assigned to the task                 # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.both_workers_are_assigned_to_the_task()
+  When I list assignments of the task                       # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.i_list_assignments_of_the_task()
+  Then the response is 200                                  # com.hardcoders.taskmanager.bdd.steps.UserCrudSteps.the_response_is_200()
+  And the list contains both assignments                    # com.hardcoders.taskmanager.bdd.steps.AssignmentCrudSteps.the_list_contains_both_assignments()
+
+19 Scenarios (19 passed)
+123 Steps (123 passed)
+0m10.420s
+
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.58 s -- in com.hardcoders.taskmanager.bdd.CucumberIntegrationTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.HierarchyQueryServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.hardcoders.taskmanager.application.usecase.HierarchyQueryServiceTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.TaskUseCasesTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in com.hardcoders.taskmanager.application.usecase.TaskUseCasesTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.ProjectQueryServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.hardcoders.taskmanager.application.usecase.ProjectQueryServiceTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.TaskCommandServiceOverrideTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.hardcoders.taskmanager.application.usecase.TaskCommandServiceOverrideTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.TaskCommandServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.hardcoders.taskmanager.application.usecase.TaskCommandServiceTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.ProjectUseCasesTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.hardcoders.taskmanager.application.usecase.ProjectUseCasesTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.AssignmentCommandServiceCoverageTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in com.hardcoders.taskmanager.application.usecase.AssignmentCommandServiceCoverageTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.HierarchyCommandServiceCoverageTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.hardcoders.taskmanager.application.usecase.HierarchyCommandServiceCoverageTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.ProjectCommandServiceUnitTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in com.hardcoders.taskmanager.application.usecase.ProjectCommandServiceUnitTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.TaskQueryServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.hardcoders.taskmanager.application.usecase.TaskQueryServiceTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.SubtaskCommandServiceCoverageTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.hardcoders.taskmanager.application.usecase.SubtaskCommandServiceCoverageTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.PersonalExecutionUseCaseTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.hardcoders.taskmanager.application.usecase.PersonalExecutionUseCaseTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.UserCommandServiceTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.hardcoders.taskmanager.application.usecase.UserCommandServiceTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.HierarchyQueryServiceSearchTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.hardcoders.taskmanager.application.usecase.HierarchyQueryServiceSearchTest
+[INFO] Running com.hardcoders.taskmanager.application.usecase.ProjectQueryServiceScopingTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.hardcoders.taskmanager.application.usecase.ProjectQueryServiceScopingTest
+[INFO] Running com.hardcoders.taskmanager.integration.PostgresIntegrationTest
+2026-12-05T22:05:28.404-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:28.410-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest
+2026-12-05T22:05:28.411-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:28.412-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest
+[INFO] Running com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi
+2026-12-05T22:05:28.414-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi]: AssignmentApi does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:28.415-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi
+2026-12-05T22:05:28.416-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi]: AssignmentApi does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:28.416-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:28.416-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-05T22:05:28.434-04:00  INFO 26714 --- [           main] .i.PostgresIntegrationTest$AssignmentApi : Starting PostgresIntegrationTest.AssignmentApi using Java 25.0.2 with PID 26714 (started by <usuario> in ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend)
+2026-12-05T22:05:28.435-04:00  INFO 26714 --- [           main] .i.PostgresIntegrationTest$AssignmentApi : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T22:05:28.504-04:00  INFO 26714 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05T22:05:28.514-04:00  INFO 26714 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 9 ms. Found 15 JPA repository interfaces.
+2026-12-05T22:05:28.544-04:00  INFO 26714 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-05T22:05:28.545-04:00  INFO 26714 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-05T22:05:28.545-04:00  INFO 26714 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-05T22:05:28.550-04:00  INFO 26714 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 115 ms
+2026-12-05T22:05:28.569-04:00  INFO 26714 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05T22:05:28.578-04:00  INFO 26714 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05T22:05:28.578-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-05T22:05:28.590-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@18e1d318
+2026-12-05T22:05:28.590-04:00  INFO 26714 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-05T22:05:28.596-04:00  INFO 26714 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/gestor_tareas_test]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.6
+	Default catalog/schema: gestor_tareas_test/task_manager
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05T22:05:28.655-04:00  INFO 26714 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05T22:05:28.674-04:00  INFO 26714 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T22:05:28.833-04:00  INFO 26714 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 35525 (http) with context path '/'
+2026-12-05T22:05:28.835-04:00  INFO 26714 --- [           main] .i.PostgresIntegrationTest$AssignmentApi : Started PostgresIntegrationTest.AssignmentApi in 0.414 seconds (process running for 13.71)
+2026-12-05T22:05:29.042-04:00  INFO 26714 --- [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05T22:05:29.043-04:00  INFO 26714 --- [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-05T22:05:29.044-04:00  INFO 26714 --- [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.788 s -- in com.hardcoders.taskmanager.integration.PostgresIntegrationTest$AssignmentApi
+[INFO] Running com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason
+2026-12-05T22:05:37.202-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason]: MigrationsAndReason does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.203-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason
+2026-12-05T22:05:37.204-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason]: MigrationsAndReason does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.204-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.204-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.332 s -- in com.hardcoders.taskmanager.integration.PostgresIntegrationTest$MigrationsAndReason
+[INFO] Running com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi
+2026-12-05T22:05:37.534-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi]: UserApi does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.536-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi
+2026-12-05T22:05:37.536-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi]: UserApi does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.537-04:00  INFO 26714 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.hardcoders.taskmanager.integration.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-05T22:05:37.537-04:00  INFO 26714 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.hardcoders.taskmanager.TaskManagerApplication for test class com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.517 s -- in com.hardcoders.taskmanager.integration.PostgresIntegrationTest$UserApi
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.65 s -- in com.hardcoders.taskmanager.integration.PostgresIntegrationTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.ProgressPolicyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.ProgressPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.DelegationPolicyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.DelegationPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.BudgetPolicyBasicPathTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.domain.policy.BudgetPolicyBasicPathTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.AssignmentPolicyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.AssignmentPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.WorkTextTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.WorkTextTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.DelegationPolicyBasicPathTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.DelegationPolicyBasicPathTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.CompletionPolicyBasicPathTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.policy.CompletionPolicyBasicPathTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.BudgetPolicyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.domain.policy.BudgetPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicyTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.ProjectTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.domain.model.ProjectTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.WorkStatusTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.hardcoders.taskmanager.domain.model.WorkStatusTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.SubtaskTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.model.SubtaskTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.SearchTextTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.model.SearchTextTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.ExecutionTimeTrackingTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.domain.model.ExecutionTimeTrackingTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.TaskAssignmentTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in com.hardcoders.taskmanager.domain.model.TaskAssignmentTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.VersionTokenTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.domain.model.VersionTokenTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.TaskPriorityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.domain.model.TaskPriorityTest
+[INFO] Running com.hardcoders.taskmanager.domain.model.TaskTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.hardcoders.taskmanager.domain.model.TaskTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.TaskPersistenceAdapterTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.263 s -- in com.hardcoders.taskmanager.adapter.out.persistence.TaskPersistenceAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.CatalogLookupTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.adapter.out.persistence.CatalogLookupTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.HierarchyPersistenceAdapterTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.hardcoders.taskmanager.adapter.out.persistence.HierarchyPersistenceAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.UserDirectoryAdapterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.adapter.out.persistence.UserDirectoryAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.entity.JpaEntityCoverageTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.adapter.out.persistence.entity.JpaEntityCoverageTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.SubtaskPersistenceAdapterTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.hardcoders.taskmanager.adapter.out.persistence.SubtaskPersistenceAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.SubtaskPersistenceAdapterCoverageTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.hardcoders.taskmanager.adapter.out.persistence.SubtaskPersistenceAdapterCoverageTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.ProjectPersistenceAdapterTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.hardcoders.taskmanager.adapter.out.persistence.ProjectPersistenceAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.out.persistence.AssignmentPersistenceAdapterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.adapter.out.persistence.AssignmentPersistenceAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.error.GlobalExceptionHandlerTest
+2026-12-05T22:05:41.461-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.461-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.461-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.520-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.520-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.520-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.527-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.527-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.527-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.534-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.534-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.534-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.540-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.540-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.541-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T22:05:41.546-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.547-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.547-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.549-04:00  WARN 26714 --- [           main] c.h.t.a.i.w.e.GlobalExceptionHandler     : Data integrity violation: duplicado
+2026-12-05T22:05:41.554-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.554-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.554-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.560-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.561-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.561-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.561-04:00 ERROR 26714 --- [           main] c.h.t.a.i.w.e.GlobalExceptionHandler     : Unhandled exception
+
+java.lang.IllegalStateException: algo se rompió
+	at com.hardcoders.taskmanager.adapter.in.web.error.GlobalExceptionHandlerTest$BoomController.generic(GlobalExceptionHandlerTest.java:214) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.test.web.servlet.TestDispatcherServlet.service(TestDispatcherServlet.java:72) ~[spring-test-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.springframework.mock.web.MockFilterChain$ServletFilterProxy.doFilter(MockFilterChain.java:160) ~[spring-test-7.0.8.jar:7.0.8]
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127) ~[spring-test-7.0.8.jar:7.0.8]
+	at org.springframework.test.web.servlet.MockMvc.perform(MockMvc.java:199) ~[spring-test-7.0.8.jar:7.0.8]
+	at com.hardcoders.taskmanager.adapter.in.web.error.GlobalExceptionHandlerTest.genericExceptionBecomesInternalError(GlobalExceptionHandlerTest.java:137) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.6.jar:3.5.6]
+
+2026-12-05T22:05:41.576-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.576-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.576-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.584-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.585-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.585-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in com.hardcoders.taskmanager.adapter.in.web.error.GlobalExceptionHandlerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.task.PersonalExecutionControllerTest
+2026-12-05T22:05:41.793-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.793-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.793-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.804-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.804-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.805-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T22:05:41.819-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.819-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.819-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.828-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.828-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.828-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:41.838-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.838-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.838-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.255 s -- in com.hardcoders.taskmanager.adapter.in.web.task.PersonalExecutionControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.task.ProgressControllerTest
+2026-12-05T22:05:41.917-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:41.917-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:41.917-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.hardcoders.taskmanager.adapter.in.web.task.ProgressControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.task.TaskControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.hardcoders.taskmanager.adapter.in.web.task.TaskControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.task.HierarchyControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.258 s -- in com.hardcoders.taskmanager.adapter.in.web.task.HierarchyControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.task.TaskSearchRoutingTest
+2026-12-05T22:05:42.194-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.194-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.194-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.206-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.206-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.207-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.hardcoders.taskmanager.adapter.in.web.task.TaskSearchRoutingTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.user.UserControllerTest
+2026-12-05T22:05:42.284-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.284-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.284-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.294-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.294-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.295-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.304-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.304-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.304-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.312-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.312-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.312-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.105 s -- in com.hardcoders.taskmanager.adapter.in.web.user.UserControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.project.ProjectControllerTest
+2026-12-05T22:05:42.382-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.382-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.382-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.395-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.395-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.395-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.410-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.411-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.411-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.421-04:00  WARN 26714 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [0] in public com.hardcoders.taskmanager.adapter.in.web.project.ProjectResponses$ProjectResponse com.hardcoders.taskmanager.adapter.in.web.project.ProjectController.create(com.hardcoders.taskmanager.adapter.in.web.project.ProjectRequests$CreateProjectRequest) with 4 errors: [Field error in object 'createProjectRequest' on field 'estimatedDurationMinutes': rejected value [null]; codes [NotNull.createProjectRequest.estimatedDurationMinutes,NotNull.estimatedDurationMinutes,NotNull.java.lang.Integer,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [createProjectRequest.estimatedDurationMinutes,estimatedDurationMinutes]; arguments []; default message [estimatedDurationMinutes]]; default message [La duración estimada es obligatoria]] [Field error in object 'createProjectRequest' on field 'budgetBob': rejected value [-1]; codes [DecimalMin.createProjectRequest.budgetBob,DecimalMin.budgetBob,DecimalMin.java.math.BigDecimal,DecimalMin]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [createProjectRequest.budgetBob,budgetBob]; arguments []; default message [budgetBob],true,0.00]; default message [El presupuesto no puede ser negativo]] [Field error in object 'createProjectRequest' on field 'managerUserId': rejected value [null]; codes [NotNull.createProjectRequest.managerUserId,NotNull.managerUserId,NotNull.java.lang.Integer,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [createProjectRequest.managerUserId,managerUserId]; arguments []; default message [managerUserId]]; default message [El Encargado es obligatorio]] [Field error in object 'createProjectRequest' on field 'name': rejected value []; codes [NotBlank.createProjectRequest.name,NotBlank.name,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [createProjectRequest.name,name]; arguments []; default message [name]]; default message [El nombre es obligatorio]] ]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.hardcoders.taskmanager.adapter.in.web.project.ProjectControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.web.project.ProjectControllerQueriesTest
+2026-12-05T22:05:42.425-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.426-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.426-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.433-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.433-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.433-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.442-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.442-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.442-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.452-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.453-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.453-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.467-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.468-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.468-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.474-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.475-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.475-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.483-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.484-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.484-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in com.hardcoders.taskmanager.adapter.in.web.project.ProjectControllerQueriesTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.security.AuthControllerTest
+2026-12-05T22:05:42.647-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.647-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.647-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.740-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.740-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.740-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.835-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.836-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.836-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-05T22:05:42.887-04:00  INFO 26714 --- [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-05T22:05:42.887-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T22:05:42.888-04:00  INFO 26714 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.487 s -- in com.hardcoders.taskmanager.adapter.in.security.AuthControllerTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.security.SecurityConfigurationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s -- in com.hardcoders.taskmanager.adapter.in.security.SecurityConfigurationTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.security.JwtPropertiesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.hardcoders.taskmanager.adapter.in.security.JwtPropertiesTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.security.SecurityCurrentActorAdapterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.hardcoders.taskmanager.adapter.in.security.SecurityCurrentActorAdapterTest
+[INFO] Running com.hardcoders.taskmanager.adapter.in.security.JwtTokenServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.hardcoders.taskmanager.adapter.in.security.JwtTokenServiceTest
+[INFO] Running com.hardcoders.taskmanager.architecture.HexagonalArchitectureTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.hardcoders.taskmanager.architecture.HexagonalArchitectureTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 412, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ gestor-tareas-backend ---
+[INFO] Building jar: ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/gestor-tareas-backend-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.0:repackage (repackage) @ gestor-tareas-backend ---
+[INFO] Replacing main artifact ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/gestor-tareas-backend-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/gestor-tareas-backend-0.0.1-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- jacoco:0.8.15:report (report) @ gestor-tareas-backend ---
+[INFO] Loading execution data file ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/jacoco.exec
+[INFO] Analyzed bundle 'gestor-tareas-backend' with 167 classes
+[INFO] 
+[INFO] --- jacoco:0.8.15:check (check) @ gestor-tareas-backend ---
+[INFO] Loading execution data file ~/Universidad/2026/sem2/calidad/Hard_Coders_SCRUM_Gestor_de_Tareas_Personales_Release_1/backend/target/jacoco.exec
+[INFO] Analyzed bundle 'gestor-tareas-backend' with 167 classes
+[INFO] All coverage checks have been met.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  40.902 s
+[INFO] Finished at: 2026-12-05T22:05:44-04:00
+[INFO] ------------------------------------------------------------------------
+exit=0

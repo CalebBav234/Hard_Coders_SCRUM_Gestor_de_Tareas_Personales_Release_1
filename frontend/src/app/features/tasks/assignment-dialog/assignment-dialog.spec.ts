@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AuthService } from '../../../core/auth/auth.service';
 import { AssignmentDto } from '../../../core/models/api';
 import { UserSummary } from '../../../core/models/project';
 import { AssignmentDialog } from './assignment-dialog';
@@ -136,6 +137,7 @@ describe('AssignmentDialog — US2.3 (asignación de Personal)', () => {
     fixture.detectChanges();
 
     click('Retirar');
+    click('Confirmar retiro');
 
     const request = http.expectOne('/api/tasks/8/assignments/5');
     expect(request.request.method).toBe('DELETE');
@@ -251,6 +253,7 @@ describe('AssignmentDialog — US2.3 (asignación de Personal)', () => {
     fixture.detectChanges();
 
     click('Retirar');
+    click('Confirmar retiro');
     const request = http.expectOne('/api/tasks/8/assignments/5');
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
@@ -268,8 +271,9 @@ describe('AssignmentDialog — US2.3 (asignación de Personal)', () => {
     const component = fixture.componentInstance;
     initialLoad([assignmentOf()]);
 
-    component.unassign(component.assignments[0]);
-    component.unassign(component.assignments[0]);
+    component.confirmRevoke(component.assignments[0]);
+    component.revoke();
+    component.revoke();
     http.expectOne('/api/tasks/8/assignments/5');
   });
 
@@ -318,12 +322,13 @@ describe('AssignmentDialog — US2.3 (asignación de Personal)', () => {
     const component = fixture.componentInstance;
     initialLoad([assignmentOf()]);
 
-    component.unassign(component.assignments[0]);
+    component.confirmRevoke(component.assignments[0]);
+    component.revoke();
     http.expectOne('/api/tasks/8/assignments/5').flush({}, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 
     expect(component.error).toBe('No se pudo retirar la asignación.');
-    expect(component.saving).toBe(false);
+    expect(component.deleting).toBe(false);
   });
 
   it('does not close while it is still saving', () => {
@@ -343,5 +348,246 @@ describe('AssignmentDialog — US2.3 (asignación de Personal)', () => {
     http.expectOne('/api/tasks/8/assignments').flush([]);
     component.close();
     expect(closed).toHaveBeenCalled();
+  });
+
+  it('abre el detalle de una asignación concreta', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+
+    expect(element.textContent).toContain('Ana Perez');
+    expect(element.textContent).toContain('Julia Mendoza');
+    expect(element.textContent).toContain('Carga de trabajo');
+    expect(element.textContent).toContain('Editar motivo');
+    expect(element.textContent).toContain('Retirar asignación');
+    expect(element.textContent).toContain('Volver al listado');
+  });
+
+  it('edita el motivo de una asignación y lo persiste', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Editar motivo');
+
+    setValue('#assignment-edit-reason', 'Nuevo motivo editado');
+    click('Guardar motivo');
+
+    const putRequest = http.expectOne('/api/tasks/8/assignments/5');
+    expect(putRequest.request.method).toBe('PUT');
+    expect(putRequest.request.body).toEqual({ reason: 'Nuevo motivo editado' });
+    putRequest.flush({ ...assignmentOf(), reason: 'Nuevo motivo editado' });
+
+    http.expectOne('/api/tasks/8/assignments').flush([{ ...assignmentOf(), reason: 'Nuevo motivo editado' }]);
+
+    expect(fixture.componentInstance.success).toBe('Motivo actualizado.');
+  });
+
+  it('cancela la edición de motivo y vuelve al detalle', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Editar motivo');
+    click('Cancelar');
+
+    expect(fixture.componentInstance.editingAssignment).toBeNull();
+  });
+
+  it('confirma la revocación antes de retirar la asignación', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Retirar asignación');
+
+    // Debe mostrar el diálogo de confirmación
+    expect(element.textContent).toContain('¿Retirar esta asignación?');
+    expect(element.textContent).toContain('Ana Perez');
+
+    click('Confirmar retiro');
+
+    const deleteRequest = http.expectOne('/api/tasks/8/assignments/5');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/tasks/8/assignments').flush([]);
+
+    expect(fixture.componentInstance.success).toContain('Ana Perez');
+  });
+
+  it('cancela la confirmación de revocación y no elimina', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Retirar asignación');
+    click('Cancelar');
+
+    expect(fixture.componentInstance.confirmingAssignment).toBeNull();
+    http.expectNone('/api/tasks/8/assignments/5');
+  });
+
+  it('cierra el detalle y vuelve al listado', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Volver al listado');
+
+    expect(fixture.componentInstance.viewingAssignment).toBeNull();
+    expect(element.textContent).toContain('Personal asignado');
+  });
+
+  it('muestra error al guardar el motivo si el backend falla', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Editar motivo');
+
+    setValue('#assignment-edit-reason', 'Motivo que falla');
+    click('Guardar motivo');
+
+    const putRequest = http.expectOne('/api/tasks/8/assignments/5');
+    putRequest.flush({ error: 'VALIDATION_ERROR', message: 'Error de validación' }, { status: 400, statusText: 'Bad Request' });
+
+    expect(fixture.componentInstance.error).toBe('Error de validación');
+    expect(fixture.componentInstance.saving).toBe(false);
+  });
+
+  it('muestra error al revocar si el backend falla', () => {
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+    click('Retirar asignación');
+
+    const confirmDelete = element.querySelector('.assignment-confirm-modal')!;
+    const confirmButton = confirmDelete.querySelector('button.btn-unassign')! as HTMLButtonElement;
+    confirmButton.click();
+    fixture.detectChanges();
+
+    const deleteRequest = http.expectOne('/api/tasks/8/assignments/5');
+    deleteRequest.flush({ error: 'INTERNAL' }, { status: 500, statusText: 'Server Error' });
+
+    expect(fixture.componentInstance.error).toBe('No se pudo retirar la asignación.');
+    expect(fixture.componentInstance.deleting).toBe(false);
+  });
+
+  it('no envía nada al guardar si el motivo está vacío y no hay edición previa', () => {
+    const component = fixture.componentInstance;
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([]);
+    fixture.detectChanges();
+
+    component.editReason = '';
+    component.saveReason();
+
+    http.expectNone('/api/tasks/8/assignments/8');
+  });
+
+  it('no revoca si no hay asignación de confirmación', () => {
+    const component = fixture.componentInstance;
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([]);
+    fixture.detectChanges();
+
+    component.revoke();
+
+    http.expectNone('/api/tasks/8/assignments/8');
+  });
+
+  it('muestra motivo por defecto cuando la razón es nula en el detalle', () => {
+    const assignmentNullReason: AssignmentDto = {
+      ...assignmentOf(),
+      reason: null,
+    };
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentNullReason]);
+    fixture.detectChanges();
+
+    click('Ver detalle');
+
+    expect(element.textContent).toContain('Asignación de Personal');
+  });
+
+  it('no intenta retirar dos veces mientras ya se está eliminando', () => {
+    const component = fixture.componentInstance;
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    component.confirmingAssignment = assignmentOf();
+    component.deleting = true;
+    component.revoke();
+
+    http.expectNone('/api/tasks/8/assignments/5');
+  });
+
+  it('pide confirmación al retirar desde el listado y no elimina si se cancela (H-01)', () => {
+    initialLoad([assignmentOf()]);
+
+    click('Retirar');
+
+    http.expectNone('/api/tasks/8/assignments/5');
+    expect(element.textContent).toContain('¿Retirar esta asignación?');
+    expect(fixture.componentInstance.confirmingAssignment?.workerUserId).toBe(5);
+
+    const confirmDialog = element.querySelector('dialog.assignment-confirm-modal')!;
+    click('Cancelar', confirmDialog);
+
+    http.expectNone('/api/tasks/8/assignments/5');
+    expect(fixture.componentInstance.confirmingAssignment).toBeNull();
+    expect(element.textContent).not.toContain('¿Retirar esta asignación?');
+  });
+
+  it('no ofrece al usuario de la sesión como trabajador asignable (H-02)', () => {
+    const auth = TestBed.inject(AuthService);
+    auth.login('a@x.com', 'secreto').subscribe();
+    http.expectOne('/api/auth/login').flush({
+      token: 't',
+      expiresAt: '2999-01-01T00:00:00Z',
+      user: { userId: 5, email: 'a@x.com', givenNames: 'Ana', familyNames: 'Perez', fullName: 'Ana Perez', chief: true, active: true },
+    });
+    initialLoad();
+
+    const component = fixture.componentInstance;
+    expect(component.availableWorkers.map((w) => w.userId)).toEqual([6]);
+    const options = Array.from(element.querySelectorAll('#assignment-worker option')).map((o) => o.textContent?.trim());
+    expect(options).not.toContain('Ana Perez');
+    expect(options).toContain('Luis Luna');
+
+    auth.logout();
+  });
+
+  it('muestra la fecha de asignación en formato es-BO en el detalle', () => {
+    initialLoad([assignmentOf()]);
+
+    click('Ver detalle');
+
+    const expected = fixture.componentInstance.formatDate('2026-10-02T10:00:00Z');
+    expect(expected).toMatch(/oct/i);
+    expect(element.querySelector('.assignment-detail')!.textContent).toContain(expected);
+  });
+
+  it('no confirma revocación mientras se está guardando o eliminando', () => {
+    const component = fixture.componentInstance;
+    http.expectOne('/api/projects/42/workers').flush([]);
+    http.expectOne('/api/tasks/8/assignments').flush([assignmentOf()]);
+    fixture.detectChanges();
+
+    component.saving = true;
+    component.confirmRevoke(assignmentOf());
+
+    expect(component.confirmingAssignment).toBeNull();
   });
 });

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectPlanHistoryEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence.entity</a> &gt; <span class="el_source">ProjectPlanHistoryEntity.java</span></div><h1>ProjectPlanHistoryEntity.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+
+/** Revisión del plan (presupuesto/duración) de un proyecto. Tabla {@code task_manager.project_plan_history}. */
+@Entity
+@Table(name = &quot;project_plan_history&quot;, schema = &quot;task_manager&quot;)
+<span class="fc" id="L18">public class ProjectPlanHistoryEntity {</span>
+
+<span class="fc" id="L20">    @EmbeddedId</span>
+    private ProjectPlanHistoryId id = new ProjectPlanHistoryId();
+
+    @MapsId(&quot;projectId&quot;)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;project_id&quot;, nullable = false)
+    private ProjectEntity project;
+
+    @Column(name = &quot;budget_bob&quot;, nullable = false, precision = 15, scale = 2)
+    private BigDecimal budgetBob;
+
+    @Column(name = &quot;estimated_duration_minutes&quot;, nullable = false)
+    private Integer estimatedDurationMinutes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;exchange_rate_quote_id&quot;)
+    private ExchangeRateQuoteEntity exchangeRateQuote;
+
+    @Column(name = &quot;changed_at&quot;, nullable = false)
+    private Instant changedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;changed_by_user_id&quot;, nullable = false)
+    private AppUserEntity changedBy;
+
+    @Column(name = &quot;reason&quot;, nullable = false, length = 500)
+    private String reason;
+
+    @PrePersist
+    protected void onCreate() {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (changedAt == null) {</span>
+<span class="fc" id="L51">            changedAt = Instant.now();</span>
+        }
+<span class="fc" id="L53">    }</span>
+
+    public ProjectPlanHistoryId getId() {
+<span class="fc" id="L56">        return id;</span>
+    }
+
+    public void setId(ProjectPlanHistoryId id) {
+<span class="fc" id="L60">        this.id = id;</span>
+<span class="fc" id="L61">    }</span>
+
+    public ProjectEntity getProject() {
+<span class="fc" id="L64">        return project;</span>
+    }
+
+    public void setProject(ProjectEntity project) {
+<span class="fc" id="L68">        this.project = project;</span>
+<span class="fc" id="L69">    }</span>
+
+    public BigDecimal getBudgetBob() {
+<span class="fc" id="L72">        return budgetBob;</span>
+    }
+
+    public void setBudgetBob(BigDecimal budgetBob) {
+<span class="fc" id="L76">        this.budgetBob = budgetBob;</span>
+<span class="fc" id="L77">    }</span>
+
+    public Integer getEstimatedDurationMinutes() {
+<span class="fc" id="L80">        return estimatedDurationMinutes;</span>
+    }
+
+    public void setEstimatedDurationMinutes(Integer estimatedDurationMinutes) {
+<span class="fc" id="L84">        this.estimatedDurationMinutes = estimatedDurationMinutes;</span>
+<span class="fc" id="L85">    }</span>
+
+    public ExchangeRateQuoteEntity getExchangeRateQuote() {
+<span class="fc" id="L88">        return exchangeRateQuote;</span>
+    }
+
+    public void setExchangeRateQuote(ExchangeRateQuoteEntity exchangeRateQuote) {
+<span class="fc" id="L92">        this.exchangeRateQuote = exchangeRateQuote;</span>
+<span class="fc" id="L93">    }</span>
+
+    public Instant getChangedAt() {
+<span class="fc" id="L96">        return changedAt;</span>
+    }
+
+    public void setChangedAt(Instant changedAt) {
+<span class="fc" id="L100">        this.changedAt = changedAt;</span>
+<span class="fc" id="L101">    }</span>
+
+    public AppUserEntity getChangedBy() {
+<span class="fc" id="L104">        return changedBy;</span>
+    }
+
+    public void setChangedBy(AppUserEntity changedBy) {
+<span class="fc" id="L108">        this.changedBy = changedBy;</span>
+<span class="fc" id="L109">    }</span>
+
+    public String getReason() {
+<span class="fc" id="L112">        return reason;</span>
+    }
+
+    public void setReason(String reason) {
+<span class="fc" id="L116">        this.reason = reason;</span>
+<span class="fc" id="L117">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

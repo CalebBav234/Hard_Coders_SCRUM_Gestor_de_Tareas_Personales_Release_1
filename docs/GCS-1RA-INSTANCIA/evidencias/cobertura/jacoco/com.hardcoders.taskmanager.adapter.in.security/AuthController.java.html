@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.security</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.security;
+
+import com.hardcoders.taskmanager.adapter.in.web.error.ErrorResponse;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.AppUserEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.repository.AppUserJpaRepository;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Optional;
+
+/** Inicio de sesión (email + contraseña BCrypt) y datos del usuario autenticado. */
+@RestController
+@RequestMapping(&quot;/api/auth&quot;)
+public class AuthController {
+
+    /** Hash de relleno: se compara aunque el usuario no exista, para no revelar qué correos están registrados. */
+    private static final String DUMMY_HASH = &quot;$2a$10$OjJvUsX8dauFBq4rwyH6KOV5I9qKR2IZn5fJpQf0PbsxyRc8Z0uyq&quot;;
+
+    private final AppUserJpaRepository appUsers;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenService tokens;
+    private final UserDirectory users;
+    private final CurrentActor currentActor;
+
+    public AuthController(AppUserJpaRepository appUsers, PasswordEncoder passwordEncoder, JwtTokenService tokens,
+<span class="fc" id="L41">                          UserDirectory users, CurrentActor currentActor) {</span>
+<span class="fc" id="L42">        this.appUsers = appUsers;</span>
+<span class="fc" id="L43">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L44">        this.tokens = tokens;</span>
+<span class="fc" id="L45">        this.users = users;</span>
+<span class="fc" id="L46">        this.currentActor = currentActor;</span>
+<span class="fc" id="L47">    }</span>
+
+    @PostMapping(&quot;/login&quot;)
+    public ResponseEntity&lt;?&gt; login(@Valid @RequestBody LoginRequest request) {
+<span class="fc" id="L51">        String email = request.email().strip().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L52">        Optional&lt;AppUserEntity&gt; candidate = appUsers.findByEmail(email);</span>
+<span class="fc" id="L53">        String hash = candidate.map(AppUserEntity::getPasswordHash).orElse(DUMMY_HASH);</span>
+<span class="fc" id="L54">        boolean matches = passwordEncoder.matches(request.password(), hash);</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (candidate.isEmpty() || !matches) {</span>
+<span class="fc" id="L56">            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L57">                    .body(ErrorResponse.of(&quot;INVALID_CREDENTIALS&quot;, &quot;Correo o contraseña incorrectos.&quot;));</span>
+        }
+        // La contraseña ya está verificada: un usuario inactivo recibe un aviso propio en lugar
+        // del mensaje genérico, para que sepa que su cuenta sigue existiendo pero está deshabilitada.
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!Boolean.TRUE.equals(candidate.get().getIsActive())) {</span>
+<span class="fc" id="L62">            return ResponseEntity.status(HttpStatus.FORBIDDEN)</span>
+<span class="fc" id="L63">                    .body(ErrorResponse.of(&quot;USER_INACTIVE&quot;, &quot;Tu usuario está inactivo. Contacta al administrador.&quot;));</span>
+        }
+<span class="fc" id="L65">        UserAccount account = users.findById(candidate.get().getUserId()).orElseThrow();</span>
+<span class="fc" id="L66">        JwtTokenService.IssuedToken token = tokens.issue(account);</span>
+<span class="fc" id="L67">        return ResponseEntity.ok(new LoginResponse(token.value(), token.expiresAt(), CurrentUserResponse.from(account)));</span>
+    }
+
+    @GetMapping(&quot;/me&quot;)
+    public CurrentUserResponse me() {
+<span class="nc" id="L72">        Actor actor = currentActor.current();</span>
+<span class="nc" id="L73">        return CurrentUserResponse.from(users.findById(actor.userId()).orElseThrow());</span>
+    }
+
+<span class="fc" id="L76">    public record LoginRequest(</span>
+            @NotBlank(message = &quot;El correo es obligatorio&quot;) @Size(max = 254) String email,
+            @NotBlank(message = &quot;La contraseña es obligatoria&quot;) @Size(max = 200) String password) {
+    }
+
+<span class="fc" id="L81">    public record LoginResponse(String token, Instant expiresAt, CurrentUserResponse user) {</span>
+    }
+
+<span class="fc" id="L84">    public record CurrentUserResponse(Integer userId, String email, String givenNames, String familyNames,</span>
+                                      String fullName, boolean chief, boolean active) {
+        static CurrentUserResponse from(UserAccount account) {
+<span class="fc" id="L87">            return new CurrentUserResponse(account.userId(), account.email(), account.givenNames(),</span>
+<span class="fc" id="L88">                    account.familyNames(), account.fullName(), account.chief(), account.active());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

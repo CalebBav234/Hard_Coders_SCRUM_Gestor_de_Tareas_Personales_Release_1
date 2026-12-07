@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubtaskPersistenceAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence</a> &gt; <span class="el_source">SubtaskPersistenceAdapter.java</span></div><h1>SubtaskPersistenceAdapter.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence;
+
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.AppUserEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.SubtaskEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskEntity;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+/** Adaptador de salida JPA para {@link Subtask} (tabla {@code subtask}). */
+@Component
+class SubtaskPersistenceAdapter implements SubtaskRepository {
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private final CatalogLookup catalogs;
+
+<span class="fc" id="L27">    SubtaskPersistenceAdapter(CatalogLookup catalogs) {</span>
+<span class="fc" id="L28">        this.catalogs = catalogs;</span>
+<span class="fc" id="L29">    }</span>
+
+    @Override
+    public Optional&lt;Subtask&gt; findOpenForUpdate(Integer projectId, Integer subtaskId) {
+<span class="fc" id="L33">        SubtaskEntity entity = entityManager.find(SubtaskEntity.class, subtaskId, LockModeType.PESSIMISTIC_WRITE);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (entity == null</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                || WorkStatus.CANCELADA.name().equals(entity.getStatus().getName())</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                || WorkStatus.CANCELADA.name().equals(entity.getTask().getStatus().getName())</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                || !entity.getTask().getActivity().getStage().getProject().getProjectId().equals(projectId)) {</span>
+<span class="fc" id="L38">            return Optional.empty();</span>
+        }
+<span class="fc" id="L40">        return Optional.of(toDomain(entity));</span>
+    }
+
+    @Override
+    public Optional&lt;Subtask&gt; findForUpdate(Integer taskId, Integer subtaskId) {
+<span class="fc" id="L45">        SubtaskEntity entity = entityManager.find(SubtaskEntity.class, subtaskId, LockModeType.PESSIMISTIC_WRITE);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (entity == null</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                || WorkStatus.CANCELADA.name().equals(entity.getStatus().getName())</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                || WorkStatus.CANCELADA.name().equals(entity.getTask().getStatus().getName())</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                || !entity.getTask().getTaskId().equals(taskId)) {</span>
+<span class="fc" id="L50">            return Optional.empty();</span>
+        }
+<span class="fc" id="L52">        return Optional.of(toDomain(entity));</span>
+    }
+
+    @Override
+    public Optional&lt;Integer&gt; taskIdOf(Integer subtaskId) {
+<span class="fc" id="L57">        return Optional.ofNullable(entityManager.find(SubtaskEntity.class, subtaskId))</span>
+<span class="fc" id="L58">                .map(entity -&gt; entity.getTask().getTaskId());</span>
+    }
+
+    @Override
+    public List&lt;Subtask&gt; findVisibleByTaskIds(Collection&lt;Integer&gt; taskIds) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (taskIds.isEmpty()) {</span>
+<span class="fc" id="L64">            return List.of();</span>
+        }
+<span class="fc" id="L66">        return entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select s from SubtaskEntity s
+                        join fetch s.status st
+                        where s.task.taskId in :ids and st.name &lt;&gt; 'CANCELADA'
+                        order by s.createdAt, s.subtaskId
+                        &quot;&quot;&quot;, SubtaskEntity.class)
+<span class="fc" id="L72">                .setParameter(&quot;ids&quot;, taskIds)</span>
+<span class="fc" id="L73">                .getResultList().stream()</span>
+<span class="fc" id="L74">                .map(SubtaskPersistenceAdapter::toDomain)</span>
+<span class="fc" id="L75">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;Subtask&gt; findArchived(Integer projectId, String likePattern) {
+<span class="fc" id="L80">        StringBuilder sql = new StringBuilder(&quot;&quot;&quot;</span>
+                SELECT st.subtask_id
+                FROM task_manager.subtask st
+                JOIN task_manager.work_status ws ON ws.work_status_id = st.work_status_id
+                JOIN task_manager.task t ON t.task_id = st.task_id
+                JOIN task_manager.activity a ON a.activity_id = t.activity_id
+                JOIN task_manager.stage s ON s.stage_id = a.stage_id
+                WHERE s.project_id = :projectId
+                  AND ws.name IN ('COMPLETADA', 'CANCELADA')
+                &quot;&quot;&quot;);
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L91">            sql.append(&quot; AND (&quot;)</span>
+<span class="fc" id="L92">                    .append(TaskPersistenceAdapter.NORMALIZE.formatted(&quot;st.title&quot;))</span>
+<span class="fc" id="L93">                    .append(&quot; LIKE :pattern ESCAPE '\\' OR &quot;)</span>
+<span class="fc" id="L94">                    .append(TaskPersistenceAdapter.NORMALIZE.formatted(&quot;st.description&quot;))</span>
+<span class="fc" id="L95">                    .append(&quot; LIKE :pattern ESCAPE '\\')&quot;);</span>
+        }
+<span class="fc" id="L97">        sql.append(&quot; ORDER BY COALESCE(CASE WHEN ws.name = 'COMPLETADA' THEN st.completed_at END, st.updated_at) DESC,&quot;)</span>
+<span class="fc" id="L98">                .append(&quot; st.subtask_id DESC&quot;);</span>
+<span class="fc" id="L99">        var query = entityManager.createNativeQuery(sql.toString()).setParameter(&quot;projectId&quot;, projectId);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L101">            query.setParameter(&quot;pattern&quot;, likePattern);</span>
+        }
+<span class="fc" id="L103">        List&lt;Integer&gt; ids = ((List&lt;?&gt;) query.getResultList()).stream()</span>
+<span class="fc" id="L104">                .map(row -&gt; ((Number) row).intValue())</span>
+<span class="fc" id="L105">                .toList();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (ids.isEmpty()) {</span>
+<span class="fc" id="L107">            return List.of();</span>
+        }
+<span class="fc" id="L109">        var byId = entityManager.createQuery(</span>
+                        &quot;select s from SubtaskEntity s join fetch s.status where s.subtaskId in :ids&quot;,
+                        SubtaskEntity.class)
+<span class="fc" id="L112">                .setParameter(&quot;ids&quot;, ids)</span>
+<span class="fc" id="L113">                .getResultList().stream()</span>
+<span class="fc" id="L114">                .collect(java.util.stream.Collectors.toMap(SubtaskEntity::getSubtaskId, s -&gt; s));</span>
+<span class="fc" id="L115">        return ids.stream().map(byId::get).filter(java.util.Objects::nonNull)</span>
+<span class="fc" id="L116">                .map(SubtaskPersistenceAdapter::toDomain).toList();</span>
+    }
+
+    @Override
+    public boolean hasOpenSubtasks(Integer taskId) {
+<span class="fc" id="L121">        Long open = entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select count(s) from SubtaskEntity s
+                        where s.task.taskId = :taskId and s.status.name in ('PENDIENTE', 'EN_PROGRESO')
+                        &quot;&quot;&quot;, Long.class)
+<span class="fc" id="L125">                .setParameter(&quot;taskId&quot;, taskId)</span>
+<span class="fc" id="L126">                .getSingleResult();</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        return open &gt; 0;</span>
+    }
+
+    @Override
+    public Subtask save(Subtask subtask) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        SubtaskEntity entity = subtask.isNew()</span>
+<span class="fc" id="L133">                ? new SubtaskEntity()</span>
+<span class="fc" id="L134">                : entityManager.find(SubtaskEntity.class, subtask.id());</span>
+<span class="fc" id="L135">        entity.setTask(entityManager.getReference(TaskEntity.class, subtask.taskId()));</span>
+<span class="fc" id="L136">        entity.setTitle(subtask.title());</span>
+<span class="fc" id="L137">        entity.setDescription(subtask.description());</span>
+<span class="fc" id="L138">        entity.setStatus(catalogs.workStatus(subtask.status()));</span>
+<span class="fc" id="L139">        entity.setCompletedAt(subtask.completedAt());</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        entity.setCompletedBy(subtask.completedByUserId() == null</span>
+<span class="fc" id="L141">                ? null</span>
+<span class="fc" id="L142">                : entityManager.getReference(AppUserEntity.class, subtask.completedByUserId()));</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (subtask.isNew()) {</span>
+<span class="fc" id="L144">            entity.setCreatedAt(subtask.createdAt());</span>
+<span class="fc" id="L145">            entity.setUpdatedAt(subtask.updatedAt());</span>
+<span class="fc" id="L146">            entityManager.persist(entity);</span>
+        }
+<span class="fc" id="L148">        entityManager.flush();</span>
+        // updated_at lo fija el trigger: se relee para devolver el token de versión real.
+<span class="fc" id="L150">        entityManager.refresh(entity);</span>
+<span class="fc" id="L151">        return toDomain(entity);</span>
+    }
+
+    private static Subtask toDomain(SubtaskEntity entity) {
+<span class="fc" id="L155">        return Subtask.restore(</span>
+<span class="fc" id="L156">                entity.getSubtaskId(),</span>
+<span class="fc" id="L157">                entity.getTask().getTaskId(),</span>
+<span class="fc" id="L158">                entity.getTitle(),</span>
+<span class="fc" id="L159">                entity.getDescription(),</span>
+<span class="fc" id="L160">                WorkStatus.valueOf(entity.getStatus().getName()),</span>
+<span class="fc" id="L161">                entity.getCompletedAt(),</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                entity.getCompletedBy() == null ? null : entity.getCompletedBy().getUserId(),</span>
+<span class="fc" id="L163">                entity.getCreatedAt(),</span>
+<span class="fc" id="L164">                entity.getUpdatedAt());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

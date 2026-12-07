@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransactionalUseCases.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.configuration</a> &gt; <span class="el_source">TransactionalUseCases.java</span></div><h1>TransactionalUseCases.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.configuration;
+
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+
+/**
+ * Decorador de infraestructura: envuelve cada método de un puerto de entrada en una transacción,
+ * para que los casos de uso permanezcan libres de anotaciones de Spring (constitución, punto 7).
+ * Los triggers diferidos de V004 se validan al confirmar esta transacción.
+ */
+final class TransactionalUseCases {
+
+    private TransactionalUseCases() {
+    }
+
+    static &lt;T&gt; T wrap(Class&lt;T&gt; port, T target, PlatformTransactionManager transactionManager, boolean readOnly) {
+<span class="fc" id="L21">        TransactionTemplate template = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L22">        template.setReadOnly(readOnly);</span>
+<span class="fc" id="L23">        Object proxy = Proxy.newProxyInstance(</span>
+<span class="fc" id="L24">                port.getClassLoader(),</span>
+                new Class&lt;?&gt;[] {port},
+                (self, method, args) -&gt; {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">                    if (method.getDeclaringClass() == Object.class) {</span>
+<span class="fc" id="L28">                        return invoke(method, target, args);</span>
+                    }
+<span class="fc" id="L30">                    return template.execute(status -&gt; invoke(method, target, args));</span>
+                });
+<span class="fc" id="L32">        return port.cast(proxy);</span>
+    }
+
+    private static Object invoke(Method method, Object target, Object[] args) {
+        try {
+<span class="fc" id="L37">            return method.invoke(target, args);</span>
+<span class="fc" id="L38">        } catch (InvocationTargetException ex) {</span>
+<span class="fc" id="L39">            Throwable cause = ex.getCause();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (cause instanceof RuntimeException runtime) {</span>
+<span class="fc" id="L41">                throw runtime;</span>
+            }
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (cause instanceof Error error) {</span>
+<span class="fc" id="L44">                throw error;</span>
+            }
+<span class="nc" id="L46">            throw new IllegalStateException(cause);</span>
+<span class="nc" id="L47">        } catch (IllegalAccessException ex) {</span>
+<span class="nc" id="L48">            throw new IllegalStateException(ex);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

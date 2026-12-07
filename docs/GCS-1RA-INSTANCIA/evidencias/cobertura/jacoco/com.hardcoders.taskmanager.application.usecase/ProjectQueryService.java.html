@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectQueryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">ProjectQueryService.java</span></div><h1>ProjectQueryService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.port.in.QueryProjectsUseCase;
+import com.hardcoders.taskmanager.application.result.PlanRevisionResult;
+import com.hardcoders.taskmanager.application.result.ProjectResult;
+import com.hardcoders.taskmanager.application.result.UserSummaryResult;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.SearchText;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+
+import java.util.List;
+
+/** Consultas de proyectos con el filtrado por actor hecho en el servidor. */
+public class ProjectQueryService implements QueryProjectsUseCase {
+
+    private final ProjectRepository projects;
+    private final UserDirectory users;
+    private final CurrentActor currentActor;
+    private final ProjectResultAssembler assembler;
+
+<span class="fc" id="L26">    public ProjectQueryService(ProjectRepository projects, UserDirectory users, CurrentActor currentActor) {</span>
+<span class="fc" id="L27">        this.projects = projects;</span>
+<span class="fc" id="L28">        this.users = users;</span>
+<span class="fc" id="L29">        this.currentActor = currentActor;</span>
+<span class="fc" id="L30">        this.assembler = new ProjectResultAssembler(projects, users);</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Épica 1: el Jefe ve todos los proyectos, el Encargado solo los que le fueron delegados y el
+     * Personal ninguno (no se filtra la existencia de los ajenos: simplemente no se listan).
+     */
+    @Override
+    public List&lt;ProjectResult&gt; listProjects() {
+<span class="fc" id="L39">        Actor actor = currentActor.current();</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L41">            return List.of();</span>
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        List&lt;Project&gt; visible = actor.chief() ? projects.findAll() : projects.findManagedBy(actor.userId());</span>
+<span class="fc" id="L44">        return assembler.toResults(actor, visible);</span>
+    }
+
+    @Override
+    public List&lt;ProjectResult&gt; search(String query) {
+<span class="fc" id="L49">        Actor actor = currentActor.current();</span>
+<span class="pc bpc" id="L50" title="2 of 4 branches missed.">        if (actor == null || !actor.active()) {</span>
+<span class="nc" id="L51">            return List.of();</span>
+        }
+<span class="fc" id="L53">        String like = SearchText.likePattern(query).orElse(null);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        List&lt;Project&gt; visible = actor.chief() ? projects.search(like) : projects.searchManagedBy(actor.userId(), like);</span>
+<span class="fc" id="L55">        return assembler.toResults(actor, visible);</span>
+    }
+
+    @Override
+    public ProjectResult getProject(Integer projectId) {
+<span class="fc" id="L60">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L61">        return assembler.toResult(actor, loadVisible(actor, projectId));</span>
+    }
+
+    @Override
+    public List&lt;PlanRevisionResult&gt; planHistory(Integer projectId) {
+<span class="fc" id="L66">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L67">        Project project = loadVisible(actor, projectId);</span>
+<span class="fc" id="L68">        return assembler.toRevisionResults(projects.planHistory(project.id()));</span>
+    }
+
+    @Override
+    public List&lt;UserSummaryResult&gt; eligibleManagers() {
+<span class="fc" id="L73">        ProjectAccessPolicy.requireChief(currentActor.current(), &quot;consultar los encargados disponibles&quot;);</span>
+<span class="fc" id="L74">        return users.findActive().stream().map(ProjectResultAssembler::summary).toList();</span>
+    }
+
+    private Project loadVisible(Actor actor, Integer projectId) {
+<span class="fc" id="L78">        return projects.findById(projectId)</span>
+<span class="fc" id="L79">                .filter(project -&gt; ProjectAccessPolicy.canView(actor, project))</span>
+<span class="fc" id="L80">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

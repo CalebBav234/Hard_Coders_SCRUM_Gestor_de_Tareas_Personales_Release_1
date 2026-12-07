@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectPersistenceAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence</a> &gt; <span class="el_source">ProjectPersistenceAdapter.java</span></div><h1>ProjectPersistenceAdapter.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence;
+
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.AppUserEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.ProjectEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.ProjectPlanHistoryEntity;
+import com.hardcoders.taskmanager.domain.model.PlanRevision;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.ProjectStatus;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+/** Adaptador de salida JPA para {@link Project}: tablas {@code project} y {@code project_plan_history}. */
+@Component
+class ProjectPersistenceAdapter implements ProjectRepository {
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private final CatalogLookup catalogs;
+
+<span class="fc" id="L29">    ProjectPersistenceAdapter(CatalogLookup catalogs) {</span>
+<span class="fc" id="L30">        this.catalogs = catalogs;</span>
+<span class="fc" id="L31">    }</span>
+
+    @Override
+    public Optional&lt;Project&gt; findById(Integer projectId) {
+<span class="fc" id="L35">        return Optional.ofNullable(entityManager.find(ProjectEntity.class, projectId)).map(this::toDomain);</span>
+    }
+
+    @Override
+    public Optional&lt;Project&gt; findForUpdate(Integer projectId) {
+        // SELECT ... FOR UPDATE solo sobre la fila del proyecto.
+<span class="fc" id="L41">        return Optional.ofNullable(entityManager.find(ProjectEntity.class, projectId, LockModeType.PESSIMISTIC_WRITE))</span>
+<span class="fc" id="L42">                .map(this::toDomain);</span>
+    }
+
+    @Override
+    public List&lt;Project&gt; findAll() {
+<span class="fc" id="L47">        return entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select p from ProjectEntity p join fetch p.status
+                        order by p.createdAt desc, p.projectId desc
+                        &quot;&quot;&quot;, ProjectEntity.class)
+<span class="fc" id="L51">                .getResultList().stream()</span>
+<span class="fc" id="L52">                .map(this::toDomain)</span>
+<span class="fc" id="L53">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;Project&gt; findManagedBy(Integer managerUserId) {
+<span class="fc" id="L58">        return entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select p from ProjectEntity p join fetch p.status
+                        where p.manager.userId = :managerId
+                        order by p.createdAt desc, p.projectId desc
+                        &quot;&quot;&quot;, ProjectEntity.class)
+<span class="fc" id="L63">                .setParameter(&quot;managerId&quot;, managerUserId)</span>
+<span class="fc" id="L64">                .getResultList().stream()</span>
+<span class="fc" id="L65">                .map(this::toDomain)</span>
+<span class="fc" id="L66">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;Project&gt; search(String likePattern) {
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (likePattern == null) {</span>
+<span class="nc" id="L72">            return findAll();</span>
+        }
+<span class="nc" id="L74">        String normalize = &quot;translate(lower(coalesce(%s, '')), 'áéíóúüñ', 'aeiouun')&quot;;</span>
+<span class="nc" id="L75">        return entityManager.createQuery(</span>
+<span class="nc" id="L76">                        &quot;select p from ProjectEntity p join fetch p.status where &quot; + normalize.formatted(&quot;p.name&quot;) + &quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' or &quot; + normalize.formatted(&quot;p.description&quot;) + &quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' order by p.createdAt desc, p.projectId desc&quot;,</span>
+                        ProjectEntity.class)
+<span class="nc" id="L78">                .setParameter(&quot;pattern&quot;, likePattern)</span>
+<span class="nc" id="L79">                .getResultList().stream()</span>
+<span class="nc" id="L80">                .map(this::toDomain)</span>
+<span class="nc" id="L81">                .toList();</span>
+    }
+
+    @Override
+    public List&lt;Project&gt; searchManagedBy(Integer managerUserId, String likePattern) {
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (likePattern == null) {</span>
+<span class="nc" id="L87">            return findManagedBy(managerUserId);</span>
+        }
+<span class="nc" id="L89">        String normalize = &quot;translate(lower(coalesce(%s, '')), 'áéíóúüñ', 'aeiouun')&quot;;</span>
+<span class="nc" id="L90">        return entityManager.createQuery(</span>
+<span class="nc" id="L91">                        &quot;select p from ProjectEntity p join fetch p.status where p.manager.userId = :managerId and (&quot; + normalize.formatted(&quot;p.name&quot;) + &quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' or &quot; + normalize.formatted(&quot;p.description&quot;) + &quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;') order by p.createdAt desc, p.projectId desc&quot;,</span>
+                        ProjectEntity.class)
+<span class="nc" id="L93">                .setParameter(&quot;managerId&quot;, managerUserId)</span>
+<span class="nc" id="L94">                .setParameter(&quot;pattern&quot;, likePattern)</span>
+<span class="nc" id="L95">                .getResultList().stream()</span>
+<span class="nc" id="L96">                .map(this::toDomain)</span>
+<span class="nc" id="L97">                .toList();</span>
+    }
+
+    @Override
+    public BigDecimal allocatedBudget(Integer projectId) {
+<span class="fc" id="L102">        Object sum = entityManager.createNativeQuery(&quot;&quot;&quot;</span>
+                        SELECT COALESCE(SUM(t.allocated_budget_bob), 0)
+                        FROM task_manager.task t
+                        JOIN task_manager.activity a ON a.activity_id = t.activity_id
+                        JOIN task_manager.stage s ON s.stage_id = a.stage_id
+                        JOIN task_manager.work_status ws ON ws.work_status_id = t.work_status_id
+                        WHERE s.project_id = :projectId AND ws.name &lt;&gt; 'CANCELADA'
+                        &quot;&quot;&quot;)
+<span class="fc" id="L110">                .setParameter(&quot;projectId&quot;, projectId)</span>
+<span class="fc" id="L111">                .getSingleResult();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        return sum instanceof BigDecimal value ? value.setScale(2) : new BigDecimal(sum.toString()).setScale(2);</span>
+    }
+
+    @Override
+    public List&lt;PlanRevision&gt; planHistory(Integer projectId) {
+<span class="fc" id="L117">        return entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select h from ProjectPlanHistoryEntity h
+                        where h.project.projectId = :projectId
+                        order by h.id.revisionNumber desc
+                        &quot;&quot;&quot;, ProjectPlanHistoryEntity.class)
+<span class="fc" id="L122">                .setParameter(&quot;projectId&quot;, projectId)</span>
+<span class="fc" id="L123">                .getResultList().stream()</span>
+<span class="fc" id="L124">                .map(h -&gt; new PlanRevision(h.getId().getRevisionNumber(), h.getBudgetBob(),</span>
+<span class="fc" id="L125">                        h.getEstimatedDurationMinutes(), h.getChangedAt(), h.getChangedBy().getUserId(),</span>
+<span class="fc" id="L126">                        h.getReason()))</span>
+<span class="fc" id="L127">                .toList();</span>
+    }
+
+    @Override
+    public Project save(Project project) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        ProjectEntity entity = project.isNew()</span>
+<span class="fc" id="L133">                ? new ProjectEntity()</span>
+<span class="fc" id="L134">                : entityManager.find(ProjectEntity.class, project.id());</span>
+<span class="fc" id="L135">        entity.setName(project.name());</span>
+<span class="fc" id="L136">        entity.setDescription(project.description());</span>
+<span class="fc" id="L137">        entity.setManager(entityManager.getReference(AppUserEntity.class, project.managerUserId()));</span>
+<span class="fc" id="L138">        entity.setStatus(catalogs.projectStatus(project.status().name()));</span>
+<span class="fc" id="L139">        entity.setBudgetBob(project.budgetBob());</span>
+<span class="fc" id="L140">        entity.setEstimatedDurationMinutes(project.estimatedDurationMinutes());</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        if (project.isNew()) {</span>
+<span class="fc" id="L142">            entity.setCreatedBy(entityManager.getReference(AppUserEntity.class, project.createdByUserId()));</span>
+<span class="fc" id="L143">            entity.setCreatedAt(project.createdAt());</span>
+<span class="fc" id="L144">            entity.setUpdatedAt(project.updatedAt());</span>
+<span class="fc" id="L145">            entityManager.persist(entity);</span>
+<span class="fc" id="L146">            entityManager.flush();</span>
+        }
+        // PROJECT ||--|{ PROJECT_PLAN_HISTORY: el trigger diferido exige la revisión en esta transacción.
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (PlanRevision revision : project.pendingRevisions()) {</span>
+<span class="fc" id="L150">            ProjectPlanHistoryEntity row = new ProjectPlanHistoryEntity();</span>
+<span class="fc" id="L151">            row.setProject(entity);</span>
+<span class="fc" id="L152">            row.getId().setRevisionNumber(revision.revisionNumber());</span>
+<span class="fc" id="L153">            row.setBudgetBob(revision.budgetBob());</span>
+<span class="fc" id="L154">            row.setEstimatedDurationMinutes(revision.estimatedDurationMinutes());</span>
+<span class="fc" id="L155">            row.setChangedAt(revision.changedAt());</span>
+<span class="fc" id="L156">            row.setChangedBy(entityManager.getReference(AppUserEntity.class, revision.changedByUserId()));</span>
+<span class="fc" id="L157">            row.setReason(revision.reason());</span>
+<span class="fc" id="L158">            entityManager.persist(row);</span>
+<span class="fc" id="L159">        }</span>
+<span class="fc" id="L160">        entityManager.flush();</span>
+        // updated_at lo fija el trigger: se relee para devolver el token de versión real.
+<span class="fc" id="L162">        entityManager.refresh(entity);</span>
+<span class="fc" id="L163">        return toDomain(entity);</span>
+    }
+
+    private Project toDomain(ProjectEntity entity) {
+<span class="fc" id="L167">        Number last = (Number) entityManager.createNativeQuery(&quot;&quot;&quot;</span>
+                        SELECT COALESCE(MAX(revision_number), 0)
+                        FROM task_manager.project_plan_history WHERE project_id = :projectId
+                        &quot;&quot;&quot;)
+<span class="fc" id="L171">                .setParameter(&quot;projectId&quot;, entity.getProjectId())</span>
+<span class="fc" id="L172">                .getSingleResult();</span>
+<span class="fc" id="L173">        Instant updatedAt = entity.getUpdatedAt();</span>
+<span class="fc" id="L174">        return Project.restore(</span>
+<span class="fc" id="L175">                entity.getProjectId(),</span>
+<span class="fc" id="L176">                entity.getName(),</span>
+<span class="fc" id="L177">                entity.getDescription(),</span>
+<span class="fc" id="L178">                entity.getManager().getUserId(),</span>
+<span class="fc" id="L179">                ProjectStatus.valueOf(entity.getStatus().getName()),</span>
+<span class="fc" id="L180">                entity.getBudgetBob(),</span>
+<span class="fc" id="L181">                entity.getEstimatedDurationMinutes(),</span>
+<span class="fc" id="L182">                entity.getCreatedBy().getUserId(),</span>
+<span class="fc" id="L183">                entity.getCreatedAt(),</span>
+                updatedAt,
+<span class="fc" id="L185">                last.intValue());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

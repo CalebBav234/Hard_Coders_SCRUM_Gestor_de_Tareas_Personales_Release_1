@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskPersistenceAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence</a> &gt; <span class="el_source">TaskPersistenceAdapter.java</span></div><h1>TaskPersistenceAdapter.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence;
+
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.ActivityEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.AppUserEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskPlanHistoryEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.TaskStatusHistoryEntity;
+import com.hardcoders.taskmanager.domain.model.Activity;
+import com.hardcoders.taskmanager.domain.model.PlanRevision;
+import com.hardcoders.taskmanager.domain.model.StatusChange;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.model.TaskPriority;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Adaptador de salida JPA para {@link Task}: tabla {@code task} + {@code task_status_history} + {@code task_plan_history}. */
+@Component
+class TaskPersistenceAdapter implements TaskRepository {
+
+    /** Misma normalización que {@code SearchText}: minúsculas y sin acentos. */
+    static final String NORMALIZE = &quot;translate(lower(coalesce(%s, '')), 'áéíóúüñ', 'aeiouun')&quot;;
+
+    private static final String VISIBLE_STATUSES = &quot;('PENDIENTE', 'EN_PROGRESO', 'COMPLETADA')&quot;;
+    private static final String ARCHIVED_STATUSES = &quot;('COMPLETADA', 'CANCELADA')&quot;;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private final CatalogLookup catalogs;
+
+<span class="fc" id="L45">    TaskPersistenceAdapter(CatalogLookup catalogs) {</span>
+<span class="fc" id="L46">        this.catalogs = catalogs;</span>
+<span class="fc" id="L47">    }</span>
+
+    @Override
+    public Optional&lt;Task&gt; findOpenForUpdate(Integer projectId, Integer taskId) {
+        // Bloquea solo la fila de task (SELECT ... FOR UPDATE), sin arrastrar los catálogos.
+<span class="fc" id="L52">        TaskEntity entity = entityManager.find(TaskEntity.class, taskId, LockModeType.PESSIMISTIC_WRITE);</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">        if (entity == null || !belongsTo(entity, projectId)</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                || WorkStatus.CANCELADA.name().equals(entity.getStatus().getName())) {</span>
+<span class="fc" id="L55">            return Optional.empty();</span>
+        }
+<span class="fc" id="L57">        return Optional.of(toDomain(entity, history(List.of(taskId)).getOrDefault(taskId, List.of()),</span>
+<span class="fc" id="L58">                lastRevisions(List.of(taskId)).getOrDefault(taskId, 0)));</span>
+    }
+
+    @Override
+    public Optional&lt;Task&gt; findVisible(Integer projectId, Integer taskId) {
+<span class="fc" id="L63">        return load(idsQuery(projectId, VISIBLE_STATUSES, null, &quot;t.task_id = :taskId&quot;, taskId)).stream().findFirst();</span>
+    }
+
+    @Override
+    public List&lt;Task&gt; findVisible(Integer projectId, String likePattern) {
+<span class="fc" id="L68">        return load(idsQuery(projectId, VISIBLE_STATUSES, likePattern, null, null));</span>
+    }
+
+    @Override
+    public List&lt;Task&gt; findArchived(Integer projectId, String likePattern) {
+<span class="fc" id="L73">        return load(idsQuery(projectId, ARCHIVED_STATUSES, likePattern, null, null));</span>
+    }
+
+    @Override
+    public List&lt;Task&gt; searchAll(String likePattern) {
+<span class="fc" id="L78">        StringBuilder sql = new StringBuilder(&quot;&quot;&quot;</span>
+                SELECT DISTINCT t.task_id, t.sort_order
+                FROM task_manager.task t
+                JOIN task_manager.activity a ON a.activity_id = t.activity_id
+                JOIN task_manager.stage s ON s.stage_id = a.stage_id
+                JOIN task_manager.work_status ws ON ws.work_status_id = t.work_status_id
+                WHERE ws.name IN ('PENDIENTE', 'EN_PROGRESO', 'COMPLETADA')&quot;&quot;&quot;);
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (likePattern != null) {</span>
+<span class="nc" id="L86">            sql.append(&quot; AND (&quot;).append(NORMALIZE.formatted(&quot;t.title&quot;))</span>
+<span class="nc" id="L87">                    .append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR &quot;)</span>
+<span class="nc" id="L88">                    .append(NORMALIZE.formatted(&quot;t.description&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR EXISTS (&quot;)</span>
+<span class="nc" id="L89">                    .append(&quot;SELECT 1 FROM task_manager.subtask st &quot;)</span>
+<span class="nc" id="L90">                    .append(&quot;JOIN task_manager.work_status sws ON sws.work_status_id = st.work_status_id &quot;)</span>
+<span class="nc" id="L91">                    .append(&quot;WHERE st.task_id = t.task_id AND sws.name &lt;&gt; 'CANCELADA' AND (&quot;)</span>
+<span class="nc" id="L92">                    .append(NORMALIZE.formatted(&quot;st.title&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR &quot;)</span>
+<span class="nc" id="L93">                    .append(NORMALIZE.formatted(&quot;st.description&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;')))&quot;);</span>
+        }
+<span class="fc" id="L95">        sql.append(&quot; ORDER BY t.sort_order, t.task_id DESC&quot;);</span>
+<span class="fc" id="L96">        var query = entityManager.createNativeQuery(sql.toString());</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (likePattern != null) {</span>
+<span class="nc" id="L98">            query.setParameter(&quot;pattern&quot;, likePattern);</span>
+        }
+<span class="fc" id="L100">        List&lt;Integer&gt; ids = ((List&lt;Object[]&gt;) query.getResultList()).stream()</span>
+<span class="pc" id="L101">                .map(row -&gt; ((Number) row[0]).intValue()).toList();</span>
+<span class="fc" id="L102">        return load(ids);</span>
+    }
+
+    @Override
+    public List&lt;Task&gt; searchVisibleFor(Integer workerUserId, String likePattern) {
+<span class="fc" id="L107">        List&lt;Integer&gt; ids = assignedTaskIds(workerUserId, likePattern);</span>
+<span class="fc" id="L108">        return load(ids);</span>
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void reorderTasks(Integer activityId, List&lt;Integer&gt; taskIds) {
+<span class="fc bfc" id="L114" title="All 4 branches covered.">        if (taskIds == null || taskIds.isEmpty()) {</span>
+<span class="fc" id="L115">            return;</span>
+        }
+<span class="fc" id="L117">        int idx = 0;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (Integer id : taskIds) {</span>
+<span class="fc" id="L119">            entityManager.createQuery(&quot;update TaskEntity t set t.sortOrder = :order where t.taskId = :id and t.activity.activityId = :activityId&quot;)</span>
+<span class="fc" id="L120">                    .setParameter(&quot;order&quot;, idx++)</span>
+<span class="fc" id="L121">                    .setParameter(&quot;id&quot;, id)</span>
+<span class="fc" id="L122">                    .setParameter(&quot;activityId&quot;, activityId)</span>
+<span class="fc" id="L123">                    .executeUpdate();</span>
+<span class="fc" id="L124">        }</span>
+<span class="fc" id="L125">    }</span>
+
+    @Override
+    public List&lt;Task&gt; findAssignedTo(Integer workerUserId, String likePattern) {
+<span class="fc" id="L129">        List&lt;Integer&gt; ids = assignedTaskIds(workerUserId, likePattern);</span>
+<span class="fc" id="L130">        return load(ids);</span>
+    }
+
+    @Override
+    public Optional&lt;Task&gt; findAssignedForUpdate(Integer workerUserId, Integer taskId) {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (assignedTaskIds(workerUserId, null).contains(taskId)) {</span>
+<span class="fc" id="L136">            return findOpenForUpdate(projectIdOf(taskId).orElse(null), taskId);</span>
+        }
+<span class="fc" id="L138">        return Optional.empty();</span>
+    }
+
+    @Override
+    public Optional&lt;Integer&gt; projectIdOf(Integer taskId) {
+<span class="fc" id="L143">        return Optional.ofNullable(entityManager.find(TaskEntity.class, taskId))</span>
+<span class="fc" id="L144">                .map(entity -&gt; entity.getActivity().getStage().getProject().getProjectId());</span>
+    }
+
+    @Override
+    public Task save(Task task) {
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        TaskEntity entity = task.isNew() ? new TaskEntity() : entityManager.find(TaskEntity.class, task.id());</span>
+<span class="fc" id="L150">        entity.setActivity(entityManager.getReference(ActivityEntity.class, task.activity().id()));</span>
+<span class="fc" id="L151">        entity.setTitle(task.title());</span>
+<span class="fc" id="L152">        entity.setDescription(task.description());</span>
+<span class="fc" id="L153">        entity.setStatus(catalogs.workStatus(task.status()));</span>
+<span class="fc" id="L154">        entity.setPriority(catalogs.priority(task.priority()));</span>
+<span class="fc" id="L155">        entity.setActualDurationMinutes(task.actualDurationMinutes());</span>
+<span class="fc" id="L156">        entity.setCompletedAt(task.completedAt());</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        entity.setCompletedBy(task.completedByUserId() == null</span>
+<span class="fc" id="L158">                ? null : entityManager.getReference(AppUserEntity.class, task.completedByUserId()));</span>
+
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (task.isNew()) {</span>
+<span class="fc" id="L161">            entity.setAllocatedBudgetBob(task.allocatedBudgetBob());</span>
+<span class="fc" id="L162">            entity.setEstimatedDurationMinutes(task.estimatedDurationMinutes());</span>
+<span class="fc" id="L163">            entity.setCreatedAt(task.createdAt());</span>
+<span class="fc" id="L164">            entity.setUpdatedAt(task.updatedAt());</span>
+<span class="fc" id="L165">            entityManager.persist(entity);</span>
+<span class="fc" id="L166">            entityManager.flush();</span>
+        }
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (PlanRevision revision : task.pendingRevisions()) {</span>
+<span class="fc" id="L169">            persistPlanRevision(entity, revision);</span>
+<span class="fc" id="L170">        }</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (StatusChange change : task.pendingChanges()) {</span>
+<span class="fc" id="L172">            persistStatusChange(entity, change);</span>
+<span class="fc" id="L173">        }</span>
+
+<span class="fc" id="L175">        entityManager.flush();</span>
+        // updated_at lo fija el trigger: se relee para devolver el token de versión real.
+<span class="fc" id="L177">        entityManager.refresh(entity);</span>
+<span class="fc" id="L178">        Integer id = entity.getTaskId();</span>
+<span class="fc" id="L179">        return toDomain(entity, history(List.of(id)).getOrDefault(id, List.of()),</span>
+<span class="fc" id="L180">                lastRevisions(List.of(id)).getOrDefault(id, 0));</span>
+    }
+
+    private void persistPlanRevision(TaskEntity entity, PlanRevision revision) {
+        // TASK ||--|{ TASK_PLAN_HISTORY: la revisión 1 se crea junto con la tarea.
+<span class="fc" id="L185">        TaskPlanHistoryEntity row = new TaskPlanHistoryEntity();</span>
+<span class="fc" id="L186">        row.setTask(entity);</span>
+<span class="fc" id="L187">        row.getId().setRevisionNumber(revision.revisionNumber());</span>
+<span class="fc" id="L188">        row.setAllocatedBudgetBob(revision.budgetBob());</span>
+<span class="fc" id="L189">        row.setEstimatedDurationMinutes(revision.estimatedDurationMinutes());</span>
+<span class="fc" id="L190">        row.setChangedAt(revision.changedAt());</span>
+<span class="fc" id="L191">        row.setChangedBy(entityManager.getReference(AppUserEntity.class, revision.changedByUserId()));</span>
+<span class="fc" id="L192">        row.setReason(revision.reason());</span>
+<span class="fc" id="L193">        entityManager.persist(row);</span>
+<span class="fc" id="L194">    }</span>
+
+    private void persistStatusChange(TaskEntity entity, StatusChange change) {
+<span class="fc" id="L197">        TaskStatusHistoryEntity row = new TaskStatusHistoryEntity();</span>
+<span class="fc" id="L198">        row.setTask(entity);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        row.setPreviousStatus(change.previousStatus() == null ? null : catalogs.workStatus(change.previousStatus()));</span>
+<span class="fc" id="L200">        row.setNewStatus(catalogs.workStatus(change.newStatus()));</span>
+<span class="fc" id="L201">        row.setChangedAt(change.changedAt());</span>
+<span class="fc" id="L202">        row.setChangedBy(entityManager.getReference(AppUserEntity.class, change.changedByUserId()));</span>
+<span class="fc" id="L203">        row.setReason(change.reason());</span>
+<span class="fc" id="L204">        entityManager.persist(row);</span>
+<span class="fc" id="L205">    }</span>
+
+    private boolean belongsTo(TaskEntity entity, Integer projectId) {
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">        return projectId != null</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                &amp;&amp; entity.getActivity().getStage().getProject().getProjectId().equals(projectId);</span>
+    }
+
+    private List&lt;Integer&gt; assignedTaskIds(Integer workerUserId, String likePattern) {
+<span class="fc" id="L213">        StringBuilder sql = new StringBuilder(&quot;&quot;&quot;</span>
+                SELECT t.task_id
+                FROM task_manager.task t
+                JOIN task_manager.activity a ON a.activity_id = t.activity_id
+                JOIN task_manager.stage s ON s.stage_id = a.stage_id
+                JOIN task_manager.work_status ws ON ws.work_status_id = t.work_status_id
+                JOIN task_manager.task_assignment ta ON ta.task_id = t.task_id
+                WHERE ta.worker_user_id = :workerId
+<span class="fc" id="L221">                  AND ws.name IN\s&quot;&quot;&quot;).append(VISIBLE_STATUSES);</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L223">            sql.append(&quot; AND (&quot;).append(NORMALIZE.formatted(&quot;t.title&quot;))</span>
+<span class="fc" id="L224">                    .append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR &quot;)</span>
+<span class="fc" id="L225">                    .append(NORMALIZE.formatted(&quot;t.description&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;')&quot;);</span>
+        }
+<span class="fc" id="L227">        sql.append(&quot; ORDER BY t.created_at DESC, t.task_id DESC&quot;);</span>
+<span class="fc" id="L228">        var query = entityManager.createNativeQuery(sql.toString()).setParameter(&quot;workerId&quot;, workerUserId);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L230">            query.setParameter(&quot;pattern&quot;, likePattern);</span>
+        }
+<span class="fc" id="L232">        return ((List&lt;?&gt;) query.getResultList()).stream()</span>
+<span class="fc" id="L233">                .map(row -&gt; ((Number) row).intValue()).toList();</span>
+    }
+
+    private List&lt;Integer&gt; idsQuery(Integer projectId, String statuses, String likePattern,
+                                   String extraCondition, Integer taskId) {
+<span class="fc" id="L238">        StringBuilder sql = new StringBuilder(&quot;&quot;&quot;</span>
+                SELECT t.task_id
+                FROM task_manager.task t
+                JOIN task_manager.activity a ON a.activity_id = t.activity_id
+                JOIN task_manager.stage s ON s.stage_id = a.stage_id
+                JOIN task_manager.work_status ws ON ws.work_status_id = t.work_status_id
+                WHERE s.project_id = :projectId
+<span class="fc" id="L245">                  AND ws.name IN\s&quot;&quot;&quot;).append(statuses);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (extraCondition != null) {</span>
+<span class="fc" id="L247">            sql.append(&quot; AND &quot;).append(extraCondition);</span>
+        }
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L250">            sql.append(&quot; AND (&quot;)</span>
+<span class="fc" id="L251">                    .append(NORMALIZE.formatted(&quot;t.title&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR &quot;)</span>
+<span class="fc" id="L252">                    .append(NORMALIZE.formatted(&quot;t.description&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR EXISTS (&quot;)</span>
+<span class="fc" id="L253">                    .append(&quot;SELECT 1 FROM task_manager.subtask st &quot;)</span>
+<span class="fc" id="L254">                    .append(&quot;JOIN task_manager.work_status sws ON sws.work_status_id = st.work_status_id &quot;)</span>
+<span class="fc" id="L255">                    .append(&quot;WHERE st.task_id = t.task_id AND sws.name &lt;&gt; 'CANCELADA' AND (&quot;)</span>
+<span class="fc" id="L256">                    .append(NORMALIZE.formatted(&quot;st.title&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;' OR &quot;)</span>
+<span class="fc" id="L257">                    .append(NORMALIZE.formatted(&quot;st.description&quot;)).append(&quot; LIKE :pattern ESCAPE '&quot; + &quot;\\&quot; + &quot;')))&quot;);</span>
+        }
+<span class="fc" id="L259">        sql.append(&quot; ORDER BY CASE WHEN ws.name IN ('COMPLETADA', 'CANCELADA')&quot;)</span>
+<span class="fc" id="L260">                .append(&quot; THEN COALESCE(CASE WHEN ws.name = 'COMPLETADA' THEN t.completed_at END, t.updated_at)&quot;)</span>
+<span class="fc" id="L261">                .append(&quot; ELSE t.created_at END DESC, t.task_id DESC&quot;);</span>
+
+<span class="fc" id="L263">        var query = entityManager.createNativeQuery(sql.toString()).setParameter(&quot;projectId&quot;, projectId);</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (likePattern != null) {</span>
+<span class="fc" id="L265">            query.setParameter(&quot;pattern&quot;, likePattern);</span>
+        }
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        if (taskId != null) {</span>
+<span class="fc" id="L268">            query.setParameter(&quot;taskId&quot;, taskId);</span>
+        }
+<span class="fc" id="L270">        return ((List&lt;?&gt;) query.getResultList()).stream()</span>
+<span class="fc" id="L271">                .map(row -&gt; ((Number) row).intValue()).toList();</span>
+    }
+
+    private List&lt;Task&gt; load(List&lt;Integer&gt; ids) {
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (ids.isEmpty()) {</span>
+<span class="fc" id="L276">            return List.of();</span>
+        }
+<span class="fc" id="L278">        Map&lt;Integer, TaskEntity&gt; entities = entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select t from TaskEntity t
+                        join fetch t.activity
+                        join fetch t.status
+                        join fetch t.priority
+                        where t.taskId in :ids
+                        &quot;&quot;&quot;, TaskEntity.class)
+<span class="fc" id="L285">                .setParameter(&quot;ids&quot;, ids)</span>
+<span class="fc" id="L286">                .getResultList()</span>
+<span class="fc" id="L287">                .stream()</span>
+<span class="fc" id="L288">                .collect(Collectors.toMap(TaskEntity::getTaskId, Function.identity()));</span>
+<span class="fc" id="L289">        Map&lt;Integer, List&lt;StatusChange&gt;&gt; histories = history(ids);</span>
+<span class="fc" id="L290">        Map&lt;Integer, Integer&gt; revisions = lastRevisions(ids);</span>
+<span class="fc" id="L291">        List&lt;Task&gt; tasks = new ArrayList&lt;&gt;(ids.size());</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        for (Integer id : ids) {</span>
+<span class="fc" id="L293">            TaskEntity entity = entities.get(id);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">            if (entity != null) {</span>
+<span class="fc" id="L295">                tasks.add(toDomain(entity, histories.getOrDefault(id, List.of()), revisions.getOrDefault(id, 0)));</span>
+            }
+<span class="fc" id="L297">        }</span>
+<span class="fc" id="L298">        return tasks;</span>
+    }
+
+    private Map&lt;Integer, List&lt;StatusChange&gt;&gt; history(Collection&lt;Integer&gt; taskIds) {
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">        if (taskIds.isEmpty()) {</span>
+<span class="nc" id="L303">            return Map.of();</span>
+        }
+<span class="fc" id="L305">        List&lt;Object[]&gt; rows = entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select h.task.taskId, h.taskStatusHistoryId, p.name, n.name,
+                               h.changedAt, h.changedBy.userId, h.reason
+                        from TaskStatusHistoryEntity h
+                        join h.newStatus n
+                        left join h.previousStatus p
+                        where h.task.taskId in :ids
+                        order by h.changedAt, h.taskStatusHistoryId
+                        &quot;&quot;&quot;, Object[].class)
+<span class="fc" id="L314">                .setParameter(&quot;ids&quot;, taskIds)</span>
+<span class="fc" id="L315">                .getResultList();</span>
+<span class="fc" id="L316">        Map&lt;Integer, List&lt;StatusChange&gt;&gt; byTask = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L318">            byTask.computeIfAbsent((Integer) row[0], ignored -&gt; new ArrayList&lt;&gt;())</span>
+<span class="fc" id="L319">                    .add(new StatusChange(</span>
+                            (Integer) row[1],
+<span class="fc bfc" id="L321" title="All 2 branches covered.">                            row[2] == null ? null : WorkStatus.valueOf((String) row[2]),</span>
+<span class="fc" id="L322">                            WorkStatus.valueOf((String) row[3]),</span>
+                            (java.time.Instant) row[4],
+                            (Integer) row[5],
+                            (String) row[6]));
+<span class="fc" id="L326">        }</span>
+<span class="fc" id="L327">        return byTask;</span>
+    }
+
+    private Map&lt;Integer, Integer&gt; lastRevisions(Collection&lt;Integer&gt; taskIds) {
+<span class="pc bpc" id="L331" title="1 of 2 branches missed.">        if (taskIds.isEmpty()) {</span>
+<span class="nc" id="L332">            return Map.of();</span>
+        }
+<span class="fc" id="L334">        List&lt;Object[]&gt; rows = entityManager.createQuery(&quot;&quot;&quot;</span>
+                        select h.task.taskId, max(h.id.revisionNumber)
+                        from TaskPlanHistoryEntity h
+                        where h.task.taskId in :ids
+                        group by h.task.taskId
+                        &quot;&quot;&quot;, Object[].class)
+<span class="fc" id="L340">                .setParameter(&quot;ids&quot;, taskIds)</span>
+<span class="fc" id="L341">                .getResultList();</span>
+<span class="fc" id="L342">        Map&lt;Integer, Integer&gt; byTask = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L344">            byTask.put((Integer) row[0], ((Number) row[1]).intValue());</span>
+<span class="fc" id="L345">        }</span>
+<span class="fc" id="L346">        return byTask;</span>
+    }
+
+    private static Task toDomain(TaskEntity entity, List&lt;StatusChange&gt; history, int lastRevisionNumber) {
+<span class="fc" id="L350">        ActivityEntity activity = entity.getActivity();</span>
+<span class="fc" id="L351">        BigDecimal budget = entity.getAllocatedBudgetBob();</span>
+<span class="fc" id="L352">        return Task.restore(</span>
+<span class="fc" id="L353">                entity.getTaskId(),</span>
+<span class="fc" id="L354">                Activity.reference(activity.getActivityId(), activity.getName()),</span>
+<span class="fc" id="L355">                entity.getTitle(),</span>
+<span class="fc" id="L356">                entity.getDescription(),</span>
+<span class="fc" id="L357">                WorkStatus.valueOf(entity.getStatus().getName()),</span>
+<span class="fc" id="L358">                TaskPriority.valueOf(entity.getPriority().getName()),</span>
+                budget,
+<span class="fc" id="L360">                entity.getEstimatedDurationMinutes(),</span>
+<span class="fc" id="L361">                entity.getActualDurationMinutes(),</span>
+<span class="fc" id="L362">                entity.getCompletedAt(),</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">                entity.getCompletedBy() == null ? null : entity.getCompletedBy().getUserId(),</span>
+<span class="fc" id="L364">                entity.getCreatedAt(),</span>
+<span class="fc" id="L365">                entity.getUpdatedAt(),</span>
+                history,
+                lastRevisionNumber);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

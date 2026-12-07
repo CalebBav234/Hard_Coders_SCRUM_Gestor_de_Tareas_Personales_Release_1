@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskCommandService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">TaskCommandService.java</span></div><h1>TaskCommandService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.command.ChangeActivityCommand;
+import com.hardcoders.taskmanager.application.command.CreateTaskCommand;
+import com.hardcoders.taskmanager.application.command.TaskCommands.TransitionCommand;
+import com.hardcoders.taskmanager.application.command.TaskCommands.UpdateTaskPlanCommand;
+import com.hardcoders.taskmanager.application.command.UpdateTaskCommand;
+import com.hardcoders.taskmanager.application.command.VersionedCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageTasksUseCase;
+import com.hardcoders.taskmanager.application.result.TaskResult;
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Activity;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Stage;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.model.TaskPriority;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import com.hardcoders.taskmanager.domain.policy.AssignmentPolicy;
+import com.hardcoders.taskmanager.domain.policy.BudgetPolicy;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicy;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BiFunction;
+
+public class TaskCommandService implements ManageTasksUseCase {
+
+    /** Prefijo del historial cuando el Jefe ejecuta una tarea sin estar asignado (US1.3). */
+    static final String CHIEF_OVERRIDE_PREFIX = &quot;Override del Jefe (US1.3): &quot;;
+    /** Longitud de task_status_history.reason (V004). */
+    static final int STATUS_REASON_MAX = 500;
+
+    private final TaskRepository tasks;
+    private final SubtaskRepository subtasks;
+    private final HierarchyRepository hierarchy;
+    private final ProjectRepository projects;
+    private final AssignmentRepository assignments;
+    private final CurrentActor currentActor;
+    private final Clock clock;
+
+    public TaskCommandService(TaskRepository tasks, SubtaskRepository subtasks, HierarchyRepository hierarchy,
+                              ProjectRepository projects, AssignmentRepository assignments, CurrentActor currentActor,
+<span class="fc" id="L56">                              Clock clock) {</span>
+<span class="fc" id="L57">        this.tasks = tasks;</span>
+<span class="fc" id="L58">        this.subtasks = subtasks;</span>
+<span class="fc" id="L59">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L60">        this.projects = projects;</span>
+<span class="fc" id="L61">        this.assignments = assignments;</span>
+<span class="fc" id="L62">        this.currentActor = currentActor;</span>
+<span class="fc" id="L63">        this.clock = clock;</span>
+<span class="fc" id="L64">    }</span>
+
+    @Override
+    public TaskResult create(CreateTaskCommand command) {
+<span class="fc" id="L68">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L69">        Activity activity = hierarchy.findActivityForUpdate(command.activityId())</span>
+<span class="pc" id="L70">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, command.activityId()));</span>
+<span class="fc" id="L71">        Stage stage = hierarchy.findStage(activity.stageId())</span>
+<span class="pc" id="L72">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, activity.stageId()));</span>
+<span class="fc" id="L73">        Project project = projects.findForUpdate(stage.projectId())</span>
+<span class="pc" id="L74">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, stage.projectId()));</span>
+<span class="fc" id="L75">        WbsHierarchyPolicy.requireCanManage(actor, project, &quot;crear tareas&quot;);</span>
+<span class="fc" id="L76">        Task task = Task.create(command.title(), priority(command.priority()), activity, actor.userId(), Instant.now(clock),</span>
+<span class="fc" id="L77">                command.allocatedBudgetBob(), command.estimatedDurationMinutes());</span>
+<span class="fc" id="L78">        return result(tasks.save(task));</span>
+    }
+
+    @Override
+    public TaskResult update(UpdateTaskCommand command) {
+<span class="fc" id="L83">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L84">        Integer projectId = tasks.projectIdOf(command.taskId()).orElse(null);</span>
+<span class="fc" id="L85">        Task task = tasks.findVisible(projectId, command.taskId())</span>
+<span class="fc" id="L86">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, command.taskId()));</span>
+<span class="fc" id="L87">        Project project = projectOfTask(task);</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (!WbsHierarchyPolicy.canManage(actor, project)) {</span>
+<span class="nc" id="L89">            throw new ForbiddenException(&quot;No puedes gestionar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L91">        task.verifyVersion(command.version());</span>
+<span class="fc" id="L92">        task.edit(command.title(), command.description(), priority(command.priority()));</span>
+<span class="fc" id="L93">        return result(tasks.save(task));</span>
+    }
+
+    @Override
+    public TaskResult changeActivity(ChangeActivityCommand command) {
+<span class="fc" id="L98">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L99">        Integer projectId = tasks.projectIdOf(command.taskId()).orElse(null);</span>
+<span class="fc" id="L100">        Task task = tasks.findVisible(projectId, command.taskId())</span>
+<span class="pc" id="L101">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, command.taskId()));</span>
+<span class="fc" id="L102">        Project project = projectOfTask(task);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (!ProjectAccessPolicy.canManageHierarchy(actor, project)) {</span>
+<span class="nc" id="L104">            throw new ForbiddenException(&quot;No puedes gestionar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L106">        Activity target = hierarchy.findActivity(command.activityId())</span>
+<span class="pc" id="L107">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, command.activityId()));</span>
+<span class="fc" id="L108">        Stage targetStage = hierarchy.findStage(target.stageId())</span>
+<span class="pc" id="L109">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, target.stageId()));</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (!targetStage.projectId().equals(project.id())) {</span>
+<span class="fc" id="L111">            throw new NotFoundException(Activity.ENTITY, command.activityId());</span>
+        }
+<span class="fc" id="L113">        task.verifyVersion(command.version());</span>
+<span class="fc" id="L114">        task.moveTo(target);</span>
+<span class="fc" id="L115">        return result(tasks.save(task));</span>
+    }
+
+    @Override
+    public TaskResult updatePlan(UpdateTaskPlanCommand command) {
+<span class="fc" id="L120">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L121">        Integer projectId = tasks.projectIdOf(command.taskId()).orElse(null);</span>
+<span class="fc" id="L122">        Task task = tasks.findVisible(projectId, command.taskId())</span>
+<span class="pc" id="L123">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, command.taskId()));</span>
+<span class="fc" id="L124">        Project project = projectOfTask(task);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (!WbsHierarchyPolicy.canManage(actor, project)) {</span>
+<span class="nc" id="L126">            throw new ForbiddenException(&quot;No puedes gestionar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L128">        task.verifyVersion(command.version());</span>
+<span class="fc" id="L129">        BigDecimal alreadyAllocated = tasks.findVisible(project.id(), (String) null).stream()</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                .filter(existing -&gt; !existing.id().equals(task.id()))</span>
+<span class="pc" id="L131">                .map(t -&gt; t.allocatedBudgetBob())</span>
+<span class="fc" id="L132">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+<span class="fc" id="L133">        BigDecimal totalAllocated = alreadyAllocated.add(command.allocatedBudgetBob());</span>
+<span class="fc" id="L134">        BudgetPolicy.validateAllocationCap(project.budgetBob(), totalAllocated);</span>
+<span class="fc" id="L135">        task.replan(command.allocatedBudgetBob(), command.estimatedDurationMinutes(), command.reason(),</span>
+<span class="fc" id="L136">                actor.userId(), Instant.now(clock));</span>
+<span class="fc" id="L137">        return result(tasks.save(task));</span>
+    }
+
+    @Override
+    public TaskResult start(TransitionCommand command) {
+<span class="fc" id="L142">        return transition(command, &quot;Ejecutado por el Personal asignado&quot;,</span>
+<span class="fc" id="L143">                (task, r) -&gt; { task.start(actorUserId(), Instant.now(clock), r); return result(tasks.save(task)); });</span>
+    }
+
+    @Override
+    public TaskResult pause(TransitionCommand command) {
+<span class="fc" id="L148">        return transition(command, &quot;Tarea pausada&quot;,</span>
+<span class="fc" id="L149">                (task, r) -&gt; { task.pause(actorUserId(), Instant.now(clock), r); return result(tasks.save(task)); });</span>
+    }
+
+    @Override
+    public TaskResult complete(TransitionCommand command) {
+<span class="fc" id="L154">        return transition(command, &quot;Tarea completada&quot;,</span>
+<span class="fc" id="L155">                (task, r) -&gt; { task.complete(actorUserId(), Instant.now(clock), r); return result(tasks.save(task)); });</span>
+    }
+
+    @Override
+    public TaskResult reopen(TransitionCommand command) {
+<span class="fc" id="L160">        return transition(command, &quot;Tarea reabierta&quot;,</span>
+<span class="fc" id="L161">                (task, r) -&gt; { task.reopen(actorUserId(), Instant.now(clock), r); return result(tasks.save(task)); });</span>
+    }
+
+    @Override
+    public void cancel(VersionedCommand command) {
+<span class="fc" id="L166">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L167">        Integer projectId = tasks.projectIdOf(command.id()).orElse(null);</span>
+<span class="fc" id="L168">        Task task = tasks.findVisible(projectId, command.id())</span>
+<span class="pc" id="L169">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, command.id()));</span>
+<span class="fc" id="L170">        Project project = projectOfTask(task);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (!WbsHierarchyPolicy.canManage(actor, project)) {</span>
+<span class="fc" id="L172">            throw new ForbiddenException(&quot;No puedes gestionar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L174">        task.verifyVersion(command.version());</span>
+<span class="fc" id="L175">        boolean hasOpenSubtasks = subtasks.findVisibleByTaskIds(List.of(task.id())).stream()</span>
+<span class="pc bpc" id="L176" title="1 of 4 branches missed.">                .anyMatch(s -&gt; s.status() != WorkStatus.CANCELADA &amp;&amp; s.status() != WorkStatus.COMPLETADA);</span>
+<span class="fc" id="L177">        task.cancel(hasOpenSubtasks, actor.userId(), Instant.now(clock));</span>
+<span class="fc" id="L178">        tasks.save(task);</span>
+<span class="fc" id="L179">    }</span>
+
+    @Override
+    public void reorderTasks(Integer activityId, List&lt;Integer&gt; taskIds) {
+<span class="fc" id="L183">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L184">        Activity activity = hierarchy.findActivity(activityId)</span>
+<span class="pc" id="L185">                .orElseThrow(() -&gt; new NotFoundException(Activity.ENTITY, activityId));</span>
+<span class="fc" id="L186">        Stage stage = hierarchy.findStage(activity.stageId())</span>
+<span class="pc" id="L187">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, activity.stageId()));</span>
+<span class="fc" id="L188">        Project project = projects.findById(stage.projectId())</span>
+<span class="pc" id="L189">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, stage.projectId()));</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (!ProjectAccessPolicy.canManageHierarchy(actor, project)) {</span>
+<span class="fc" id="L191">            throw new ForbiddenException(&quot;No puedes gestionar este proyecto&quot;);</span>
+        }
+<span class="fc" id="L193">        tasks.reorderTasks(activityId, taskIds);</span>
+<span class="fc" id="L194">    }</span>
+
+    private TaskResult transition(TransitionCommand command, String defaultReason,
+                                  BiFunction&lt;Task, String, TaskResult&gt; action) {
+<span class="fc" id="L198">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L199">        Integer projectId = tasks.projectIdOf(command.id()).orElse(null);</span>
+<span class="fc" id="L200">        Task task = tasks.findVisible(projectId, command.id())</span>
+<span class="fc" id="L201">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, command.id()));</span>
+<span class="fc" id="L202">        boolean assigned = assignments.find(task.id(), actor.userId()).isPresent();</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">        boolean canExecute = actor.chief() || assigned;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        if (!canExecute) {</span>
+<span class="fc" id="L205">            throw new ForbiddenException(&quot;No puedes ejecutar esta tarea&quot;);</span>
+        }
+<span class="fc" id="L207">        task.verifyVersion(command.version());</span>
+<span class="fc bfc" id="L208" title="All 4 branches covered.">        String reason = command.reason() == null || command.reason().isBlank()</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">                ? (actor.chief() &amp;&amp; !assigned ? &quot;sin motivo indicado&quot; : defaultReason)</span>
+<span class="fc" id="L210">                : command.reason().strip();</span>
+<span class="fc bfc" id="L211" title="All 4 branches covered.">        if (actor.chief() &amp;&amp; !assigned) {</span>
+<span class="fc" id="L212">            reason = CHIEF_OVERRIDE_PREFIX + reason;</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (reason.length() &gt; STATUS_REASON_MAX) {</span>
+<span class="fc" id="L214">                throw new DomainValidationException(&quot;El motivo del Jefe no puede superar &quot;</span>
+<span class="fc" id="L215">                        + (STATUS_REASON_MAX - CHIEF_OVERRIDE_PREFIX.length()) + &quot; caracteres&quot;);</span>
+            }
+        }
+<span class="fc" id="L218">        return action.apply(task, reason);</span>
+    }
+
+    private Integer actorUserId() {
+<span class="fc" id="L222">        return currentActor.current().userId();</span>
+    }
+
+    private Project projectOfTask(Task task) {
+<span class="fc" id="L226">        Integer projectId = tasks.projectIdOf(task.id())</span>
+<span class="pc" id="L227">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, task.id()));</span>
+<span class="fc" id="L228">        return projects.findById(projectId)</span>
+<span class="pc" id="L229">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+    }
+
+    private TaskResult result(Task saved) {
+<span class="fc" id="L233">        return ResultMapper.toResult(saved, subtasks.findVisibleByTaskIds(List.of(saved.id())),</span>
+<span class="fc" id="L234">                assignments.findForTask(saved.id()).stream()</span>
+<span class="fc" id="L235">                        .map(assignment -&gt; assignment.workerUserId()).toList());</span>
+    }
+
+    private static TaskPriority priority(String value) {
+        try {
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            return value == null ? TaskPriority.MEDIA : TaskPriority.valueOf(value.strip().toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L241">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L242">            throw new DomainValidationException(&quot;Prioridad desconocida: &quot; + value);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.error</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.error;
+
+import com.hardcoders.taskmanager.domain.exception.BudgetBelowAllocationsException;
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.exception.ProjectTransitionException;
+import com.hardcoders.taskmanager.domain.exception.InvalidStatusTransitionException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.exception.OpenSubtasksException;
+import com.hardcoders.taskmanager.domain.exception.VersionConflictException;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.OptimisticLockException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+<span class="fc" id="L30">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L32">    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleDomainNotFound(NotFoundException ex) {
+<span class="fc bfc" id="L36" title="All 3 branches covered.">        String code = switch (ex.entity()) {</span>
+<span class="fc" id="L37">            case Subtask.ENTITY -&gt; &quot;SUBTASK_NOT_FOUND&quot;;</span>
+<span class="fc" id="L38">            case Project.ENTITY -&gt; &quot;PROJECT_NOT_FOUND&quot;;</span>
+<span class="fc" id="L39">            default -&gt; &quot;TASK_NOT_FOUND&quot;;</span>
+        };
+<span class="fc" id="L41">        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(code, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleForbidden(ForbiddenException ex) {
+<span class="fc" id="L46">        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.of(&quot;FORBIDDEN&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(BudgetBelowAllocationsException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleBudgetBelowAllocations(BudgetBelowAllocationsException ex) {
+<span class="fc" id="L51">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L52">                .body(ErrorResponse.of(&quot;BUDGET_BELOW_ALLOCATIONS&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(ProjectTransitionException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleProjectTransition(ProjectTransitionException ex) {
+<span class="fc" id="L57">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L58">                .body(ErrorResponse.of(&quot;INVALID_PROJECT_TRANSITION&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleTransition(InvalidStatusTransitionException ex) {
+<span class="fc" id="L63">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L64">                .body(ErrorResponse.of(&quot;INVALID_STATE_TRANSITION&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(OpenSubtasksException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleOpenSubtasks(OpenSubtasksException ex) {
+<span class="fc" id="L69">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L70">                .body(ErrorResponse.of(&quot;TASK_HAS_SUBTASKS&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(VersionConflictException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleVersionConflict(VersionConflictException ex) {
+<span class="fc" id="L75">        return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)</span>
+<span class="fc" id="L76">                .body(ErrorResponse.of(&quot;VERSION_CONFLICT&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(DomainValidationException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleDomainValidation(DomainValidationException ex) {
+<span class="fc" id="L81">        return ResponseEntity.badRequest().body(ErrorResponse.of(&quot;VALIDATION_ERROR&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(EntityNotFoundException ex) {
+<span class="fc" id="L86">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L87">                .body(ErrorResponse.of(&quot;NOT_FOUND&quot;, ex.getMessage()));</span>
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleIntegrity(DataIntegrityViolationException ex) {
+<span class="fc" id="L92">        log.warn(&quot;Data integrity violation: {}&quot;, ex.getMostSpecificCause().getMessage());</span>
+<span class="fc" id="L93">        return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L94">                .body(ErrorResponse.of(&quot;DATA_INTEGRITY_VIOLATION&quot;,</span>
+                        &quot;La operación viola una restricción de la base de datos.&quot;));
+    }
+
+    @ExceptionHandler({OptimisticLockException.class, OptimisticLockingFailureException.class})
+    public ResponseEntity&lt;ErrorResponse&gt; handleOptimistic(Exception ex) {
+<span class="fc" id="L100">        return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)</span>
+<span class="fc" id="L101">                .body(ErrorResponse.of(&quot;VERSION_CONFLICT&quot;,</span>
+                        &quot;El registro fue modificado por otro proceso. Vuelva a intentarlo.&quot;));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleValidation(MethodArgumentNotValidException ex) {
+<span class="fc" id="L107">        String message = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L108">                .map(error -&gt; error.getField() + &quot;: &quot; + error.getDefaultMessage())</span>
+<span class="fc" id="L109">                .findFirst()</span>
+<span class="fc" id="L110">                .orElse(&quot;Datos de entrada inválidos&quot;);</span>
+<span class="fc" id="L111">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L112">                .body(ErrorResponse.of(&quot;VALIDATION_ERROR&quot;, message));</span>
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class,
+            MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class,
+            HandlerMethodValidationException.class})
+    public ResponseEntity&lt;ErrorResponse&gt; handleInvalidRequest(Exception ex) {
+<span class="fc" id="L119">        return ResponseEntity.badRequest().body(ErrorResponse.of(&quot;VALIDATION_ERROR&quot;,</span>
+                &quot;Datos de entrada inválidos. Revisa el identificador y los campos enviados.&quot;));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleGeneric(Exception ex) {
+<span class="fc" id="L125">        log.error(&quot;Unhandled exception&quot;, ex);</span>
+<span class="fc" id="L126">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="fc" id="L127">                .body(ErrorResponse.of(&quot;INTERNAL_ERROR&quot;, &quot;Error inesperado en el servidor&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

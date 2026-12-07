@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UseCaseConfiguration.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.configuration</a> &gt; <span class="el_source">UseCaseConfiguration.java</span></div><h1>UseCaseConfiguration.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.configuration;
+
+import com.hardcoders.taskmanager.application.port.in.ManageAssignmentsUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageHierarchyUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageProjectsUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageSubtasksUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageTasksUseCase;
+import com.hardcoders.taskmanager.application.port.in.ManageUsersUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryHierarchyUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryProgressUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryProjectsUseCase;
+import com.hardcoders.taskmanager.application.port.in.QueryTasksUseCase;
+import com.hardcoders.taskmanager.application.usecase.AssignmentCommandService;
+import com.hardcoders.taskmanager.application.usecase.HierarchyCommandService;
+import com.hardcoders.taskmanager.application.usecase.HierarchyQueryService;
+import com.hardcoders.taskmanager.application.usecase.ProgressQueryService;
+import com.hardcoders.taskmanager.application.usecase.ProjectCommandService;
+import com.hardcoders.taskmanager.application.usecase.ProjectQueryService;
+import com.hardcoders.taskmanager.application.usecase.SubtaskCommandService;
+import com.hardcoders.taskmanager.application.usecase.TaskCommandService;
+import com.hardcoders.taskmanager.application.usecase.TaskQueryService;
+import com.hardcoders.taskmanager.application.usecase.UserCommandService;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.PasswordHasher;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+import com.hardcoders.taskmanager.domain.port.out.UserWriter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
+
+import java.time.Clock;
+
+/**
+ * Raíz de composición: conecta puertos de entrada, casos de uso y adaptadores de salida.
+ * Cada caso de uso se envuelve en una transacción ({@link TransactionalUseCases}) porque los triggers
+ * diferidos de V004 validan los historiales obligatorios al confirmar.
+ */
+@Configuration
+<span class="fc" id="L44">public class UseCaseConfiguration {</span>
+
+    @Bean
+    Clock clock() {
+<span class="fc" id="L48">        return Clock.systemUTC();</span>
+    }
+
+    @Bean
+    ManageProjectsUseCase manageProjectsUseCase(ProjectRepository projects, UserDirectory users, CurrentActor actor,
+                                                Clock clock, PlatformTransactionManager transactionManager) {
+<span class="fc" id="L54">        return TransactionalUseCases.wrap(ManageProjectsUseCase.class,</span>
+                new ProjectCommandService(projects, users, actor, clock), transactionManager, false);
+    }
+
+    @Bean
+    QueryProjectsUseCase queryProjectsUseCase(ProjectRepository projects, UserDirectory users, CurrentActor actor,
+                                              PlatformTransactionManager transactionManager) {
+<span class="fc" id="L61">        return TransactionalUseCases.wrap(QueryProjectsUseCase.class,</span>
+                new ProjectQueryService(projects, users, actor), transactionManager, true);
+    }
+
+    @Bean
+    ManageHierarchyUseCase manageHierarchyUseCase(ProjectRepository projects, HierarchyRepository hierarchy,
+                                                  CurrentActor actor, Clock clock,
+                                                  PlatformTransactionManager transactionManager) {
+<span class="fc" id="L69">        return TransactionalUseCases.wrap(ManageHierarchyUseCase.class,</span>
+                new HierarchyCommandService(projects, hierarchy, actor, clock), transactionManager, false);
+    }
+
+    @Bean
+    QueryHierarchyUseCase queryHierarchyUseCase(TaskRepository tasks, SubtaskRepository subtasks,
+                                                HierarchyRepository hierarchy, ProjectRepository projects,
+                                                AssignmentRepository assignments, CurrentActor actor,
+                                                PlatformTransactionManager transactionManager) {
+<span class="fc" id="L78">        return TransactionalUseCases.wrap(QueryHierarchyUseCase.class,</span>
+                new HierarchyQueryService(tasks, subtasks, hierarchy, projects, assignments, actor),
+                transactionManager, true);
+    }
+
+    @Bean
+    ManageAssignmentsUseCase manageAssignmentsUseCase(TaskRepository tasks, ProjectRepository projects,
+                                                      AssignmentRepository assignments, UserDirectory users,
+                                                      CurrentActor actor, Clock clock,
+                                                      PlatformTransactionManager transactionManager) {
+<span class="fc" id="L88">        return TransactionalUseCases.wrap(ManageAssignmentsUseCase.class,</span>
+                new AssignmentCommandService(tasks, projects, assignments, users, actor, clock),
+                transactionManager, false);
+    }
+
+    @Bean
+    ManageTasksUseCase manageTasksUseCase(TaskRepository tasks, SubtaskRepository subtasks,
+                                          HierarchyRepository hierarchy, ProjectRepository projects,
+                                          AssignmentRepository assignments, CurrentActor actor, Clock clock,
+                                          PlatformTransactionManager transactionManager) {
+<span class="fc" id="L98">        return TransactionalUseCases.wrap(ManageTasksUseCase.class,</span>
+                new TaskCommandService(tasks, subtasks, hierarchy, projects, assignments, actor, clock),
+                transactionManager, false);
+    }
+
+    @Bean
+    ManageSubtasksUseCase manageSubtasksUseCase(TaskRepository tasks, SubtaskRepository subtasks,
+                                                HierarchyRepository hierarchy, ProjectRepository projects,
+                                                AssignmentRepository assignments, CurrentActor actor, Clock clock,
+                                                PlatformTransactionManager transactionManager) {
+<span class="fc" id="L108">        return TransactionalUseCases.wrap(ManageSubtasksUseCase.class,</span>
+                new SubtaskCommandService(tasks, subtasks, hierarchy, projects, assignments, actor, clock),
+                transactionManager, false);
+    }
+
+    @Bean
+    QueryTasksUseCase queryTasksUseCase(TaskRepository tasks, SubtaskRepository subtasks,
+                                        HierarchyRepository hierarchy, ProjectRepository projects,
+                                        AssignmentRepository assignments, CurrentActor actor,
+                                        PlatformTransactionManager transactionManager) {
+<span class="fc" id="L118">        return TransactionalUseCases.wrap(QueryTasksUseCase.class,</span>
+                new TaskQueryService(tasks, subtasks, hierarchy, projects, assignments, actor),
+                transactionManager, true);
+    }
+
+    @Bean
+    QueryProgressUseCase queryProgressUseCase(TaskRepository tasks, SubtaskRepository subtasks,
+                                              HierarchyRepository hierarchy, ProjectRepository projects,
+                                              CurrentActor actor,
+                                              PlatformTransactionManager transactionManager) {
+<span class="fc" id="L128">        return TransactionalUseCases.wrap(QueryProgressUseCase.class,</span>
+                new ProgressQueryService(tasks, subtasks, hierarchy, projects, actor), transactionManager, true);
+    }
+
+    @Bean
+    ManageUsersUseCase manageUsersUseCase(UserWriter users, UserDirectory directory, PasswordHasher passwordHasher,
+                                          CurrentActor actor, PlatformTransactionManager transactionManager) {
+<span class="fc" id="L135">        return TransactionalUseCases.wrap(ManageUsersUseCase.class,</span>
+                new UserCommandService(users, directory, passwordHasher, actor), transactionManager, false);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

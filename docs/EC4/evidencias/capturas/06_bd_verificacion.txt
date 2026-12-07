@@ -1,0 +1,21 @@
+# Verificación en BD (gestor_tareas, desarrollo) — 01/12/2026 08:13
+
+## PP-01 jerarquía completa
+            proyecto            |    etapa     |    actividad     |    tarea     |    subtarea     
+--------------------------------+--------------+------------------+--------------+-----------------
+ MANUAL-Proyecto EC4 Evidencias | MANUAL-Etapa | MANUAL-Actividad | MANUAL-Tarea | MANUAL-Subtarea
+(1 row)
+
+## USR-DEL-01 desactivación lógica (la fila sigue existiendo)
+ user_id |          email           | given_names | family_names | is_active 
+---------+--------------------------+-------------+--------------+-----------
+      16 | maria.nueva@gestor.local | María       | MANUAL-López | t
+      17 | luis.manual@gestor.local | Luis        | MANUAL-Gómez | f
+(2 rows)
+
+## task_assignment de MANUAL-Tarea
+ task_id | worker_user_id |         reason         |          assigned_at          
+---------+----------------+------------------------+-------------------------------
+       8 |              4 | Asignación de Personal | 2026-12-01 12:11:36.257794+00
+(1 row)
+

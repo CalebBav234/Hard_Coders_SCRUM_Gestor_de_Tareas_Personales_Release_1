@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Activity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.model</a> &gt; <span class="el_source">Activity.java</span></div><h1>Activity.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.model;
+
+import com.hardcoders.taskmanager.domain.exception.InvalidStatusTransitionException;
+
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * Actividad de una etapa (V004 {@code activity}). Nivel 3 de la jerarquía.
+ * En la interfaz se muestra como &quot;categoría&quot; de la tarea.
+ */
+public final class Activity {
+
+    /** Nombre de la actividad que representa las tareas &quot;sin categoría&quot;. */
+    public static final String UNCATEGORIZED = &quot;Sin categoría&quot;;
+
+    public static final String ENTITY = &quot;Actividad&quot;;
+
+    private final Integer id;
+    /** Etapa contenedora; nulo solo en la referencia mínima devuelta por {@link #reference}. */
+    private final Integer stageId;
+    private String name;
+    private String description;
+    private WorkStatus status;
+    private final Instant createdAt;
+    private final Instant updatedAt;
+
+    private Activity(Integer id, Integer stageId, String name, String description, WorkStatus status,
+<span class="fc" id="L29">                     Instant createdAt, Instant updatedAt) {</span>
+<span class="fc" id="L30">        this.id = id;</span>
+<span class="fc" id="L31">        this.stageId = stageId;</span>
+<span class="fc" id="L32">        this.name = Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L33">        this.description = description;</span>
+<span class="fc" id="L34">        this.status = Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L35">        this.createdAt = createdAt;</span>
+<span class="fc" id="L36">        this.updatedAt = updatedAt;</span>
+<span class="fc" id="L37">    }</span>
+
+    public static Activity create(Integer stageId, String name, String description, Instant now) {
+<span class="fc" id="L40">        return new Activity(null, stageId, WorkText.title(name), WorkText.description(description),</span>
+                WorkStatus.PENDIENTE, now, now);
+    }
+
+    public static Activity restore(Integer id, Integer stageId, String name, String description, WorkStatus status,
+                                   Instant createdAt, Instant updatedAt) {
+<span class="fc" id="L46">        return new Activity(id, stageId, name, description, status, createdAt, updatedAt);</span>
+    }
+
+    public void edit(String newName, String newDescription) {
+<span class="fc" id="L50">        this.name = WorkText.title(newName);</span>
+<span class="fc" id="L51">        this.description = WorkText.description(newDescription);</span>
+<span class="fc" id="L52">    }</span>
+
+    public void verifyVersion(Long expectedVersion) {
+<span class="fc" id="L55">        VersionToken.verify(ENTITY, id, expectedVersion, updatedAt);</span>
+<span class="fc" id="L56">    }</span>
+
+    /**
+     * Referencia mínima (solo identificador y nombre) usada al reconstruir tareas desde JPA,
+     * donde no hace falta recorrer toda la jerarquía: {@code stageId} queda nulo.
+     */
+    public static Activity reference(Integer id, String name) {
+<span class="fc" id="L63">        return new Activity(id, null, name, null, WorkStatus.PENDIENTE, null, null);</span>
+    }
+
+    public void start() {
+<span class="fc" id="L67">        transition(WorkStatus.PENDIENTE, WorkStatus.EN_PROGRESO);</span>
+<span class="fc" id="L68">    }</span>
+
+    public void pause() {
+<span class="fc" id="L71">        transition(WorkStatus.EN_PROGRESO, WorkStatus.PENDIENTE);</span>
+<span class="fc" id="L72">    }</span>
+
+    public void complete() {
+<span class="fc" id="L75">        transition(WorkStatus.EN_PROGRESO, WorkStatus.COMPLETADA);</span>
+<span class="fc" id="L76">    }</span>
+
+    public void reopen() {
+<span class="nc" id="L79">        transition(WorkStatus.COMPLETADA, WorkStatus.EN_PROGRESO);</span>
+<span class="nc" id="L80">    }</span>
+
+    public void cancel() {
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if (status == WorkStatus.CANCELADA) {</span>
+<span class="nc" id="L84">            throw new InvalidStatusTransitionException(status, WorkStatus.CANCELADA);</span>
+        }
+<span class="fc" id="L86">        this.status = WorkStatus.CANCELADA;</span>
+<span class="fc" id="L87">    }</span>
+
+    private void transition(WorkStatus expected, WorkStatus target) {
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (status != expected) {</span>
+<span class="nc" id="L91">            throw new InvalidStatusTransitionException(status, target);</span>
+        }
+<span class="fc" id="L93">        this.status = target;</span>
+<span class="fc" id="L94">    }</span>
+
+    public boolean isNew() {
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        return id == null;</span>
+    }
+
+    public Integer id() {
+<span class="fc" id="L101">        return id;</span>
+    }
+
+    public Integer stageId() {
+<span class="fc" id="L105">        return stageId;</span>
+    }
+
+    public String name() {
+<span class="fc" id="L109">        return name;</span>
+    }
+
+    public String description() {
+<span class="fc" id="L113">        return description;</span>
+    }
+
+    public WorkStatus status() {
+<span class="fc" id="L117">        return status;</span>
+    }
+
+    public boolean isUncategorized() {
+<span class="fc" id="L121">        return UNCATEGORIZED.equalsIgnoreCase(name);</span>
+    }
+
+    /** Nombre visible como categoría: nulo para &quot;Sin categoría&quot;. */
+    public String categoryName() {
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        return isUncategorized() ? null : name;</span>
+    }
+
+    public Instant createdAt() {
+<span class="fc" id="L130">        return createdAt;</span>
+    }
+
+    public Instant updatedAt() {
+<span class="fc" id="L134">        return updatedAt;</span>
+    }
+
+    public long version() {
+<span class="fc" id="L138">        return VersionToken.of(updatedAt);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

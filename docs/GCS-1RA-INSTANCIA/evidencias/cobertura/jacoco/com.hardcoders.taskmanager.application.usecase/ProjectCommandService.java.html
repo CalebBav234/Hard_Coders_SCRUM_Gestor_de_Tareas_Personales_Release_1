@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProjectCommandService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">ProjectCommandService.java</span></div><h1>ProjectCommandService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.command.ChangeProjectStatusCommand;
+import com.hardcoders.taskmanager.application.command.CreateProjectCommand;
+import com.hardcoders.taskmanager.application.command.DelegateProjectCommand;
+import com.hardcoders.taskmanager.application.command.ReplanProjectCommand;
+import com.hardcoders.taskmanager.application.command.UpdateProjectDetailsCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageProjectsUseCase;
+import com.hardcoders.taskmanager.application.result.ProjectResult;
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.ProjectStatus;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.policy.DelegationPolicy;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Locale;
+
+/** Casos de uso de la Épica 1 (Jefe). La transacción la aplica la configuración. */
+public class ProjectCommandService implements ManageProjectsUseCase {
+
+    private final ProjectRepository projects;
+    private final UserDirectory users;
+    private final CurrentActor currentActor;
+    private final Clock clock;
+    private final ProjectResultAssembler assembler;
+
+    public ProjectCommandService(ProjectRepository projects, UserDirectory users, CurrentActor currentActor,
+<span class="fc" id="L36">                                 Clock clock) {</span>
+<span class="fc" id="L37">        this.projects = projects;</span>
+<span class="fc" id="L38">        this.users = users;</span>
+<span class="fc" id="L39">        this.currentActor = currentActor;</span>
+<span class="fc" id="L40">        this.clock = clock;</span>
+<span class="fc" id="L41">        this.assembler = new ProjectResultAssembler(projects, users);</span>
+<span class="fc" id="L42">    }</span>
+
+    @Override
+    public ProjectResult create(CreateProjectCommand command) {
+<span class="fc" id="L46">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L47">        ProjectAccessPolicy.requireChief(actor, &quot;crear proyectos&quot;);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        UserAccount manager = command.managerUserId() == null ? null</span>
+<span class="fc" id="L49">                : users.findById(command.managerUserId()).orElse(null);</span>
+<span class="fc" id="L50">        DelegationPolicy.requireEligibleManager(manager);</span>
+<span class="fc" id="L51">        Project project = Project.create(command.name(), command.description(), manager.userId(),</span>
+<span class="fc" id="L52">                command.budgetBob(), command.estimatedDurationMinutes(), command.reason(), actor.userId(),</span>
+<span class="fc" id="L53">                Instant.now(clock));</span>
+<span class="fc" id="L54">        return assembler.toResult(actor, projects.save(project));</span>
+    }
+
+    @Override
+    public ProjectResult updateDetails(UpdateProjectDetailsCommand command) {
+<span class="fc" id="L59">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L60">        Project project = loadVisible(actor, command.projectId());</span>
+<span class="fc" id="L61">        ProjectAccessPolicy.requireCanEditDetails(actor, project);</span>
+<span class="fc" id="L62">        project.verifyVersion(command.version());</span>
+<span class="fc" id="L63">        project.editDetails(command.name(), command.description());</span>
+<span class="fc" id="L64">        return assembler.toResult(actor, projects.save(project));</span>
+    }
+
+    @Override
+    public ProjectResult replan(ReplanProjectCommand command) {
+<span class="fc" id="L69">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L70">        Project project = loadVisible(actor, command.projectId());</span>
+<span class="fc" id="L71">        ProjectAccessPolicy.requireChief(actor, &quot;cambiar el presupuesto o la duración del proyecto&quot;);</span>
+<span class="fc" id="L72">        project.verifyVersion(command.version());</span>
+<span class="fc" id="L73">        project.replan(command.budgetBob(), command.estimatedDurationMinutes(),</span>
+<span class="fc" id="L74">                projects.allocatedBudget(project.id()), command.reason(), actor.userId(), Instant.now(clock));</span>
+<span class="fc" id="L75">        return assembler.toResult(actor, projects.save(project));</span>
+    }
+
+    @Override
+    public ProjectResult changeStatus(ChangeProjectStatusCommand command) {
+<span class="fc" id="L80">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L81">        Project project = loadVisible(actor, command.projectId());</span>
+<span class="fc" id="L82">        ProjectAccessPolicy.requireChief(actor, &quot;cambiar el estado del proyecto&quot;);</span>
+<span class="fc" id="L83">        project.verifyVersion(command.version());</span>
+<span class="fc" id="L84">        project.changeStatus(parseStatus(command.status()));</span>
+<span class="fc" id="L85">        return assembler.toResult(actor, projects.save(project));</span>
+    }
+
+    @Override
+    public ProjectResult delegate(DelegateProjectCommand command) {
+<span class="fc" id="L90">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L91">        Project project = loadVisible(actor, command.projectId());</span>
+<span class="fc" id="L92">        DelegationPolicy.requireCanDelegate(actor);</span>
+<span class="fc" id="L93">        project.verifyVersion(command.version());</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        UserAccount newManager = command.managerUserId() == null ? null</span>
+<span class="fc" id="L95">                : users.findById(command.managerUserId()).orElse(null);</span>
+<span class="fc" id="L96">        DelegationPolicy.requireEligibleManager(newManager);</span>
+<span class="fc" id="L97">        UserAccount previous = users.findById(project.managerUserId()).orElse(null);</span>
+<span class="fc" id="L98">        project.delegateTo(newManager, previous, command.reason(), actor.userId(), Instant.now(clock));</span>
+<span class="fc" id="L99">        return assembler.toResult(actor, projects.save(project));</span>
+    }
+
+    /** Un proyecto que el actor no puede ver se trata como inexistente (no se filtra su existencia). */
+    private Project loadVisible(Actor actor, Integer projectId) {
+<span class="fc" id="L104">        return projects.findForUpdate(projectId)</span>
+<span class="fc" id="L105">                .filter(project -&gt; ProjectAccessPolicy.canView(actor, project))</span>
+<span class="fc" id="L106">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+    }
+
+    private static ProjectStatus parseStatus(String value) {
+        try {
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            return ProjectStatus.valueOf(value == null ? &quot;&quot; : value.strip().toUpperCase(Locale.ROOT));</span>
+<span class="fc" id="L112">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L113">            throw new DomainValidationException(&quot;Estado de proyecto desconocido: &quot; + value);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

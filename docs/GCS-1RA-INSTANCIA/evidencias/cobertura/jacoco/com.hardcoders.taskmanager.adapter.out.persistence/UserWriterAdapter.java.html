@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserWriterAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.out.persistence</a> &gt; <span class="el_source">UserWriterAdapter.java</span></div><h1>UserWriterAdapter.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.out.persistence;
+
+import com.hardcoders.taskmanager.adapter.out.persistence.entity.AppUserEntity;
+import com.hardcoders.taskmanager.adapter.out.persistence.repository.AppUserJpaRepository;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.port.out.UserWriter;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+/** Adaptador de escritura para creación de usuarios (EC3-01). */
+@Component
+class UserWriterAdapter implements UserWriter {
+
+    private final AppUserJpaRepository repository;
+
+<span class="fc" id="L17">    UserWriterAdapter(AppUserJpaRepository repository) {</span>
+<span class="fc" id="L18">        this.repository = repository;</span>
+<span class="fc" id="L19">    }</span>
+
+    @Override
+    public boolean existsByEmail(String normalizedEmail) {
+<span class="fc" id="L23">        return repository.existsByEmail(normalizedEmail);</span>
+    }
+
+    @Override
+    public UserAccount save(String normalizedEmail, String passwordHash, String givenNames, String familyNames) {
+<span class="fc" id="L28">        AppUserEntity entity = new AppUserEntity();</span>
+<span class="fc" id="L29">        entity.setEmail(normalizedEmail);</span>
+<span class="fc" id="L30">        entity.setPasswordHash(passwordHash);</span>
+<span class="fc" id="L31">        entity.setGivenNames(givenNames);</span>
+<span class="fc" id="L32">        entity.setFamilyNames(familyNames);</span>
+<span class="fc" id="L33">        entity.setIsChief(Boolean.FALSE);</span>
+<span class="fc" id="L34">        entity.setIsActive(Boolean.TRUE);</span>
+<span class="fc" id="L35">        AppUserEntity saved = repository.save(entity);</span>
+<span class="fc" id="L36">        return toDomain(saved);</span>
+    }
+
+    @Override
+    public Optional&lt;UserAccount&gt; update(Integer userId, String email, String givenNames, String familyNames) {
+<span class="fc" id="L41">        return repository.findById(userId).map(entity -&gt; {</span>
+<span class="fc" id="L42">            entity.setEmail(email);</span>
+<span class="fc" id="L43">            entity.setGivenNames(givenNames);</span>
+<span class="fc" id="L44">            entity.setFamilyNames(familyNames);</span>
+<span class="fc" id="L45">            return toDomain(repository.save(entity));</span>
+        });
+    }
+
+    @Override
+    public Optional&lt;UserAccount&gt; deactivate(Integer userId) {
+<span class="fc" id="L51">        return repository.findById(userId).map(entity -&gt; {</span>
+<span class="fc" id="L52">            entity.setIsActive(Boolean.FALSE);</span>
+<span class="fc" id="L53">            return toDomain(repository.save(entity));</span>
+        });
+    }
+
+    static UserAccount toDomain(AppUserEntity entity) {
+<span class="fc" id="L58">        return new UserAccount(entity.getUserId(), entity.getEmail(), entity.getGivenNames(), entity.getFamilyNames(),</span>
+<span class="fc" id="L59">                Boolean.TRUE.equals(entity.getIsChief()), Boolean.TRUE.equals(entity.getIsActive()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskQueryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">TaskQueryService.java</span></div><h1>TaskQueryService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.port.in.QueryTasksUseCase;
+import com.hardcoders.taskmanager.application.result.ActivityResult;
+import com.hardcoders.taskmanager.application.result.AssignedTaskResult;
+import com.hardcoders.taskmanager.application.result.SubtaskResult;
+import com.hardcoders.taskmanager.application.result.TaskHistoryResult;
+import com.hardcoders.taskmanager.application.result.TaskResult;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.SearchText;
+import com.hardcoders.taskmanager.domain.model.Stage;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.model.TimeTracking;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * Consultas de tareas (US2.1, US3.1). Nunca se deduce el proyecto: se indica explícitamente y el
+ * servidor comprueba que el actor pueda verlo. El Personal recibe una proyección sin datos
+ * financieros (AC-US3.1-02) y solo de las tareas que tiene asignadas (AC-US3.1-01).
+ */
+public class TaskQueryService implements QueryTasksUseCase {
+
+    private final TaskRepository tasks;
+    private final SubtaskRepository subtasks;
+    private final HierarchyRepository hierarchy;
+    private final ProjectRepository projects;
+    private final AssignmentRepository assignments;
+    private final CurrentActor currentActor;
+
+    public TaskQueryService(TaskRepository tasks, SubtaskRepository subtasks, HierarchyRepository hierarchy,
+<span class="fc" id="L45">                            ProjectRepository projects, AssignmentRepository assignments, CurrentActor currentActor) {</span>
+<span class="fc" id="L46">        this.tasks = tasks;</span>
+<span class="fc" id="L47">        this.subtasks = subtasks;</span>
+<span class="fc" id="L48">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L49">        this.projects = projects;</span>
+<span class="fc" id="L50">        this.assignments = assignments;</span>
+<span class="fc" id="L51">        this.currentActor = currentActor;</span>
+<span class="fc" id="L52">    }</span>
+
+    @Override
+    public List&lt;TaskResult&gt; listTasks(Integer projectId, String query) {
+<span class="fc" id="L56">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L57">        requireVisibleProject(actor, projectId);</span>
+<span class="fc" id="L58">        return toResults(tasks.findVisible(projectId, pattern(query)));</span>
+    }
+
+    @Override
+    public List&lt;TaskResult&gt; search(String query) {
+<span class="fc" id="L63">        Actor actor = currentActor.current();</span>
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L65">            return List.of();</span>
+        }
+<span class="fc" id="L67">        String like = pattern(query);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        List&lt;Task&gt; found = actor.chief() ? tasks.searchAll(like) : tasks.searchVisibleFor(actor.userId(), like);</span>
+<span class="fc" id="L69">        return toResults(found);</span>
+    }
+
+    @Override
+    public TaskResult getTask(Integer taskId) {
+<span class="fc" id="L74">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L75">        Task task = loadVisible(actor, taskId);</span>
+<span class="fc" id="L76">        List&lt;Subtask&gt; subtasksOfTask = subtasks.findVisibleByTaskIds(List.of(taskId));</span>
+<span class="fc" id="L77">        return ResultMapper.toResult(task, subtasksOfTask,</span>
+<span class="fc" id="L78">                assignments.findForTask(taskId).stream()</span>
+<span class="pc" id="L79">                        .map(assignment -&gt; assignment.workerUserId()).toList());</span>
+    }
+
+    @Override
+    public List&lt;TaskHistoryResult&gt; taskHistory(Integer projectId, String query) {
+<span class="fc" id="L84">        requireVisibleProject(currentActor.current(), projectId);</span>
+<span class="fc" id="L85">        return tasks.findArchived(projectId, pattern(query)).stream().map(ResultMapper::toHistory).toList();</span>
+    }
+
+    @Override
+    public List&lt;SubtaskResult&gt; subtaskHistory(Integer projectId, String query) {
+<span class="fc" id="L90">        requireVisibleProject(currentActor.current(), projectId);</span>
+<span class="fc" id="L91">        return subtasks.findArchived(projectId, pattern(query)).stream().map(ResultMapper::toResult).toList();</span>
+    }
+
+    @Override
+    public List&lt;ActivityResult&gt; activities(Integer stageId) {
+<span class="fc" id="L96">        Stage stage = hierarchy.findStage(stageId)</span>
+<span class="pc" id="L97">                .orElseThrow(() -&gt; new NotFoundException(Stage.ENTITY, stageId));</span>
+<span class="nc" id="L98">        requireVisibleProject(currentActor.current(), stage.projectId());</span>
+<span class="nc" id="L99">        return hierarchy.activitiesOf(stageId).stream().map(ResultMapper::toResult).toList();</span>
+    }
+
+    @Override
+    public List&lt;AssignedTaskResult&gt; listAssignedTasks(String query) {
+<span class="fc" id="L104">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L105">        return assignedResults(tasks.findAssignedTo(actor.userId(), pattern(query)));</span>
+    }
+
+    @Override
+    public AssignedTaskResult getAssignedTask(Integer taskId) {
+<span class="fc" id="L110">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L111">        Integer projectId = tasks.projectIdOf(taskId)</span>
+<span class="pc" id="L112">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L113">        Task task = tasks.findVisible(projectId, taskId)</span>
+<span class="fc" id="L114">                .filter(candidate -&gt; isAssigned(taskId, actor.userId()))</span>
+<span class="fc" id="L115">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L116">        return assignedResults(List.of(task)).getFirst();</span>
+    }
+
+    @Override
+    public List&lt;SubtaskResult&gt; subtasksOfTask(Integer taskId) {
+<span class="nc" id="L121">        loadVisible(currentActor.current(), taskId);</span>
+<span class="nc" id="L122">        return subtasks.findVisibleByTaskIds(List.of(taskId)).stream().map(ResultMapper::toResult).toList();</span>
+    }
+
+    private List&lt;TaskResult&gt; toResults(List&lt;Task&gt; found) {
+<span class="fc" id="L126">        Map&lt;Integer, List&lt;Subtask&gt;&gt; byTask = subtasksOf(found);</span>
+<span class="fc" id="L127">        Map&lt;Integer, List&lt;Integer&gt;&gt; workers = workersOf(found);</span>
+<span class="fc" id="L128">        return found.stream()</span>
+<span class="fc" id="L129">                .map(task -&gt; ResultMapper.toResult(task, byTask.getOrDefault(task.id(), List.of()),</span>
+<span class="fc" id="L130">                        workers.getOrDefault(task.id(), List.of())))</span>
+<span class="fc" id="L131">                .toList();</span>
+    }
+
+    private Map&lt;Integer, List&lt;Integer&gt;&gt; workersOf(List&lt;Task&gt; found) {
+<span class="fc" id="L135">        return assignments.findForTasks(found.stream().map(Task::id).toList()).entrySet().stream()</span>
+<span class="fc" id="L136">                .collect(Collectors.toMap(Map.Entry::getKey,</span>
+<span class="nc" id="L137">                        entry -&gt; entry.getValue().stream().map(assignment -&gt; assignment.workerUserId()).toList()));</span>
+    }
+
+    private List&lt;AssignedTaskResult&gt; assignedResults(List&lt;Task&gt; found) {
+<span class="fc" id="L141">        Map&lt;Integer, List&lt;Subtask&gt;&gt; byTask = subtasksOf(found);</span>
+<span class="fc" id="L142">        return found.stream().map(task -&gt; toAssigned(task, byTask.getOrDefault(task.id(), List.of()))).toList();</span>
+    }
+
+    private Map&lt;Integer, List&lt;Subtask&gt;&gt; subtasksOf(List&lt;Task&gt; found) {
+<span class="fc" id="L146">        return subtasks.findVisibleByTaskIds(found.stream().map(Task::id).toList())</span>
+<span class="fc" id="L147">                .stream()</span>
+<span class="fc" id="L148">                .collect(Collectors.groupingBy(Subtask::taskId));</span>
+    }
+
+    private static AssignedTaskResult toAssigned(Task task, List&lt;Subtask&gt; subtasksOfTask) {
+<span class="fc" id="L152">        TimeTracking tracking = task.timeTracking();</span>
+<span class="fc" id="L153">        return new AssignedTaskResult(</span>
+<span class="fc" id="L154">                task.id(),</span>
+                null,
+<span class="fc" id="L156">                task.activity().id(),</span>
+<span class="fc" id="L157">                task.activity().categoryName(),</span>
+<span class="fc" id="L158">                task.title(),</span>
+<span class="fc" id="L159">                task.description(),</span>
+<span class="fc" id="L160">                task.status().name(),</span>
+<span class="fc" id="L161">                task.priority().name(),</span>
+<span class="fc" id="L162">                task.actualDurationMinutes(),</span>
+<span class="fc" id="L163">                tracking.trackedSeconds(),</span>
+<span class="fc" id="L164">                tracking.currentSegmentStart(),</span>
+<span class="fc" id="L165">                task.completedAt(),</span>
+<span class="fc" id="L166">                task.createdAt(),</span>
+<span class="fc" id="L167">                task.updatedAt(),</span>
+<span class="fc" id="L168">                task.version(),</span>
+<span class="fc" id="L169">                subtasksOfTask.stream().map(ResultMapper::toResult).toList());</span>
+    }
+
+    private Task loadVisible(Actor actor, Integer taskId) {
+<span class="fc" id="L173">        Integer projectId = tasks.projectIdOf(taskId)</span>
+<span class="pc" id="L174">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L175">        Optional&lt;Task&gt; visible = tasks.findVisible(projectId, taskId)</span>
+<span class="fc" id="L176">                .filter(task -&gt; ProjectAccessPolicy.canView(actor, projectOf(projectId)));</span>
+<span class="pc bpc" id="L177" title="1 of 4 branches missed.">        if (visible.isPresent() || actor.chief()) {</span>
+<span class="fc" id="L178">            return visible.orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+        }
+<span class="nc" id="L180">        return tasks.findVisible(projectId, taskId)</span>
+<span class="nc" id="L181">                .filter(task -&gt; isAssigned(taskId, actor.userId()))</span>
+<span class="nc" id="L182">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+    }
+
+    private boolean isAssigned(Integer taskId, Integer userId) {
+<span class="fc" id="L186">        return assignments.find(taskId, userId).isPresent();</span>
+    }
+
+    private Project projectOf(Integer projectId) {
+<span class="fc" id="L190">        return projects.findById(projectId).orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+    }
+
+    private void requireVisibleProject(Actor actor, Integer projectId) {
+<span class="pc bpc" id="L194" title="1 of 4 branches missed.">        if (actor == null || !actor.active()) {</span>
+<span class="fc" id="L195">            throw new NotFoundException(Project.ENTITY, projectId);</span>
+        }
+<span class="fc" id="L197">        Project project = projectOf(projectId);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        if (!ProjectAccessPolicy.canView(actor, project)) {</span>
+<span class="fc" id="L199">            throw new NotFoundException(Project.ENTITY, projectId);</span>
+        }
+<span class="fc" id="L201">    }</span>
+
+    private static String pattern(String query) {
+<span class="fc" id="L204">        return SearchText.likePattern(query).orElse(null);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

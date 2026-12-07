@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserRequests.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.adapter.in.web.user</a> &gt; <span class="el_source">UserRequests.java</span></div><h1>UserRequests.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.adapter.in.web.user;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/** Contrato HTTP para creación de usuarios (EC3-01). No expone hash ni contraseña. */
+public final class UserRequests {
+
+    private UserRequests() {
+    }
+
+<span class="fc" id="L13">    public record CreateUserRequest(</span>
+            @NotBlank(message = &quot;El correo es obligatorio&quot;)
+            @Email(message = &quot;El correo no tiene un formato válido&quot;)
+            @Size(max = 254, message = &quot;El correo no puede superar 254 caracteres&quot;)
+            String email,
+            @NotBlank(message = &quot;Los nombres son obligatorios&quot;)
+            @Size(max = 100, message = &quot;Los nombres no pueden superar 100 caracteres&quot;)
+            String givenNames,
+            @NotBlank(message = &quot;Los apellidos son obligatorios&quot;)
+            @Size(max = 100, message = &quot;Los apellidos no pueden superar 100 caracteres&quot;)
+            String familyNames,
+            @NotBlank(message = &quot;La contraseña es obligatoria&quot;)
+            @Size(min = 8, max = 200, message = &quot;La contraseña debe tener entre 8 y 200 caracteres&quot;)
+            String password
+    ) {
+    }
+
+    /** Solicitud de actualización de perfil: solo campos permitidos, todos opcionales (actualización parcial). */
+<span class="fc" id="L31">    public record UpdateUserRequest(</span>
+            @Email(message = &quot;El correo no tiene un formato válido&quot;)
+            @Size(max = 254, message = &quot;El correo no puede superar 254 caracteres&quot;)
+            String email,
+            @Size(max = 100, message = &quot;Los nombres no pueden superar 100 caracteres&quot;)
+            String givenNames,
+            @Size(max = 100, message = &quot;Los apellidos no pueden superar 100 caracteres&quot;)
+            String familyNames
+    ) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

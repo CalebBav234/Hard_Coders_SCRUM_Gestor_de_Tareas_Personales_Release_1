@@ -1,0 +1,480 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✓
+      - generic [ref=e7]:
+        - heading "Gestor de Tareas" [level=1] [ref=e8]
+        - paragraph [ref=e9]: Organiza y administra tus tareas personales
+    - navigation "Secciones de tareas" [ref=e10]:
+      - link "Mis tareas" [ref=e11] [cursor=pointer]:
+        - /url: /
+      - link "Proyectos" [ref=e12] [cursor=pointer]:
+        - /url: /projects
+      - link "Historial" [ref=e13] [cursor=pointer]:
+        - /url: /history
+      - link "Usuarios" [ref=e14] [cursor=pointer]:
+        - /url: /users
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - text: Jefe E2E Prueba
+        - generic [ref=e17]: Jefe
+      - button "Salir" [ref=e18] [cursor=pointer]
+  - main [ref=e19]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]: Proyecto
+        - combobox "Proyecto" [ref=e27]:
+          - option "— Selecciona un proyecto —"
+          - option "Proyecto Asignación asg-1796481439610-67qyn" [selected]
+          - option "Proyecto Asignación tarea-1796481423777-o8v85"
+          - option "Proyecto Asignación tarea-1796481407374-xbcup"
+          - option "Proyecto Asignación tarea-1796481390881-noxyd"
+          - option "Proyecto Asignación tarea-1796481375636-riwmc"
+          - option "Proyecto Asignación tarea-1796481359767-t9ncm"
+          - option "Proyecto Asignación tarea-1796481344018-io17e"
+          - option "Proyecto Test Workers"
+          - option "Proyecto Asignación asg-1796480868164-5f9g7"
+          - option "Proyecto Asignación asg-1796480850061-b12e7"
+          - option "Proyecto Asignación asg-1796480784622-pmixd"
+          - option "Proyecto Asignación asg-1796480720695-hjoj1"
+          - option "Proyecto Asignación asg-1796480656851-nr3t8"
+          - option "Proyecto Asignación asg-1796480593528-a7y8s"
+          - option "Proyecto Asignación asg-1796480529442-o4v63"
+          - option "Proyecto Asignación asg-1796480465878-ojch0"
+          - option "Proyecto Asignación tarea-1796480449225-4iku7"
+          - option "Proyecto Asignación tarea-1796480432341-qjnrv"
+          - option "Proyecto Asignación tarea-1796480416648-umdf3"
+          - option "Proyecto Asignación tarea-1796480401040-e0amz"
+          - option "Proyecto Asignación tarea-1796480385824-tsj74"
+          - option "Proyecto Asignación tarea-1796480369972-aqi4b"
+          - option "Proyecto Asignación asg-1796480035922-i7tmg"
+          - option "Proyecto Asignación asg-1796479972636-se6p1"
+          - option "Proyecto Asignación asg-1796479908913-j29w5"
+          - option "Proyecto Asignación asg-1796479845837-0d7zh"
+          - option "Proyecto Asignación asg-1796479782537-az7ye"
+          - option "Proyecto Asignación asg-1796479719876-ykrzh"
+          - option "Proyecto Asignación asg-1796479656593-4urir"
+          - option "Proyecto Asignación asg-1796479591995-yqqzm"
+          - option "Proyecto Asignación tarea-1796479575533-h0uey"
+          - option "Proyecto Asignación tarea-1796479557585-bsxjn"
+          - option "Proyecto Asignación tarea-1796479542159-son0p"
+          - option "Proyecto Asignación tarea-1796479527081-dy6ot"
+          - option "Proyecto Asignación tarea-1796479511968-q7geq"
+          - option "Proyecto Asignación tarea-1796479495727-4co50"
+        - generic [ref=e28]: Etapa
+        - combobox "Etapa" [ref=e29]:
+          - option "Etapa asg-1796481439610-67qyn" [selected]
+        - generic [ref=e30]: Actividad
+        - combobox "Actividad" [ref=e31]:
+          - option "— Selecciona —"
+          - option "Actividad asg-1796481439610-67qyn" [selected]
+        - button "▤ Estructura" [ref=e32] [cursor=pointer]
+        - generic [ref=e33]: 0 % completado
+      - region "Progreso en cascada del proyecto" [ref=e35]:
+        - generic [ref=e36]:
+          - heading "Progreso en cascada (US3.3)" [level=2] [ref=e37]
+          - paragraph [ref=e38]: Proyecto Asignación asg-1796481439610-67qyn — 0 %
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic "grupo" [ref=e41]: Proyecto Asignación asg-1796481439610-67qyn
+            - generic [ref=e42]: 0 %
+          - progressbar [ref=e43]
+          - generic [ref=e44]: 0 de 1 unidades hoja
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - generic [ref=e47]:
+              - generic "grupo" [ref=e48]: Etapa asg-1796481439610-67qyn
+              - generic [ref=e49]: 0 %
+            - progressbar [ref=e50]
+            - generic [ref=e51]: 0 de 1 unidades hoja
+          - generic [ref=e52]:
+            - generic [ref=e53]:
+              - generic [ref=e54]:
+                - generic "grupo" [ref=e55]: Actividad asg-1796481439610-67qyn
+                - generic [ref=e56]: 0 %
+              - progressbar [ref=e57]
+              - generic [ref=e58]: 0 de 1 unidades hoja
+            - generic [ref=e60]:
+              - generic [ref=e61]:
+                - generic "trabajo" [ref=e62]: Tarea asg-1796481439610-67qyn
+                - generic [ref=e63]: 0 %
+              - progressbar [ref=e64]
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - heading "Crear nueva tarea" [level=2] [ref=e69]
+          - paragraph [ref=e70]: Agrega una tarea pendiente a tu lista.
+        - generic [ref=e71]:
+          - generic [ref=e72]: Título
+          - textbox "Título" [ref=e73]:
+            - /placeholder: Ej. Estudiar para el examen
+        - generic [ref=e74]:
+          - generic [ref=e75]: Duración estimada (horas)
+          - spinbutton "Duración estimada (horas)" [ref=e76]
+        - generic [ref=e77]:
+          - generic [ref=e78]: Presupuesto asignado (Bs)
+          - spinbutton "Presupuesto asignado (Bs)" [ref=e79]
+        - generic [ref=e80]:
+          - generic [ref=e81]: Prioridad
+          - combobox "Prioridad" [ref=e82] [cursor=pointer]:
+            - option "Alta"
+            - option "Media" [selected]
+            - option "Baja"
+        - generic [ref=e83]:
+          - generic [ref=e84]: Se creará en la actividad
+          - paragraph [ref=e85]: Actividad asg-1796481439610-67qyn
+        - button "Crear tarea" [ref=e87] [cursor=pointer]
+      - generic [ref=e88]:
+        - generic [ref=e89]:
+          - navigation "Ruta actual" [ref=e90]:
+            - list [ref=e91]:
+              - listitem [ref=e92]:
+                - generic [ref=e93] [cursor=pointer]: Proyectos
+                - generic [ref=e94]: ›
+              - listitem [ref=e95]:
+                - generic [ref=e96] [cursor=pointer]: Proyecto Asignación asg-1796481439610-67qyn
+                - generic [ref=e97]: ›
+              - listitem [ref=e98]:
+                - generic [ref=e99] [cursor=pointer]: Etapa asg-1796481439610-67qyn
+                - generic [ref=e100]: ›
+              - listitem [ref=e101]:
+                - generic [ref=e102]: Actividad asg-1796481439610-67qyn
+          - generic [ref=e103]:
+            - heading "Tareas de Actividad asg-1796481439610-67qyn" [level=1] [ref=e104]
+            - paragraph [ref=e105]: Organiza, activa y completa las tareas de esta actividad.
+        - generic [ref=e106]:
+          - button "↻ Actualizar" [ref=e107] [cursor=pointer]
+          - button "＋ Nueva tarea" [ref=e108] [cursor=pointer]
+      - generic [ref=e110]:
+        - text: Buscar tareas
+        - textbox "Buscar tareas" [ref=e111]:
+          - /placeholder: Buscar tareas...
+        - button "Buscar" [ref=e112] [cursor=pointer]
+      - generic [ref=e113]: ← Desliza para eliminarDesliza para completar →
+      - generic [ref=e115]:
+        - generic:
+          - generic: 🗑
+          - strong: ELIMINAR
+        - generic:
+          - generic: ✓
+          - strong: COMPLETAR
+        - article [ref=e116]:
+          - generic [ref=e117]:
+            - text: ⠿
+            - heading "Tarea asg-1796481439610-67qyn" [level=2] [ref=e118]
+            - generic [ref=e119]: INACTIVA
+          - generic [ref=e120]:
+            - generic [ref=e121]: "Prioridad: MEDIA"
+            - generic [ref=e122]: "Duración: 1 h"
+          - generic [ref=e123]:
+            - generic [ref=e124]: Tiempo activo
+            - strong [ref=e125]: 00:00:00
+          - generic [ref=e126]:
+            - button "👥 Asignar 1" [active] [ref=e127] [cursor=pointer]:
+              - text: 👥 Asignar
+              - generic [ref=e128]: "1"
+            - button "▶ Activar" [ref=e129] [cursor=pointer]
+            - button "＋ Subtarea" [ref=e130] [cursor=pointer]
+            - button "✎ Editar" [ref=e131] [cursor=pointer]
+            - button "🗑 Eliminar" [ref=e132] [cursor=pointer]
+      - dialog "Tarea asg-1796481439610-67qyn" [ref=e134]:
+        - generic [ref=e135]:
+          - generic [ref=e136]:
+            - generic [ref=e137]: ASIGNAR PERSONAL
+            - heading "Tarea asg-1796481439610-67qyn" [level=2] [ref=e138]
+            - paragraph [ref=e139]: Elige el Personal que ejecutará esta tarea (US2.3).
+          - button "Cerrar asignaciones" [ref=e140] [cursor=pointer]: ×
+        - generic [ref=e141]:
+          - generic [ref=e142]:
+            - heading "Personal asignado" [level=3] [ref=e143]
+            - list [ref=e144]:
+              - listitem [ref=e145]:
+                - generic [ref=e146]:
+                  - strong [ref=e147]: Trabajador Uno
+                  - generic [ref=e148]: Asignado por Jefe E2E Prueba
+                  - generic [ref=e149]: Motivo original
+                - generic [ref=e150]:
+                  - button "Ver detalle" [ref=e151] [cursor=pointer]
+                  - button "Retirar" [ref=e152] [cursor=pointer]
+          - generic [ref=e153]:
+            - heading "Asignar nuevo Personal" [level=3] [ref=e154]
+            - generic [ref=e155]:
+              - generic [ref=e156]:
+                - generic [ref=e157]: Buscar personal
+                - textbox "Buscar personal" [ref=e158]:
+                  - /placeholder: Buscar por nombre o rol...
+              - generic [ref=e159]:
+                - generic [ref=e160]: Trabajador
+                - combobox "Trabajador" [ref=e161]:
+                  - option "— Selecciona —" [selected]
+                  - option "A B"
+                  - option "A B"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ana"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Ana"
+                  - option "Ana Pérez"
+                  - option "Ana Pérez"
+                  - option "Ana Pérez"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Consulta Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Editar Usuario"
+                  - option "Luis Gómez"
+                  - option "María López"
+                  - option "María Pérez"
+                  - option "Name Last (Jefe)"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Original"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Original Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Otro Usuario"
+                  - option "Personal E2E"
+                  - option "Personal Prueba"
+                  - option "Pre Cuenta"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Sel Listado"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Dos"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+                  - option "Trabajador Uno"
+              - generic [ref=e162]:
+                - generic [ref=e163]: Motivo (opcional)
+                - textbox "Motivo (opcional)" [ref=e164]:
+                  - /placeholder: Ej. Experiencia en cimentación
+                - generic [ref=e165]: 0 / 500 caracteres
+              - button "Asignar" [disabled] [ref=e167]
+```

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProgressQueryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">ProgressQueryService.java</span></div><h1>ProgressQueryService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.port.in.QueryProgressUseCase;
+import com.hardcoders.taskmanager.application.result.ProgressNodeResult;
+import com.hardcoders.taskmanager.application.result.ProjectProgressResult;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Activity;
+import com.hardcoders.taskmanager.domain.model.ProgressNode;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Stage;
+import com.hardcoders.taskmanager.domain.model.Subtask;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.model.WorkStatus;
+import com.hardcoders.taskmanager.domain.policy.ProgressPolicy;
+import com.hardcoders.taskmanager.domain.policy.ProjectAccessPolicy;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.HierarchyRepository;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.SubtaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * US3.3: progreso en cascada. Solo cuenta trabajo hoja, así que una tarea con subtareas no se
+ * duplica con ellas (AC-US3.3-01); un proyecto sin etapas ni tareas queda en 0 % (AC-US3.3-02);
+ * el 100 % nunca cierra el proyecto por sí solo (AC-US3.3-04). Los contadores son {@code long}
+ * y la suma va acotada para no desbordar (AC-US3.3-03).
+ */
+public class ProgressQueryService implements QueryProgressUseCase {
+
+    private final TaskRepository tasks;
+    private final SubtaskRepository subtasks;
+    private final HierarchyRepository hierarchy;
+    private final ProjectRepository projects;
+    private final CurrentActor currentActor;
+
+    public ProgressQueryService(TaskRepository tasks, SubtaskRepository subtasks, HierarchyRepository hierarchy,
+<span class="fc" id="L43">                                ProjectRepository projects, CurrentActor currentActor) {</span>
+<span class="fc" id="L44">        this.tasks = tasks;</span>
+<span class="fc" id="L45">        this.subtasks = subtasks;</span>
+<span class="fc" id="L46">        this.hierarchy = hierarchy;</span>
+<span class="fc" id="L47">        this.projects = projects;</span>
+<span class="fc" id="L48">        this.currentActor = currentActor;</span>
+<span class="fc" id="L49">    }</span>
+
+    @Override
+    public ProjectProgressResult progress(Integer projectId) {
+<span class="fc" id="L53">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L54">        Project project = projects.findById(projectId)</span>
+<span class="pc" id="L55">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (!ProjectAccessPolicy.canView(actor, project)) {</span>
+<span class="fc" id="L57">            throw new NotFoundException(Project.ENTITY, projectId);</span>
+        }
+<span class="fc" id="L59">        List&lt;Task&gt; projectTasks = tasks.findVisible(projectId, (String) null);</span>
+<span class="fc" id="L60">        Map&lt;Integer, List&lt;Subtask&gt;&gt; byTask = subtasks</span>
+<span class="fc" id="L61">                .findVisibleByTaskIds(projectTasks.stream().map(Task::id).toList())</span>
+<span class="fc" id="L62">                .stream()</span>
+<span class="fc" id="L63">                .collect(Collectors.groupingBy(Subtask::taskId));</span>
+<span class="fc" id="L64">        Map&lt;Integer, List&lt;Task&gt;&gt; tasksByActivity = projectTasks.stream()</span>
+<span class="fc" id="L65">                .collect(Collectors.groupingBy(task -&gt; task.activity().id()));</span>
+
+<span class="fc" id="L67">        List&lt;ProgressNode&gt; stageNodes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (Stage stage : hierarchy.stagesOf(projectId)) {</span>
+<span class="fc" id="L69">            List&lt;ProgressNode&gt; activityNodes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (Activity activity : hierarchy.activitiesOf(stage.id())) {</span>
+<span class="fc" id="L71">                activityNodes.add(activityNode(activity, tasksByActivity.getOrDefault(activity.id(), List.of()),</span>
+                        byTask));
+<span class="fc" id="L73">            }</span>
+<span class="fc" id="L74">            stageNodes.add(node(stage.id(), stage.name(), activityNodes));</span>
+<span class="fc" id="L75">        }</span>
+<span class="fc" id="L76">        ProgressNode root = node(null, project.name(), stageNodes);</span>
+<span class="fc" id="L77">        return new ProjectProgressResult(project.id(), project.name(), project.status().name(), project.budgetBob(),</span>
+<span class="fc" id="L78">                projects.allocatedBudget(project.id()), project.estimatedDurationMinutes(), toResult(root));</span>
+    }
+
+    private ProgressNode activityNode(Activity activity, List&lt;Task&gt; tasksOfActivity,
+                                      Map&lt;Integer, List&lt;Subtask&gt;&gt; byTask) {
+<span class="fc" id="L83">        List&lt;ProgressNode&gt; taskNodes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (Task task : tasksOfActivity) {</span>
+<span class="fc" id="L85">            List&lt;Subtask&gt; ofTask = byTask.getOrDefault(task.id(), List.of());</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (ofTask.isEmpty()) {</span>
+                // Sin subtareas la tarea es el trabajo hoja.
+<span class="fc" id="L88">                taskNodes.add(new ProgressNode(task.id(), task.title(), leaf(task).completed(),</span>
+<span class="fc" id="L89">                        leaf(task).total(), true, List.of()));</span>
+            } else {
+<span class="fc" id="L91">                List&lt;ProgressNode&gt; subtaskNodes = ofTask.stream()</span>
+<span class="fc" id="L92">                        .map(subtask -&gt; new ProgressNode(subtask.id(), subtask.title(), leaf(subtask).completed(),</span>
+<span class="fc" id="L93">                                leaf(subtask).total(), true, List.of()))</span>
+<span class="fc" id="L94">                        .toList();</span>
+<span class="fc" id="L95">                taskNodes.add(node(task.id(), task.title(), subtaskNodes));</span>
+            }
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        return node(activity.id(), activity.name(), taskNodes);</span>
+    }
+
+    /** Unidad de trabajo hoja: una subtarea, o una tarea sin subtareas. */
+    private static Count leaf(Task task) {
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        return WorkStatus.COMPLETADA == task.status() ? new Count(1, 1) : new Count(0, 1);</span>
+    }
+
+    private static Count leaf(Subtask subtask) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        return WorkStatus.COMPLETADA == subtask.status() ? new Count(1, 1) : new Count(0, 1);</span>
+    }
+
+    private static ProgressNode node(Integer id, String name, List&lt;ProgressNode&gt; children) {
+<span class="fc" id="L111">        long completed = 0;</span>
+<span class="fc" id="L112">        long total = 0;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (ProgressNode child : children) {</span>
+<span class="fc" id="L114">            completed = ProgressPolicy.add(completed, child.completed());</span>
+<span class="fc" id="L115">            total = ProgressPolicy.add(total, child.total());</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">        return new ProgressNode(id, name, completed, total, children.isEmpty(), children);</span>
+    }
+
+    private static ProgressNodeResult toResult(ProgressNode node) {
+<span class="fc" id="L121">        List&lt;ProgressNodeResult&gt; childResults = node.children().stream()</span>
+<span class="fc" id="L122">                .map(ProgressQueryService::toResult)</span>
+<span class="fc" id="L123">                .toList();</span>
+<span class="fc" id="L124">        return new ProgressNodeResult(node.id(), node.name(), node.completed(), node.total(), node.leaf(),</span>
+<span class="fc" id="L125">                node.ratio(), childResults);</span>
+    }
+
+    /** Contador completado/total de una unidad de trabajo hoja. */
+<span class="fc" id="L129">    private record Count(long completed, long total) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

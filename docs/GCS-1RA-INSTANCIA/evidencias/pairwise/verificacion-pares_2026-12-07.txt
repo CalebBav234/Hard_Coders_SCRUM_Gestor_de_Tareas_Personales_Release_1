@@ -1,0 +1,43 @@
+# commit db597f31bda20736ec58eeb92690126c33a18abf — 2026-12-07T08:29:44-04:00
+# python3 -I docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_pares.py frontend/e2e/features
+== @USR-INS-001  (e2e/features/app-user-crud.feature)
+Factores y niveles: {'correo': ['máximo_254', 'válido_único'], 'nombres': ['máximo_100', 'válido'], 'apellidos': ['máximo_100', 'válido'], 'contraseña': ['máximo_72_bytes', 'mínimo_8', 'nominal']}
+Casos (filas Ejemplos): 7
+   USR-INS-001 | válido_único | válido | válido | nominal
+   USR-INS-002 | válido_único | máximo_100 | máximo_100 | mínimo_8
+   USR-INS-003 | máximo_254 | válido | máximo_100 | máximo_72_bytes
+   USR-INS-004 | máximo_254 | máximo_100 | válido | nominal
+   USR-INS-005 | válido_único | máximo_100 | válido | máximo_72_bytes
+   USR-INS-006 | máximo_254 | válido | válido | mínimo_8
+   USR-INS-007 | válido_único | válido | máximo_100 | nominal
+Pares requeridos: 30  cubiertos: 30  cobertura: 100.0 %
+Pares faltantes: ninguno
+
+== @USR-UPD-001  (e2e/features/app-user-crud.feature)
+Factores y niveles: {'correo': ['máximo_254', 'válido_único'], 'nombres': ['máximo_100', 'válido'], 'apellidos': ['máximo_100', 'válido']}
+Casos (filas Ejemplos): 4
+   USR-UPD-001 | válido_único | válido | válido
+   USR-UPD-002 | válido_único | máximo_100 | máximo_100
+   USR-UPD-003 | máximo_254 | válido | máximo_100
+   USR-UPD-004 | máximo_254 | máximo_100 | válido
+Pares requeridos: 12  cubiertos: 12  cobertura: 100.0 %
+Pares faltantes: ninguno
+
+== @ASG-INS-001  (e2e/features/task-assignment-crud.feature)
+Factores y niveles: {'motivo': ['500', 'espacios', 'explícito', 'vacío'], 'estado_proyecto': ['En ejecución', 'En pausa', 'Planificado'], 'actor': ['Encargado', 'Jefe'], 'personal_previo': ['ninguno', 'otro']}
+Casos (filas Ejemplos): 12
+   ASG-INS-001 | explícito | Planificado | Jefe | ninguno
+   ASG-INS-011 | explícito | En ejecución | Encargado | otro
+   ASG-INS-012 | explícito | En pausa | Jefe | otro
+   ASG-INS-002 | vacío | Planificado | Encargado | otro
+   ASG-INS-013 | vacío | En ejecución | Jefe | ninguno
+   ASG-INS-014 | vacío | En pausa | Encargado | ninguno
+   ASG-INS-008 | espacios | Planificado | Jefe | otro
+   ASG-INS-015 | espacios | En ejecución | Encargado | ninguno
+   ASG-INS-016 | espacios | En pausa | Encargado | otro
+   ASG-INS-003 | 500 | Planificado | Encargado | ninguno
+   ASG-INS-017 | 500 | En ejecución | Jefe | otro
+   ASG-INS-018 | 500 | En pausa | Jefe | ninguno
+Pares requeridos: 44  cubiertos: 44  cobertura: 100.0 %
+Pares faltantes: ninguno
+

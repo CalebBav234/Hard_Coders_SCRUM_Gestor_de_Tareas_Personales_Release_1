@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AssignmentCommandService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.application.usecase</a> &gt; <span class="el_source">AssignmentCommandService.java</span></div><h1>AssignmentCommandService.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.application.usecase;
+
+import com.hardcoders.taskmanager.application.command.AssignmentCommands.AssignWorkerCommand;
+import com.hardcoders.taskmanager.application.command.AssignmentCommands.UnassignWorkerCommand;
+import com.hardcoders.taskmanager.application.port.in.ManageAssignmentsUseCase;
+import com.hardcoders.taskmanager.application.result.TaskAssignmentResult;
+import com.hardcoders.taskmanager.application.result.UserSummaryResult;
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+import com.hardcoders.taskmanager.domain.model.Task;
+import com.hardcoders.taskmanager.domain.model.TaskAssignment;
+import com.hardcoders.taskmanager.domain.model.UserAccount;
+import com.hardcoders.taskmanager.domain.policy.AssignmentPolicy;
+import com.hardcoders.taskmanager.domain.policy.WbsHierarchyPolicy;
+import com.hardcoders.taskmanager.domain.port.out.AssignmentRepository;
+import com.hardcoders.taskmanager.domain.port.out.CurrentActor;
+import com.hardcoders.taskmanager.domain.port.out.ProjectRepository;
+import com.hardcoders.taskmanager.domain.port.out.TaskRepository;
+import com.hardcoders.taskmanager.domain.port.out.UserDirectory;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * US2.3: asignación y revocación de Personal. Solo asigna el Encargado del proyecto o el Jefe;
+ * el trabajador debe existir, estar activo y no puede asignarse a sí mismo. La duplicidad la
+ * rechaza la clave compuesta de V004 (AC-US2.3-02) y la revocación surte efecto de inmediato
+ * (AC-US2.3-04).
+ */
+public class AssignmentCommandService implements ManageAssignmentsUseCase {
+
+    private final TaskRepository tasks;
+    private final ProjectRepository projects;
+    private final AssignmentRepository assignments;
+    private final UserDirectory users;
+    private final CurrentActor currentActor;
+    private final Clock clock;
+
+    public AssignmentCommandService(TaskRepository tasks, ProjectRepository projects, AssignmentRepository assignments,
+<span class="fc" id="L46">                                    UserDirectory users, CurrentActor currentActor, Clock clock) {</span>
+<span class="fc" id="L47">        this.tasks = tasks;</span>
+<span class="fc" id="L48">        this.projects = projects;</span>
+<span class="fc" id="L49">        this.assignments = assignments;</span>
+<span class="fc" id="L50">        this.users = users;</span>
+<span class="fc" id="L51">        this.currentActor = currentActor;</span>
+<span class="fc" id="L52">        this.clock = clock;</span>
+<span class="fc" id="L53">    }</span>
+
+    @Override
+    public TaskAssignmentResult assign(AssignWorkerCommand command) {
+<span class="fc" id="L57">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L58">        Task task = loadTask(command.taskId());</span>
+<span class="fc" id="L59">        Project project = projectOf(task);</span>
+<span class="fc" id="L60">        WbsHierarchyPolicy.requireOpen(project, &quot;asignar Personal&quot;);</span>
+<span class="fc" id="L61">        AssignmentPolicy.requireCanAssign(actor, project);</span>
+<span class="fc" id="L62">        UserAccount worker = users.findById(command.workerUserId())</span>
+<span class="fc" id="L63">                .orElseThrow(() -&gt; new DomainValidationException(&quot;El usuario indicado no existe&quot;));</span>
+<span class="fc" id="L64">        AssignmentPolicy.requireEligibleWorker(worker);</span>
+<span class="fc" id="L65">        AssignmentPolicy.requireNotSelf(actor, worker);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (assignments.find(task.id(), worker.userId()).isPresent()) {</span>
+<span class="fc" id="L67">            throw new DomainValidationException(&quot;Ese Personal ya está asignado a la tarea&quot;);</span>
+        }
+<span class="fc" id="L69">        String reason = TaskAssignment.normalizeReason(command.reason());</span>
+<span class="fc" id="L70">        TaskAssignment saved = assignments.save(new TaskAssignment(task.id(), worker.userId(), Instant.now(clock),</span>
+<span class="fc" id="L71">                actor.userId(), reason));</span>
+<span class="fc" id="L72">        return toResult(saved, task, worker);</span>
+    }
+
+    @Override
+    public void unassign(UnassignWorkerCommand command) {
+<span class="fc" id="L77">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L78">        Task task = loadTask(command.taskId());</span>
+<span class="fc" id="L79">        AssignmentPolicy.requireCanAssign(actor, projectOf(task));</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (assignments.find(task.id(), command.workerUserId()).isEmpty()) {</span>
+<span class="fc" id="L81">            throw new NotFoundException(&quot;Asignación&quot;, command.workerUserId());</span>
+        }
+<span class="fc" id="L83">        assignments.delete(task.id(), command.workerUserId());</span>
+<span class="fc" id="L84">    }</span>
+
+    @Override
+    public List&lt;TaskAssignmentResult&gt; assignmentsForTask(Integer taskId) {
+<span class="fc" id="L88">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L89">        Task task = loadTask(taskId);</span>
+<span class="fc" id="L90">        AssignmentPolicy.requireCanAssign(actor, projectOf(task));</span>
+<span class="fc" id="L91">        return toResults(task, assignments.findForTask(taskId));</span>
+    }
+
+    @Override
+    public List&lt;UserSummaryResult&gt; assignableWorkers(Integer projectId) {
+<span class="fc" id="L96">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L97">        Project project = projects.findById(projectId)</span>
+<span class="fc" id="L98">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+<span class="fc" id="L99">        AssignmentPolicy.requireCanAssign(actor, project);</span>
+<span class="fc" id="L100">        return users.findActive().stream().map(ProjectResultAssembler::summary).toList();</span>
+    }
+
+    @Override
+    public TaskAssignmentResult getAssignment(Integer taskId, Integer workerUserId) {
+<span class="fc" id="L105">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L106">        Task task = loadTask(taskId);</span>
+<span class="fc" id="L107">        Project project = projectOf(task);</span>
+<span class="fc" id="L108">        AssignmentPolicy.requireCanAssign(actor, project);</span>
+<span class="fc" id="L109">        TaskAssignment assignment = assignments.find(taskId, workerUserId)</span>
+<span class="fc" id="L110">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L111">        UserAccount worker = users.findById(workerUserId)</span>
+<span class="pc" id="L112">                .orElseThrow(() -&gt; new NotFoundException(&quot;Usuario&quot;, workerUserId));</span>
+<span class="fc" id="L113">        return toResult(assignment, task, worker);</span>
+    }
+
+    @Override
+    public TaskAssignmentResult updateReason(Integer taskId, Integer workerUserId, String reason) {
+<span class="fc" id="L118">        Actor actor = currentActor.current();</span>
+<span class="fc" id="L119">        Task task = loadTask(taskId);</span>
+<span class="fc" id="L120">        Project project = projectOf(task);</span>
+<span class="fc" id="L121">        WbsHierarchyPolicy.requireOpen(project, &quot;actualizar el motivo de la asignación&quot;);</span>
+<span class="fc" id="L122">        AssignmentPolicy.requireCanAssign(actor, project);</span>
+<span class="fc" id="L123">        String normalized = TaskAssignment.normalizeReason(reason);</span>
+<span class="fc" id="L124">        TaskAssignment updated = assignments.updateReason(taskId, workerUserId, normalized)</span>
+<span class="fc" id="L125">                .orElseThrow(() -&gt; new NotFoundException(&quot;Asignación&quot;, workerUserId));</span>
+<span class="fc" id="L126">        UserAccount worker = users.findById(workerUserId)</span>
+<span class="pc" id="L127">                .orElseThrow(() -&gt; new NotFoundException(&quot;Usuario&quot;, workerUserId));</span>
+<span class="fc" id="L128">        return toResult(updated, task, worker);</span>
+    }
+
+    private Task loadTask(Integer taskId) {
+<span class="fc" id="L132">        Integer projectId = tasks.projectIdOf(taskId)</span>
+<span class="fc" id="L133">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+<span class="fc" id="L134">        return tasks.findVisible(projectId, taskId)</span>
+<span class="pc" id="L135">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, taskId));</span>
+    }
+
+    private Project projectOf(Task task) {
+<span class="fc" id="L139">        Integer projectId = tasks.projectIdOf(task.id())</span>
+<span class="pc" id="L140">                .orElseThrow(() -&gt; new NotFoundException(Task.ENTITY, task.id()));</span>
+<span class="fc" id="L141">        return projects.findById(projectId)</span>
+<span class="pc" id="L142">                .orElseThrow(() -&gt; new NotFoundException(Project.ENTITY, projectId));</span>
+    }
+
+    private List&lt;TaskAssignmentResult&gt; toResults(Task task, List&lt;TaskAssignment&gt; found) {
+<span class="fc" id="L146">        Set&lt;Integer&gt; ids = found.stream()</span>
+<span class="fc" id="L147">                .flatMap(assignment -&gt; java.util.stream.Stream.of(assignment.workerUserId(),</span>
+<span class="fc" id="L148">                        assignment.assignedByUserId()))</span>
+<span class="fc" id="L149">                .collect(Collectors.toSet());</span>
+<span class="fc" id="L150">        Map&lt;Integer, UserAccount&gt; accounts = users.findByIds(ids);</span>
+<span class="fc" id="L151">        return found.stream()</span>
+<span class="fc" id="L152">                .map(assignment -&gt; new TaskAssignmentResult(</span>
+<span class="fc" id="L153">                        assignment.taskId(),</span>
+<span class="fc" id="L154">                        task.title(),</span>
+<span class="fc" id="L155">                        assignment.workerUserId(),</span>
+<span class="fc" id="L156">                        nameOf(accounts.get(assignment.workerUserId()), assignment.workerUserId()),</span>
+<span class="fc" id="L157">                        assignment.assignedAt(),</span>
+<span class="fc" id="L158">                        assignment.assignedByUserId(),</span>
+<span class="fc" id="L159">                        nameOf(accounts.get(assignment.assignedByUserId()), assignment.assignedByUserId()),</span>
+<span class="fc" id="L160">                        assignment.reason()))</span>
+<span class="fc" id="L161">                .toList();</span>
+    }
+
+    private TaskAssignmentResult toResult(TaskAssignment assignment, Task task, UserAccount worker) {
+<span class="fc" id="L165">        return new TaskAssignmentResult(assignment.taskId(), task.title(), assignment.workerUserId(),</span>
+<span class="fc" id="L166">                worker.fullName(), assignment.assignedAt(), assignment.assignedByUserId(),</span>
+<span class="fc" id="L167">                nameOf(users.findById(assignment.assignedByUserId()).orElse(null), assignment.assignedByUserId()),</span>
+<span class="fc" id="L168">                assignment.reason());</span>
+    }
+
+    private static String nameOf(UserAccount account, Integer fallbackId) {
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        return account == null ? &quot;Usuario &quot; + fallbackId : account.fullName();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WbsHierarchyPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">gestor-tareas-backend</a> &gt; <a href="index.source.html" class="el_package">com.hardcoders.taskmanager.domain.policy</a> &gt; <span class="el_source">WbsHierarchyPolicy.java</span></div><h1>WbsHierarchyPolicy.java</h1><pre class="source lang-java linenums">package com.hardcoders.taskmanager.domain.policy;
+
+import com.hardcoders.taskmanager.domain.exception.DomainValidationException;
+import com.hardcoders.taskmanager.domain.exception.ForbiddenException;
+import com.hardcoders.taskmanager.domain.exception.NotFoundException;
+import com.hardcoders.taskmanager.domain.exception.ProjectTransitionException;
+import com.hardcoders.taskmanager.domain.model.Actor;
+import com.hardcoders.taskmanager.domain.model.Project;
+
+/**
+ * US2.1 / US2.2: aislamiento y construcción de la jerarquía.
+ * El Encargado solo opera en los proyectos que le fueron delegados; el Jefe puede hacerlo en
+ * cualquiera (excepción autorizada de US1.3). Ningún cruce de proyecto es posible: la etapa, la
+ * actividad y la tarea se validan siempre contra el proyecto del contexto.
+ */
+public final class WbsHierarchyPolicy {
+
+    private WbsHierarchyPolicy() {
+    }
+
+    /** Jefe (cualquier proyecto) o Encargado del proyecto (AC-US2.1-01, AC-US2.1-04). */
+    public static boolean canManage(Actor actor, Project project) {
+<span class="fc bfc" id="L23" title="All 4 branches covered.">        return actor != null &amp;&amp; actor.active()</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">                &amp;&amp; (actor.chief() || project.managerUserId().equals(actor.userId()));</span>
+    }
+
+    public static void requireCanManage(Actor actor, Project project, String operation) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (!canManage(actor, project)) {</span>
+<span class="fc" id="L29">            throw new ForbiddenException(&quot;Solo el Encargado del proyecto puede &quot; + operation);</span>
+        }
+<span class="fc" id="L31">    }</span>
+
+    /** Los proyectos cerrados no admiten cambios de plan ni de estructura. */
+    public static void requireOpen(Project project, String operation) {
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (project.status().isClosed()) {</span>
+<span class="fc" id="L36">            throw new ProjectTransitionException(&quot;No se puede &quot; + operation + &quot; en un proyecto &quot;</span>
+<span class="fc" id="L37">                    + project.status());</span>
+        }
+<span class="fc" id="L39">    }</span>
+
+    /** AC-US2.2-02: un padre de otro proyecto se trata como inexistente (no se filtra su existencia). */
+    public static void requireSameProject(Integer expectedProjectId, Integer actualProjectId, String entity) {
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (actualProjectId == null || !actualProjectId.equals(expectedProjectId)) {</span>
+<span class="fc" id="L44">            throw new NotFoundException(entity, actualProjectId);</span>
+        }
+<span class="fc" id="L46">    }</span>
+
+    /** Nombre obligatorio y con longitud máxima de V004 ({@code varchar(160)}). */
+    public static String requireName(String value, int maxLength, String field) {
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        if (value == null || value.strip().isEmpty()) {</span>
+<span class="fc" id="L51">            throw new DomainValidationException(&quot;El &quot; + field + &quot; es obligatorio&quot;);</span>
+        }
+<span class="fc" id="L53">        String stripped = value.strip();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (stripped.length() &gt; maxLength) {</span>
+<span class="fc" id="L55">            throw new DomainValidationException(&quot;El &quot; + field + &quot; no puede superar &quot; + maxLength + &quot; caracteres&quot;);</span>
+        }
+<span class="fc" id="L57">        return stripped;</span>
+    }
+
+    /** Descripción opcional con longitud máxima de V004 ({@code varchar(2000)}). */
+    public static String requireDescription(String value, int maxLength, String field) {
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (value == null || value.strip().isEmpty()) {</span>
+<span class="fc" id="L63">            return null;</span>
+        }
+<span class="fc" id="L65">        String stripped = value.strip();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (stripped.length() &gt; maxLength) {</span>
+<span class="fc" id="L67">            throw new DomainValidationException(&quot;La &quot; + field + &quot; no puede superar &quot; + maxLength + &quot; caracteres&quot;);</span>
+        }
+<span class="fc" id="L69">        return stripped;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
