@@ -55,8 +55,8 @@
    "estado": "PENDIENTE",
    "motivo": "No se pudo consultar ningún run de GitHub Actions desde este entorno (gh CLI no instalado); no se afirma CI verde."
   },
-  "sha_ui_corto": "8ceee4b*",
-  "arbol_ui": "La corrida UI se hizo sobre 8ceee4b más estos cambios, preparados en el índice para el próximo commit: los tres .feature reestructurados (los escenarios con los mismos pasos unidos en Esquemas del escenario, con bloques Ejemplos etiquetados @pairwise/@ep/@bva), los specs regenerados en frontend/.features-gen y la eliminación de 4 Step Definitions sin uso. No cambió el código de producto ni los Page Objects. Cuando el equipo haga el commit de esos cambios, ese será el SHA definitivo de la corrida UI.",
+  "sha_ui_corto": "6859193",
+  "arbol_ui": "El código ejecutado en la corrida UI es el del commit 6859193 («Parte 6», 05/12/2026 23:06 -04:00), hijo de 8ceee4b. Ese commit reestructura los tres .feature (escenarios con los mismos pasos unidos en Esquemas del escenario, con bloques Ejemplos etiquetados @pairwise/@ep/@bva), regenera sus specs en frontend/.features-gen, elimina 4 Step Definitions sin uso, retira las trazas con credenciales de frontend/docs y añade la documentación de la Etapa 6. No modifica backend/, frontend/src, playwright.config.ts ni las dependencias. La corrida (22:56) se hizo con esos cambios ya en el árbol de trabajo, antes del commit; los archivos de frontend/e2e no cambiaron entre la corrida y el commit.",
   "corrida_previa": {
    "descripcion": "Corrida local anterior sobre 8ceee4b sin cambios (features con 35 definiciones de escenario, antes de unir escenarios en esquemas)",
    "inicio": "2026-12-05T22:09:07-04:00",
@@ -70,7 +70,8 @@
    "fin": "2026-12-05T22:45:09-04:00",
    "resultado": "74 tests: 72 passed, 2 failed (USR-INS-001 y USR-INS-006, login tras 'Salir'). Repetición x3: 5/6 passed",
    "evidencia": "docs/GCS-1RA-INSTANCIA/evidencias/ejecucion/corrida-intermedia-2242/"
-  }
+  },
+  "sha_ui": "68591931aba910bb1cf7849fc63a797b0f8dbbda"
  },
  "playwright_stats": {
   "startTime": "2026-12-06T02:56:51.072Z",

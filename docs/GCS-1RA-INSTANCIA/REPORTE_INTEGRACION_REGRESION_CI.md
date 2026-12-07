@@ -3,7 +3,7 @@
 **Proyecto:** Gestor de Tareas Personales — Release 1
 **Rama:** `Refactor-E2`
 **Commit ejecutado:** `8ceee4b47b5dcd43960a68e801c8725879d99193` (`8ceee4b`, "feat:etapas 0-5 completadas", 05/12/2026 21:17 -04:00)
-**Árbol de la corrida UI:** `8ceee4b*` = `8ceee4b` más la reestructuración local, todavía sin commit, de los tres `.feature` y de sus specs en `frontend/.features-gen/`. Los escenarios con los mismos pasos se unieron en Esquemas del escenario con bloques `Ejemplos` etiquetados `@pairwise`, `@ep` o `@bva`, y se eliminaron 4 Step Definitions sin uso. No cambió el código de producto ni los Page Objects. Todos estos cambios están preparados en el índice; el commit que los incorpore es el SHA definitivo de la corrida UI.
+**Commit de la corrida UI:** `68591931aba910bb1cf7849fc63a797b0f8dbbda` (`6859193`, «Parte 6», 05/12/2026 23:06 -04:00), hijo de `8ceee4b`. Añade la reestructuración de los tres `.feature` y de sus specs en `frontend/.features-gen/`. Los escenarios con los mismos pasos se unieron en Esquemas del escenario con bloques `Ejemplos` etiquetados `@pairwise`, `@ep` o `@bva`, y se eliminaron 4 Step Definitions sin uso. No cambió el código de producto ni los Page Objects. La corrida (22:56) se hizo con estos cambios en el árbol de trabajo justo antes del commit; los archivos de `frontend/e2e` no cambiaron entre la corrida y el commit. El commit no toca `backend/`, `frontend/src`, `playwright.config.ts` ni las dependencias.
 **Fecha de ejecución:** 05/12/2026: backend y Vitest de 22:04 a 22:06; suite UI de 22:56 a 22:59 (-04:00)
 **Tipo de ejecución:** **local** (no es una ejecución de GitHub Actions)
 **Elaborado en:** Etapa 6. Este documento era la salida esperada de la Etapa 5 y no existía en el repositorio.
@@ -33,6 +33,10 @@
   - los de `app-user-crud`, `task-assignment-crud` y `proceso-principal` cambian de verdad por la reestructuración de los Features y se dejaron regenerados;
   - en `smoke` la única diferencia era el separador de ruta (`\` → `/`, Windows → Linux), así que se restauró a HEAD con `git restore`.
 
+**Incidencia con el reporte histórico (corregida):**
+- Un `npx playwright test --list` lanzado con la configuración por defecto sobrescribió `frontend/playwright-report/index.html`.
+- Se restauró de inmediato con `git restore`. Desde entonces los listados se lanzan con `--reporter=list`, y `git diff` confirma que el reporte histórico no cambió.
+
 **Incidencia del entorno (corregida antes de la corrida oficial):**
 - Un primer intento de UI falló en el login del Jefe. La causa: `mvn verify` (pruebas de integración del backend) vacía `app_user` en la misma BD.
 - En CI no ocurre, porque cada job tiene su propio servicio PostgreSQL.
@@ -46,7 +50,7 @@
 |---|---|---|---|---|
 | Backend: unitarias + integración API/BD + Cucumber-JVM | `mvn -B clean verify` | 22:05:01–22:05:44 | **412 tests, 0 fallos, 0 errores, 0 omitidos**. Cucumber: `19 Scenarios (19 passed)`. JaCoCo check: `All coverage checks have been met`. `BUILD SUCCESS`. | `evidencias/ejecucion/backend-mvn-verify_2026-12-05.log` |
 | Frontend: unitarias Vitest + coverage-v8 | `npx ng test --watch=false --coverage` | 22:04:56–22:05:04 | **24 archivos, 377 tests PASS** | `evidencias/ejecucion/vitest-coverage_2026-12-05.log` |
-| UI BDD (playwright-bdd, proyecto `bdd`), árbol `8ceee4b*` | `npx bddgen && npx playwright test -c <config evidencias>` | 22:56:49–22:59:03 | **49 casos: 47 PASS, 2 FAIL** (USR-INS-001 y USR-INS-006), 0 skipped, 0 retries | `evidencias/playwright/resultados.json`, `report-html/`, `ejecucion/playwright-bdd-e2e_2026-12-05_2256.log` |
+| UI BDD (playwright-bdd, proyecto `bdd`), commit `6859193` | `npx bddgen && npx playwright test -c <config evidencias>` | 22:56:49–22:59:03 | **49 casos: 47 PASS, 2 FAIL** (USR-INS-001 y USR-INS-006), 0 skipped, 0 retries | `evidencias/playwright/resultados.json`, `report-html/`, `ejecucion/playwright-bdd-e2e_2026-12-05_2256.log` |
 | UI E2E heredadas (proyecto `e2e`, imperativas, no BDD) | misma corrida | ídem | **25/25 PASS** | ídem |
 | Repetición de los 2 fallos | `--repeat-each=3 -g "Ejemplos: #[16] @app_user @insert @pairwise"` | 22:59:20–22:59:31 | **6 ejecuciones: 6 PASS** | `evidencias/ejecucion/playwright-repeticion-USR-INS-001-006_2026-12-05_2256.log` |
 | Corrida intermedia (Features reestructurados, antes de borrar 4 steps sin uso) | ídem | 22:42:56–22:45:09 y repetición 22:45 | 72/74; FAIL USR-INS-001 y USR-INS-006; repetición 5/6 | `evidencias/ejecucion/corrida-intermedia-2242/` |
@@ -146,12 +150,12 @@ Para cerrar este punto, un integrante con acceso debe abrir `Actions → EC4 Qua
 
 ---
 
-## 6. Ejecuciones históricas (no atribuibles al commit `8ceee4b`)
+## 6. Ejecuciones históricas (no son la corrida oficial)
 
 | Artefacto | Fecha | Resultado | Por qué no se usa como resultado oficial |
 |---|---|---|---|
 | `frontend/playwright-report/index.html` | 05/12/2026 21:03:25 | 74/74 passed (49 BDD + 25 e2e), en el equipo Windows de un integrante | Se generó **antes** del commit `8ceee4b` (21:17); no se puede atribuir a ese SHA |
-| `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/` | 05/12/2026, ≈10:30–10:40 | 8 fallos de task-assignment (estado "Selecciona un proyecto") | Intento anterior a la corrección. Se guardó en una ruta relativa equivocada (`frontend/docs/...`). Se conservan `error-context.md` y `test-failed-1.png`. Sus 8 `trace.zip` y la carpeta `.playwright-artifacts-8/traces/` (84 archivos) contenían la contraseña de prueba: se retiraron con `git rm`, con la eliminación preparada en el índice pero sin commit. Siguen en el historial de git. |
+| `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/` | 05/12/2026, ≈10:30–10:40 | 8 fallos de task-assignment (estado "Selecciona un proyecto") | Intento anterior a la corrección. Se guardó en una ruta relativa equivocada (`frontend/docs/...`). Se conservan `error-context.md` y `test-failed-1.png`. Sus 8 `trace.zip` y la carpeta `.playwright-artifacts-8/traces/` (84 archivos) contenían la contraseña de prueba: se retiraron en el commit `6859193`. Siguen en el historial de git (`8ceee4b`). |
 | `evidencias/ejecucion/corrida-previa-8ceee4b-2209/` | 05/12/2026 22:09–22:12 | 72/74 (USR-INS-005/006 FAIL); repetición 5/6 | Válida para `8ceee4b` sin cambios; quedó sustituida por la corrida sobre los Features reestructurados |
 | `evidencias/ejecucion/corrida-intermedia-2242/` | 05/12/2026 22:42–22:46 | 72/74 (USR-INS-001/006 FAIL); repetición 5/6 | Features ya reestructurados, pero con 4 Step Definitions sin uso que después se borraron |
 | `docs/GCS-1RA-INSTANCIA/evidencias/bdd-ui-run.log`, `bdd-ui-full.log` | 05/12/2026 | Truncados en 33/49 y 19/49; sin veredictos | No contienen resultados |
@@ -163,7 +167,7 @@ Para cerrar este punto, un integrante con acceso debe abrir `Actions → EC4 Qua
 
 | Criterio | Estado |
 |---|---|
-| Suite BDD completa ejecutada sobre un SHA identificado | Cumple con observación (local, `8ceee4b*`: falta el commit de los `.feature` reestructurados) |
+| Suite BDD completa ejecutada sobre un SHA identificado | Cumple (local, commit `6859193`; backend y Vitest sobre `8ceee4b`, sin cambios en su código) |
 | Todos los escenarios con resultado explícito | Cumple (47 PASS, 2 FAIL) |
 | Sin fallos | **No cumple**: 2 FAIL intermitentes por defectos de script (PW-08) |
 | JaCoCo LINE/BRANCH ≥ 85 % | Cumple (95,14 / 85,26) |
@@ -172,5 +176,5 @@ Para cerrar este punto, un integrante con acceso debe abrir `Actions → EC4 Qua
 
 **Resultado: APROBADO CON OBSERVACIONES.** Pendientes:
 - la flakiness PW-08;
-- hacer commit y push de los cambios preparados (Features, specs, Step Definitions eliminadas, retiro de trazas) y de `docs/GCS-1RA-INSTANCIA/`, y citar ese SHA;
+- hacer push del commit `6859193`;
 - la verificación del run de GitHub Actions.

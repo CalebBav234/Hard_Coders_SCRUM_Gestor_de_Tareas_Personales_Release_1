@@ -4,7 +4,7 @@
 **Rama / commit analizado:** `Refactor-E2` @ `8ceee4b47b5dcd43960a68e801c8725879d99193`
 **Fecha del análisis:** 05/12/2026
 **Fuente de la rúbrica:** `extras/GCS Trabajo 1ra Instancia.pdf`: requisitos (pág. 1), Anexo 1 (rúbrica, pág. 2) y Anexo 2 (informe, pág. 3).
-**Ejecución de referencia:** corrida local del 05/12/2026, 22:56–22:59 (-04:00), sobre `8ceee4b*`. Es el mismo commit más los cambios preparados en el índice, todavía sin commit: los `.feature` reestructurados en Esquemas del escenario (§4.3), sus specs regenerados y 4 Step Definitions sin uso eliminadas. Las líneas `archivo:línea` de este análisis corresponden a ese árbol. Se conservan como históricas la corrida de 22:09, sobre `8ceee4b` sin cambios, y la intermedia de 22:42, antes de borrar los steps. Ver `REPORTE_INTEGRACION_REGRESION_CI.md`.
+**Ejecución de referencia:** corrida local del 05/12/2026, 22:56–22:59 (-04:00), con el código del commit `6859193` («Parte 6»), que añade a `8ceee4b` los `.feature` reestructurados en Esquemas del escenario (§4.3), sus specs regenerados y la eliminación de 4 Step Definitions sin uso. Las líneas `archivo:línea` de este análisis corresponden a `6859193`. Se conservan como históricas la corrida de 22:09, sobre `8ceee4b` sin cambios, y la intermedia de 22:42, antes de borrar los steps. Ver `REPORTE_INTEGRACION_REGRESION_CI.md`.
 
 Este documento contrasta **todo el código de pruebas UI** (`frontend/e2e/**`, `frontend/playwright.config.ts`, `.github/workflows/ec4-quality.yml`) con cada criterio de la rúbrica.
 
@@ -83,7 +83,7 @@ Requisitos generales (pág. 1):
 | ID | Archivo:línea | Hallazgo | Recomendación |
 |---|---|---|---|
 | PP-OBS-1 | `steps/main-process.steps.ts:27, 45, 56, 67, 75` | Los parámetros `{string}` (`Proyecto A`, `Etapa A`, …) **se ignoran**. Los nombres reales salen de `buildProcessData(uniqueSuffix())`, p. ej. `Proyecto mxb7ev3l-00bgo5`. Las 3 entradas difieren solo en el sufijo, no en los datos de la tabla. | Usar el valor de `Ejemplos` como prefijo (`${proyectoBase} ${suffix}`), de modo que la tabla determine los datos y se mantenga la unicidad |
-| PP-OBS-2 | `features/proceso-principal.feature:9-25` | **Resuelto en `8ceee4b*`:** el esquema lleva `@proceso_principal @happy-path` y el bloque se llama «Ejemplos: Tres entradas Happy Path». Los códigos PP-01..03 siguen en la columna `conjunto`. | — |
+| PP-OBS-2 | `features/proceso-principal.feature:9-25` | **Resuelto en `6859193`:** el esquema lleva `@proceso_principal @happy-path` y el bloque se llama «Ejemplos: Tres entradas Happy Path». Los códigos PP-01..03 siguen en la columna `conjunto`. | — |
 | PP-OBS-3 | `components/TaskFormComponent.ts` vía `main-process.steps.ts:67` | Duración, presupuesto y prioridad de la tarea fijos (`'2.0','1000.00','Media'`) | Pasarlos por la tabla `Ejemplos` para que las 3 entradas varíen de verdad |
 
 ---
@@ -146,8 +146,8 @@ La rúbrica pide varias entradas para un mismo comportamiento: 3 Happy Path en e
 | PW-04 | `steps/app-user.steps.ts:233-244` | "no se crea ningún usuario adicional" **no verifica nada** salvo en USR-INS-009: solo afirma si `ctx.createdUserEmail` existe | Medio: 6 escenarios EP/BVA tienen un `Then` vacío en la práctica | Registrar el correo intentado en el `When` y contar en la API que hay 0 coincidencias |
 | PW-05 | `steps/app-user.steps.ts:263` | Falta un `await`: `(await request.get(...)).json()` devuelve una promesa, así que `createdUserId` nunca se asigna en esa rama | Bajo: no altera el veredicto | `await (await request.get(...)).json()` |
 | PW-06 | `steps/app-user.steps.ts:290, 304, 315` | Las precondiciones ignoran el correo del Gherkin (`"original@test.local"`, `"otro@test.local"`) y usan correos únicos | Bajo: aislamiento correcto, pero la lectura del Gherkin engaña | Documentar en el Gherkin que se usan correos únicos derivados |
-| PW-09 | `steps/app-user.steps.ts` (antes líneas 343, 491 y 498) | Al unir USR-UPD-007/008 en un esquema quedaron 3 pasos sin uso: "existe un usuario de prueba con apellidos…" y "el detalle sigue mostrando nombres/apellidos {string}". | **Resuelto en `8ceee4b*`:** eliminados | — |
-| PW-07 | `steps/task-assignment.steps.ts` (antes línea 288) | El paso "intento asignar al trabajador disponible…" estaba definido pero ningún Feature lo usaba. | **Resuelto en `8ceee4b*`:** eliminado | — |
+| PW-09 | `steps/app-user.steps.ts` (antes líneas 343, 491 y 498) | Al unir USR-UPD-007/008 en un esquema quedaron 3 pasos sin uso: "existe un usuario de prueba con apellidos…" y "el detalle sigue mostrando nombres/apellidos {string}". | **Resuelto en `6859193`:** eliminados | — |
+| PW-07 | `steps/task-assignment.steps.ts` (antes línea 288) | El paso "intento asignar al trabajador disponible…" estaba definido pero ningún Feature lo usaba. | **Resuelto en `6859193`:** eliminado | — |
 | PW-08 | `steps/app-user.steps.ts:142` y `pages/LoginPage.ts:24-29` | **Flakiness detectada en las tres corridas.** En la vigente (22:56) y en la intermedia (22:42) fallaron USR-INS-001 y USR-INS-006, porque tras "Salir" el login del usuario nuevo se queda en `/login` (carrera de render). En la previa (22:09) fallaron USR-INS-005, por `resp.json()` → "No data found for resource" (cuerpo descartado), y USR-INS-006, por el login. Al repetir por separado las filas fallidas 3 veces se obtuvo 6/6 PASS (22:59) y 5/6 en cada una de las otras dos corridas. Los fallos parecen depender del contexto de la corrida completa; la causa raíz no se investigó. | Medio: con `retries: 1` en CI quedaría como *flaky* | Leer el cuerpo antes de la navegación (`await resp.body()` dentro del `Promise.all`) y, en `LoginPage.login`, esperar el formulario y validar con `toHaveValue(email)` antes del clic |
 
 ---
@@ -188,14 +188,14 @@ Todos llevan `@happy-path` y ninguno mezcla casos negativos, conforme a la regla
 | SEC-01 | `.github/workflows/ec4-quality.yml` (jobs `backend` y `e2e`) | La contraseña de los usuarios semilla de prueba, la contraseña del rol de BD de CI y el secreto JWT de pruebas están escritos en claro en el YAML | Moverlos a *GitHub Secrets* (`secrets.E2E_CHIEF_PASSWORD`, etc.) |
 | SEC-02 | `support/environment.ts`, `fixtures/helpers.ts:3`, `IMPLEMENTACION_ETAPA_2…:103`, `IMPLEMENTACION_ETAPA_4…:262` | Contraseñas de prueba por defecto en el código y en la documentación | Quitar los valores por defecto y exigir variables de entorno |
 | SEC-03 | Evidencias de esta etapa | En la corrida previa, los `trace.zip` de los 2 tests fallidos contenían la contraseña escrita en el formulario de login | Se retiraron de `evidencias/` antes de documentar. La corrida vigente se hizo con `trace: 'off'`, así que no genera trazas. |
-| SEC-04 | `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/**/trace.zip` (8 archivos **versionados** en `8ceee4b`) | Los 8 contienen la contraseña de prueba del Jefe tecleada en el login, igual que 3 archivos de `.playwright-artifacts-8/traces/` | **Retirados del árbol** a pedido del equipo: `git rm` de los 8 `trace.zip` y de `.playwright-artifacts-8/` (84 archivos). La eliminación quedó en el índice, sin commit. Siguen en el historial de `8ceee4b`: si el repositorio es público, purgarlos del historial y rotar la contraseña si se reutiliza fuera de pruebas. |
+| SEC-04 | `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/**/trace.zip` (8 archivos **versionados** en `8ceee4b`) | Los 8 contienen la contraseña de prueba del Jefe tecleada en el login, igual que 3 archivos de `.playwright-artifacts-8/traces/` | **Retirados en el commit `6859193`** a pedido del equipo: los 8 `trace.zip` y `.playwright-artifacts-8/` (84 archivos). Siguen en el historial de `8ceee4b`: si el repositorio es público, purgarlos del historial y rotar la contraseña si se reutiliza fuera de pruebas. |
 
 ---
 
 ## 8. Plan de acción recomendado, priorizado por puntos de la rúbrica
 
 1. **PW-01 (R4, 30 pts):** rediseñar el Pairwise de `task_assignment` INSERT con ≥2 factores ejecutables desde la UI y verificarlo con el script.
-2. **Commit de `8ceee4b*`:** confirmar los cambios preparados en el índice (`.feature` reestructurados, specs de `.features-gen/`, Step Definitions eliminadas y retiro de las trazas, SEC-04) junto con `docs/GCS-1RA-INSTANCIA/`. Después, reemplazar `8ceee4b*` por ese SHA en los informes.
+2. **Push de `6859193`** (hecho el commit, pendiente el push), para que los enlaces del Anexo 9 y el run de GitHub Actions estén disponibles.
 3. **PW-08 (R4):** corregir las dos fuentes de flakiness (lectura de la respuesta y `LoginPage.login`) y repetir con `--repeat-each=5`.
 4. **PW-04 (R4):** hacer que "no se crea ningún usuario adicional" verifique en todos los escenarios.
 5. **PP-OBS-1 (R3, 20 pts):** que las 3 filas de `Ejemplos` alimenten de verdad los datos.
@@ -203,4 +203,4 @@ Todos llevan `@happy-path` y ninguno mezcla casos negativos, conforme a la regla
 7. **SEC-01:** secretos del workflow.
 8. **POM-07/08:** separar los specs legacy e ignorar `.features-gen/`.
 
-Si se aplica cualquiera de estos cambios, hay que volver a ejecutar la suite completa y actualizar SHA, fecha y evidencias en los informes. Los informes actuales describen `8ceee4b*`: el commit `8ceee4b` más los `.feature` reestructurados en esquemas y la eliminación de 4 Step Definitions sin uso, sin otros cambios de código.
+Si se aplica cualquiera de estos cambios, hay que volver a ejecutar la suite completa y actualizar SHA, fecha y evidencias en los informes. Los informes actuales describen el commit `6859193`: `8ceee4b` más los `.feature` reestructurados en esquemas y la eliminación de 4 Step Definitions sin uso, sin otros cambios de código.

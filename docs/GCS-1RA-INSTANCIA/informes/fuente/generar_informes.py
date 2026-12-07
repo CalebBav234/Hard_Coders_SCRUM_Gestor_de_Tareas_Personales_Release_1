@@ -22,7 +22,8 @@ OUTDIR = DOC / 'informes'
 D = json.loads((DOC / 'informes' / 'fuente' / 'datos.json').read_text(encoding='utf-8'))
 RUN = D['run']
 SHA, SHA7 = RUN['sha'], RUN['sha_corto']
-SHA_UI = RUN.get('sha_ui_corto', SHA7)  # corrida UI: 8ceee4b + features reestructurados sin commit
+SHA_UI = RUN.get('sha_ui_corto', SHA7)  # commit cuyo código ejecutó la corrida UI
+SHA_UI_FULL = RUN.get('sha_ui', SHA)
 REPO = RUN['repositorio']
 BLOB = f'{REPO}/blob/{RUN["rama"]}/'
 TREE = f'{REPO}/tree/{RUN["rama"]}/'
@@ -440,7 +441,7 @@ def introduccion(doc, ctx, n):
     bullet(doc, 'las **pruebas de integración API/BD y unitarias del backend**: 412 JUnit, que incluyen 19 escenarios Cucumber-JVM sin interfaz;')
     bullet(doc, 'las **377 pruebas unitarias Vitest** del frontend.')
     para(doc, 'Las dos últimas se reportan como regresión y cobertura, no como escenarios BDD.')
-    para(doc, f'Todos los resultados provienen de ejecuciones **locales** del {RUN["fecha"]} sobre la rama `{RUN["rama"]}`: backend y Vitest sobre el commit `{SHA7}`, y la suite UI sobre `{SHA_UI}` (el mismo commit más los `.feature` reestructurados en esquemas, aún sin commit; ver apartado 7). El estado de GitHub Actions figura como **PENDIENTE** porque no se pudo verificar ningún run.')
+    para(doc, f'Todos los resultados provienen de ejecuciones **locales** del {RUN["fecha"]} sobre la rama `{RUN["rama"]}`: backend y Vitest sobre el commit `{SHA7}`, y la suite UI sobre el commit `{SHA_UI}`, que añade a `{SHA7}` los `.feature` reestructurados en esquemas sin tocar el código del producto (ver apartado 7). El estado de GitHub Actions figura como **PENDIENTE** porque no se pudo verificar ningún run.')
     m = MIEMBROS[n]
     para(doc, f'Este informe es el del **Integrante {n} [COMPLETAR NOMBRE]**, cuya responsabilidad en el plan del equipo (`ANALISIS_Y_PLAN_IMPLEMENTACION_UI_BDD_POM.md`, §34) es: {m["rol"]}. El resultado presentado es conjunto. Los apartados 6 y 7 destacan las evidencias del área a cargo y el apartado 9 detalla la autoría verificable en git.')
 
@@ -608,8 +609,8 @@ def step_defs(doc, ctx, n):
 def ejecucion(doc, ctx, n):
     doc.add_heading('7. Ejecución de pruebas', 1)
     pw = RUN['playwright']
-    para(doc, f'**Ejecución de referencia:** local, {RUN["fecha"]}, {pw["inicio"][11:19]}–{pw["fin"][11:19]} (-04:00), árbol `{SHA_UI}`.')
-    para(doc, f'**Árbol `{SHA_UI}`:** {RUN["arbol_ui"]}')
+    para(doc, f'**Ejecución de referencia:** local, {RUN["fecha"]}, {pw["inicio"][11:19]}–{pw["fin"][11:19]} (-04:00), commit `{SHA_UI_FULL}`.')
+    para(doc, f'**Commit `{SHA_UI}`:** {RUN["arbol_ui"]}')
     prev = RUN.get('corrida_previa')
     if prev:
         para(doc, f'**Corrida previa:** {prev["descripcion"]}, {prev["inicio"][11:16]}–{prev["fin"][11:16]}. Resultado: {prev["resultado"]}. Sus logs y su JSON están en `{prev["evidencia"].replace("docs/GCS-1RA-INSTANCIA/", "")}`.')
@@ -731,7 +732,7 @@ def conclusiones(doc, ctx, n):
         'Corregir la flakiness: leer el cuerpo de la respuesta antes de navegar y, en `LoginPage.login`, esperar el formulario y verificar el valor del correo antes de enviar.',
         'Hacer que «no se crea ningún usuario adicional» verifique en todos los escenarios EP/BVA (hoy sólo verifica en USR-INS-009).',
         'Modelar al menos dos factores ejecutables desde la UI en el INSERT de `task_assignment` para obtener un Pairwise 2-way verificable.',
-        'Mover a Page Objects los locators que hoy están en Steps y mover las contraseñas del workflow a GitHub Secrets. Los trace.zip versionados que contenían la contraseña de prueba ya se retiraron del árbol de trabajo. Falta confirmarlo en un commit y, si el repositorio es público, purgarlos del historial.',
+        'Mover a Page Objects los locators que hoy están en Steps y mover las contraseñas del workflow a GitHub Secrets. Los trace.zip que contenían la contraseña de prueba se retiraron en el commit `6859193`, pero siguen en el historial (`8ceee4b`): si el repositorio es público, conviene purgarlos y rotar la contraseña si se reutiliza.',
     ]:
         bullet(doc, t)
     para(doc, 'El detalle está en `docs/GCS-1RA-INSTANCIA/ANALISIS_ALINEACION_RUBRICA.md`.', size=11)
@@ -740,7 +741,7 @@ def conclusiones(doc, ctx, n):
 def anexos(doc, ctx, n):
     doc.add_heading('9. Anexos', 1)
     doc.add_heading('9.1 Repositorio', 2)
-    for t_ in (f'Repositorio: {REPO}', f'Rama: {TREE}', f'Commit evaluado: {REPO}/commit/{SHA}'):
+    for t_ in (f'Repositorio: {REPO}', f'Rama: {TREE}', f'Commit de backend y Vitest: {REPO}/commit/{SHA}', f'Commit de la corrida UI y de esta documentación: {REPO}/commit/{SHA_UI_FULL} (disponible en GitHub tras el push)'):
         para(doc, t_, align=WD_ALIGN_PARAGRAPH.LEFT, size=11)
     links = [
         ('Feature proceso principal', 'frontend/e2e/features/proceso-principal.feature'),
@@ -762,7 +763,7 @@ def anexos(doc, ctx, n):
         rows.append((name, f'{BLOB if not p.endswith("/") else TREE}{p}', 'Sí' if exists else 'NO'))
     table(doc, ctx, ['Elemento', 'Enlace (rama Refactor-E2)', 'Existe en 8ceee4b'], rows, [4.0, 10.4, 1.6], 'Enlaces a los artefactos versionados', font=8)
     doc.add_heading('9.2 Evidencias y reportes de esta entrega', 2)
-    para(doc, 'Los siguientes archivos se generaron en la Etapa 6 dentro de `docs/GCS-1RA-INSTANCIA/` y **todavía no están versionados**. Estarán disponibles en el repositorio cuando el equipo los confirme (commit y push) en la rama `Refactor-E2`.')
+    para(doc, f'Los siguientes archivos se generaron en la Etapa 6 dentro de `docs/GCS-1RA-INSTANCIA/` y se versionaron en el commit `{SHA_UI}` de la rama `Refactor-E2`. Estarán visibles en GitHub cuando ese commit se suba (push).')
     ev = [
         ('Índice de evidencias (código, escenario, fecha, SHA, archivo)', 'evidencias/README.md'),
         ('Reporte de integración, regresión, cobertura y CI', 'REPORTE_INTEGRACION_REGRESION_CI.md'),
@@ -773,12 +774,12 @@ def anexos(doc, ctx, n):
         ('Verificación Pairwise', 'evidencias/pairwise/verificacion-pares_2026-12-05.txt'),
         ('Logs de ejecución', 'evidencias/ejecucion/'),
         ('Reportes JaCoCo y Vitest', 'evidencias/cobertura/'),
-        ('Fuente de este informe (datos y generadores)', 'informes/fuente/'),
+        ('Fuente de este informe (datos, generadores y cómo regenerarlo)', 'informes/fuente/README.md'),
     ]
     rows = [(a, f'docs/GCS-1RA-INSTANCIA/{b}', 'Sí' if (DOC / b.split('{')[0]).exists() else 'NO') for a, b in ev]
     table(doc, ctx, ['Evidencia', 'Ruta en el repositorio', 'Existe'], rows, [6.0, 8.6, 1.4], 'Evidencias generadas en la Etapa 6', font=8.5)
     doc.add_heading('9.3 Autoría verificable en git', 2)
-    para(doc, 'Según `git log`, los archivos de la arquitectura BDD/POM (features, steps, pages, components, fixtures, support y data) se incorporaron en el commit `8ceee4b` desde una sola cuenta de GitHub. Por eso git no permite atribuir por persona el trabajo de las Etapas 1 a 4. La relación entre cuentas e integrantes debe completarla el equipo.')
+    para(doc, 'Según `git log`, los archivos de la arquitectura BDD/POM (features, steps, pages, components, fixtures, support y data) se incorporaron en el commit `8ceee4b` desde una sola cuenta de GitHub; la reestructuración de los Features y la documentación de la Etapa 6, en el commit `6859193`, desde otra cuenta. Por eso git no permite atribuir por persona el trabajo de las Etapas 1 a 4. La relación entre cuentas e integrantes debe completarla el equipo.')
     table(doc, ctx, ['Integrante', 'Responsabilidad en el plan (§34)', 'Aporte individual verificable'], [
         (f'Integrante {k} [COMPLETAR NOMBRE]', MIEMBROS[k]['rol'], '[COMPLETAR — no verificable por git: commits del integrante, revisión cruzada realizada]')
         for k in (1, 2, 3)

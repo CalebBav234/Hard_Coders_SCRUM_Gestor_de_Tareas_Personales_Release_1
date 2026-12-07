@@ -235,7 +235,7 @@ No se modificó lógica de producción para hacer pasar la automatización. No s
 Esta adenda no modifica el texto anterior; registra lo que se verificó contra los artefactos.
 
 - **Artefactos citados que no existían.** La sección de evidencias menciona report-html, screenshot y trace. En el repositorio solo había `evidencias/proceso-principal/report-html/.last-run.json` (`{"status":"passed"}`), sin fecha ni SHA, y se conserva tal cual.
-- **Ejecución vigente.** La corrida local del 05/12/2026 22:56 (-04:00) sobre `8ceee4b*` (el commit `8ceee4b` más los `.feature` reestructurados en esquemas y 4 Step Definitions sin uso eliminadas, sin commit) dio **PP-01, PP-02 y PP-03: PASS** y **smoke: PASS**. Esa corrida es la que vale; las de 22:09 (sobre `8ceee4b` sin cambios) y 22:42 dieron el mismo resultado.
+- **Ejecución vigente.** La corrida local del 05/12/2026 22:56 (-04:00) sobre el código del commit `6859193` (`8ceee4b` más los `.feature` reestructurados en esquemas y 4 Step Definitions sin uso eliminadas) dio **PP-01, PP-02 y PP-03: PASS** y **smoke: PASS**. Esa corrida es la que vale; las de 22:09 (sobre `8ceee4b` sin cambios) y 22:42 dieron el mismo resultado.
 - **Tags.** El esquema del proceso principal ahora lleva `@proceso_principal @happy-path` y su bloque se llama «Ejemplos: Tres entradas Happy Path».
   - Capturas: `evidencias/proceso-principal/PP-0{1,2,3}.png` y `evidencias/smoke/SMOKE-01.png`.
   - Reporte: `evidencias/playwright/report-html/index.html`.
