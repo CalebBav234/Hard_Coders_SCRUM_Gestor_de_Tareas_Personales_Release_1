@@ -240,4 +240,20 @@ Esta adenda no modifica el texto anterior; registra lo que se verificó contra l
   - Capturas: `evidencias/proceso-principal/PP-0{1,2,3}.png` y `evidencias/smoke/SMOKE-01.png`.
   - Reporte: `evidencias/playwright/report-html/index.html`.
   - Detalle: `REPORTE_INTEGRACION_REGRESION_CI.md`.
-- **Observación.** Los valores de la tabla `Ejemplos` (`Proyecto A/B/C`, …) no se usan en los Steps, que generan nombres únicos con `buildProcessData(uniqueSuffix())`. Ver `ANALISIS_ALINEACION_RUBRICA.md` (PP-OBS-1).
+- **Observación.** Los valores de la tabla `Ejemplos` (`Proyecto A/B/C`, …) no se usan en los Steps, que generan nombres únicos con `buildProcessData(uniqueSuffix())`. Ver `ANALISIS_ALINEACION_RUBRICA.md` (PP-OBS-1). **Resuelta el 07/12/2026:** ver la adenda siguiente.
+
+---
+
+## Adenda 07/12/2026: las 3 entradas usan los datos de `Ejemplos` (corrige PP-OBS-1 y PP-OBS-3)
+
+Cada fila aporta datos distintos, y los Steps los usan todos:
+
+| conjunto | proyecto | presupuesto (Bs) | duración (días) | horas de la tarea | presupuesto de la tarea (Bs) | prioridad |
+|---|---|---|---|---|---|---|
+| PP-01 | Proyecto A | 1000.00 | 5 | 2.0 | 500.00 | Alta |
+| PP-02 | Proyecto B | 25000.50 | 30 | 8.5 | 12000.25 | Media |
+| PP-03 | Proyecto C | 150000.00 | 90 | 40.0 | 75000.00 | Baja |
+
+A los nombres de la tabla (`Proyecto A`, `Etapa A`, …) se les añade en tiempo de ejecución un sufijo único (`withSuffix` en `data/process/process-data.ts`), para que el escenario se pueda repetir sin chocar con datos de corridas anteriores. Se eliminó `buildProcessData`. Steps nuevos: `main-process.steps.ts:27` (proyecto con presupuesto y duración) y `:66` (tarea con horas, presupuesto y prioridad).
+
+Corrida local del 07/12/2026 (sin commit): **PP-01, PP-02 y PP-03 PASS**.

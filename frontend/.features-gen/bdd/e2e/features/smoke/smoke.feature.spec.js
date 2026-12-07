@@ -1,4 +1,4 @@
-// Generated from: e2e\features\smoke\smoke.feature
+// Generated from: e2e/features/smoke/smoke.feature
 import { test } from "../../../../../e2e/fixtures/test-fixtures.ts";
 
 test.describe('Smoke de arquitectura BDD + POM', () => {
@@ -15,7 +15,7 @@ test.describe('Smoke de arquitectura BDD + POM', () => {
 
 test.use({
   $test: [({}, use) => use(test), { scope: 'test', box: true }],
-  $uri: [({}, use) => use('e2e\\features\\smoke\\smoke.feature'), { scope: 'test', box: true }],
+  $uri: [({}, use) => use('e2e/features/smoke/smoke.feature'), { scope: 'test', box: true }],
   $bddFileData: [({}, use) => use(bddFileData), { scope: "test", box: true }],
 });
 

@@ -6,6 +6,8 @@
 **Fuente de la rúbrica:** `extras/GCS Trabajo 1ra Instancia.pdf`: requisitos (pág. 1), Anexo 1 (rúbrica, pág. 2) y Anexo 2 (informe, pág. 3).
 **Ejecución de referencia:** corrida local del 05/12/2026, 22:56–22:59 (-04:00), con el código del commit `6859193` («Parte 6»), que añade a `8ceee4b` los `.feature` reestructurados en Esquemas del escenario (§4.3), sus specs regenerados y la eliminación de 4 Step Definitions sin uso. Las líneas `archivo:línea` de este análisis corresponden a `6859193`. Se conservan como históricas la corrida de 22:09, sobre `8ceee4b` sin cambios, y la intermedia de 22:42, antes de borrar los steps. Ver `REPORTE_INTEGRACION_REGRESION_CI.md`.
 
+> **Actualización 07/12/2026:** se corrigieron PW-01, PW-04, PW-08, PP-OBS-1 y PP-OBS-3, y un fallo intermitente nuevo en ASG-UPD-001. Las tablas de abajo conservan el análisis del 05/12 y marcan cada hallazgo resuelto; el detalle y la verificación están en la **§9**.
+
 Este documento contrasta **todo el código de pruebas UI** (`frontend/e2e/**`, `frontend/playwright.config.ts`, `.github/workflows/ec4-quality.yml`) con cada criterio de la rúbrica.
 
 - Cada observación cita archivo y línea del commit analizado.
@@ -21,8 +23,8 @@ Escala de estado: **Cumple** · **Cumple con observaciones** · **No cumple** ·
 |---|---|---|---|---|
 | R1 | Documento en base a contenido mínimo (0–20) | Cumple con observaciones | `informes/INFORME_GCS_INTEGRANTE_{1,2,3}.pdf` con los 9 apartados del Anexo 2 | Nombres de integrantes pendientes (`[COMPLETAR]`). La Guía UCB no está en el repositorio. |
 | R2 | Estructuración de scripts con POM (0–10) | Cumple con observaciones | `frontend/e2e/{features,steps,pages,components,fixtures,support,data}` | 9 aserciones con locators directos en Steps; `hooks.ts` vacío; specs legacy en el mismo árbol |
-| R3 | Proceso principal UI con BDD+POM, 3 entradas Happy Path (0–20) | Cumple con observaciones | `proceso-principal.feature` (3 filas PP-01..03): **3/3 PASS** | Los valores de `Ejemplos` no se usan en los Steps (se generan nombres únicos) |
-| R4 | INSERT/UPDATE de las 2 tablas con Pairwise (EP+BVA) (0–30) | Cumple con observaciones | `app-user-crud.feature` y `task-assignment-crud.feature`, 40 casos: **38 PASS, 2 FAIL (intermitentes)** | Pairwise de `task_assignment` degenerado a 1 factor; 2 fallos intermitentes en USR-INS-001/006 (en la corrida de 22:09, USR-INS-005/006) |
+| R3 | Proceso principal UI con BDD+POM, 3 entradas Happy Path (0–20) | Cumple con observaciones | `proceso-principal.feature` (3 filas PP-01..03): **3/3 PASS** | Los valores de `Ejemplos` no se usan en los Steps (se generan nombres únicos). **Resuelto el 07/12 (§9).** |
+| R4 | INSERT/UPDATE de las 2 tablas con Pairwise (EP+BVA) (0–30) | Cumple con observaciones | `app-user-crud.feature` y `task-assignment-crud.feature`, 40 casos: **38 PASS, 2 FAIL (intermitentes)** | Pairwise de `task_assignment` degenerado a 1 factor; 2 fallos intermitentes en USR-INS-001/006 (en la corrida de 22:09, USR-INS-005/006). **Resuelto el 07/12 (§9):** 4 factores, 44/44 pares; 47 casos INSERT/UPDATE, 0 fallos. |
 | R5 | DELETE y SELECT solo Happy Path (0–6) | Cumple | USR-DEL/SEL y ASG-DEL/SEL: **6/6 PASS** | — |
 | R6 | Defensa (0–14) | Fuera de alcance | — | No se preparan preguntas de defensa (requisito de la Etapa 6) |
 
@@ -44,7 +46,7 @@ Requisitos generales (pág. 1):
 | Capa | Carpeta | Contenido real | Conforme a POM |
 |---|---|---|---|
 | Features | `e2e/features/` | 3 `.feature` de negocio y 1 de humo (`smoke/smoke.feature`), en español (`# language: es`), sin selectores | Sí |
-| Step Definitions | `e2e/steps/` | 4 archivos, 94 definiciones, todas usadas por los Features (se eliminaron 4 sin uso; ver PW-07 y PW-09) (`Given/When/Then` vía `createBdd(test)`) | Mayormente (ver 2.2) |
+| Step Definitions | `e2e/steps/` | 4 archivos, 94 definiciones (97 desde el 07/12: +3 para el Pairwise de asignaciones, §9), todas usadas por los Features (se eliminaron 4 sin uso; ver PW-07 y PW-09) (`Given/When/Then` vía `createBdd(test)`) | Mayormente (ver 2.2) |
 | Pages | `e2e/pages/` | 8 Page Objects: `LoginPage`, `ProjectListPage`, `ProjectWorkspacePage`, `UserListPage`, `UserFormPage`, `UserEditPage`, `UserDetailPage`, `AssignmentDialogPage` | Sí. Locators en el constructor; métodos de acción y verificación. |
 | Components | `e2e/components/` | `WbsComponent`, `TaskFormComponent`, `ConfirmationDialogComponent` | Sí. Son widgets reutilizables. |
 | Fixtures | `e2e/fixtures/test-fixtures.ts` | `base.extend` con 11 Page/Component fixtures y `scenarioContext` por test | Sí. Inyección por fixture, aislamiento por test. |
@@ -82,9 +84,9 @@ Requisitos generales (pág. 1):
 
 | ID | Archivo:línea | Hallazgo | Recomendación |
 |---|---|---|---|
-| PP-OBS-1 | `steps/main-process.steps.ts:27, 45, 56, 67, 75` | Los parámetros `{string}` (`Proyecto A`, `Etapa A`, …) **se ignoran**. Los nombres reales salen de `buildProcessData(uniqueSuffix())`, p. ej. `Proyecto mxb7ev3l-00bgo5`. Las 3 entradas difieren solo en el sufijo, no en los datos de la tabla. | Usar el valor de `Ejemplos` como prefijo (`${proyectoBase} ${suffix}`), de modo que la tabla determine los datos y se mantenga la unicidad |
+| PP-OBS-1 | `steps/main-process.steps.ts:27, 45, 56, 67, 75` | **Resuelto el 07/12 (§9).** Los parámetros `{string}` (`Proyecto A`, `Etapa A`, …) **se ignoran**. Los nombres reales salen de `buildProcessData(uniqueSuffix())`, p. ej. `Proyecto mxb7ev3l-00bgo5`. Las 3 entradas difieren solo en el sufijo, no en los datos de la tabla. | Usar el valor de `Ejemplos` como prefijo (`${proyectoBase} ${suffix}`), de modo que la tabla determine los datos y se mantenga la unicidad |
 | PP-OBS-2 | `features/proceso-principal.feature:9-25` | **Resuelto en `6859193`:** el esquema lleva `@proceso_principal @happy-path` y el bloque se llama «Ejemplos: Tres entradas Happy Path». Los códigos PP-01..03 siguen en la columna `conjunto`. | — |
-| PP-OBS-3 | `components/TaskFormComponent.ts` vía `main-process.steps.ts:67` | Duración, presupuesto y prioridad de la tarea fijos (`'2.0','1000.00','Media'`) | Pasarlos por la tabla `Ejemplos` para que las 3 entradas varíen de verdad |
+| PP-OBS-3 | `components/TaskFormComponent.ts` vía `main-process.steps.ts:67` | **Resuelto el 07/12 (§9).** Duración, presupuesto y prioridad de la tarea fijos (`'2.0','1000.00','Media'`) | Pasarlos por la tabla `Ejemplos` para que las 3 entradas varíen de verdad |
 
 ---
 
@@ -98,7 +100,7 @@ Script `evidencias/pairwise/verificar_pares.py`, que lee las tablas `Ejemplos` r
 |---|---|---|---|---|---|
 | `app_user` INSERT (`@USR-INS-001`) | correo (2), nombres (2), apellidos (2), contraseña (3) | 7 | 30 | 30 | 100 % |
 | `app_user` UPDATE (`@USR-UPD-001`) | correo (2), nombres (2), apellidos (2) | 4 | 12 | 12 | 100 % |
-| `task_assignment` INSERT (`@ASG-INS-001`) | motivo (4 valores). Trabajador, autorización, estado y duplicidad fijos. | 4 | — | — | **No es 2-way**: un solo factor variable |
+| `task_assignment` INSERT (`@ASG-INS-001`) | motivo (4 valores). Trabajador, autorización, estado y duplicidad fijos. | 4 | — | — | **No es 2-way**: un solo factor variable. **07/12:** motivo (4) × estado del proyecto (3) × actor (2) × Personal previo (2), 12 filas, 44/44 pares (§9) |
 | `task_assignment` UPDATE | solo `reason` es editable | — | — | — | Degenerado a 1 dimensión (decisión en `DECISIONES_PAIRWISE_EP_BVA.md` §3) |
 
 ### 4.2 EP y BVA automatizados
@@ -140,15 +142,15 @@ La rúbrica pide varias entradas para un mismo comportamiento: 3 Happy Path en e
 
 | ID | Archivo:línea | Hallazgo | Impacto | Recomendación |
 |---|---|---|---|---|
-| PW-01 | `features/task-assignment-crud.feature:38-59` | El "Pairwise" de INSERT varía **un solo factor** (motivo). Los demás factores del plan (`ANALISIS_Y_PLAN…` §24) están fijos o no son seleccionables en la UI. | Alto en los 30 puntos: un evaluador puede considerar que no hay Pairwise real en la 2.ª tabla | Modelar factores ejecutables desde la UI: actor (Jefe / Encargado autorizado), trabajador (Trabajador Uno / Dos), motivo (explícito / vacío / espacios / 500). Generar la matriz 2-way y verificarla con `verificar_pares.py`. |
+| PW-01 | `features/task-assignment-crud.feature:38-59` | **Resuelto el 07/12 (§9).** El "Pairwise" de INSERT varía **un solo factor** (motivo). Los demás factores del plan (`ANALISIS_Y_PLAN…` §24) están fijos o no son seleccionables en la UI. | Alto en los 30 puntos: un evaluador puede considerar que no hay Pairwise real en la 2.ª tabla | Modelar factores ejecutables desde la UI: actor (Jefe / Encargado autorizado), trabajador (Trabajador Uno / Dos), motivo (explícito / vacío / espacios / 500). Generar la matriz 2-way y verificarla con `verificar_pares.py`. |
 | PW-02 | `task-assignment-crud.feature:28-35` | ASG-INS-005 (inactivo) y ASG-INS-006 (duplicado) del plan no se pueden ejecutar desde la UI: el `<select>` filtra a los trabajadores no elegibles. | Medio: está documentado como restricción | Mantener la justificación. Las reglas están cubiertas por tests de backend (`AssignmentPolicy`). En el informe figuran como **NO EJECUTADO (restricción UI)**. |
 | PW-03 | `features/app-user-crud.feature` | BVA máx+1 de correo (255) y nombres/apellidos (101) no automatizados: el `maxlength` del input lo impide (`IMPLEMENTACION_ETAPA_3_APP_USER.md:239`) | Bajo/medio | Para `reason` sí se fuerza el desbordamiento (`AssignmentDialogPage.fillReason` quita `maxlength`). Se podría aplicar la misma técnica para demostrar el rechazo del backend. |
-| PW-04 | `steps/app-user.steps.ts:233-244` | "no se crea ningún usuario adicional" **no verifica nada** salvo en USR-INS-009: solo afirma si `ctx.createdUserEmail` existe | Medio: 6 escenarios EP/BVA tienen un `Then` vacío en la práctica | Registrar el correo intentado en el `When` y contar en la API que hay 0 coincidencias |
+| PW-04 | `steps/app-user.steps.ts:233-244` | **Resuelto el 07/12 (§9).** "no se crea ningún usuario adicional" **no verifica nada** salvo en USR-INS-009: solo afirma si `ctx.createdUserEmail` existe | Medio: 6 escenarios EP/BVA tienen un `Then` vacío en la práctica | Registrar el correo intentado en el `When` y contar en la API que hay 0 coincidencias |
 | PW-05 | `steps/app-user.steps.ts:263` | Falta un `await`: `(await request.get(...)).json()` devuelve una promesa, así que `createdUserId` nunca se asigna en esa rama | Bajo: no altera el veredicto | `await (await request.get(...)).json()` |
 | PW-06 | `steps/app-user.steps.ts:290, 304, 315` | Las precondiciones ignoran el correo del Gherkin (`"original@test.local"`, `"otro@test.local"`) y usan correos únicos | Bajo: aislamiento correcto, pero la lectura del Gherkin engaña | Documentar en el Gherkin que se usan correos únicos derivados |
 | PW-09 | `steps/app-user.steps.ts` (antes líneas 343, 491 y 498) | Al unir USR-UPD-007/008 en un esquema quedaron 3 pasos sin uso: "existe un usuario de prueba con apellidos…" y "el detalle sigue mostrando nombres/apellidos {string}". | **Resuelto en `6859193`:** eliminados | — |
 | PW-07 | `steps/task-assignment.steps.ts` (antes línea 288) | El paso "intento asignar al trabajador disponible…" estaba definido pero ningún Feature lo usaba. | **Resuelto en `6859193`:** eliminado | — |
-| PW-08 | `steps/app-user.steps.ts:142` y `pages/LoginPage.ts:24-29` | **Flakiness detectada en las tres corridas.** En la vigente (22:56) y en la intermedia (22:42) fallaron USR-INS-001 y USR-INS-006, porque tras "Salir" el login del usuario nuevo se queda en `/login` (carrera de render). En la previa (22:09) fallaron USR-INS-005, por `resp.json()` → "No data found for resource" (cuerpo descartado), y USR-INS-006, por el login. Al repetir por separado las filas fallidas 3 veces se obtuvo 6/6 PASS (22:59) y 5/6 en cada una de las otras dos corridas. Los fallos parecen depender del contexto de la corrida completa; la causa raíz no se investigó. | Medio: con `retries: 1` en CI quedaría como *flaky* | Leer el cuerpo antes de la navegación (`await resp.body()` dentro del `Promise.all`) y, en `LoginPage.login`, esperar el formulario y validar con `toHaveValue(email)` antes del clic |
+| PW-08 | `steps/app-user.steps.ts:142` y `pages/LoginPage.ts:24-29` | **Resuelto el 07/12 (§9).** **Flakiness detectada en las tres corridas.** En la vigente (22:56) y en la intermedia (22:42) fallaron USR-INS-001 y USR-INS-006, porque tras "Salir" el login del usuario nuevo se queda en `/login` (carrera de render). En la previa (22:09) fallaron USR-INS-005, por `resp.json()` → "No data found for resource" (cuerpo descartado), y USR-INS-006, por el login. Al repetir por separado las filas fallidas 3 veces se obtuvo 6/6 PASS (22:59) y 5/6 en cada una de las otras dos corridas. Los fallos parecen depender del contexto de la corrida completa; la causa raíz no se investigó. | Medio: con `retries: 1` en CI quedaría como *flaky* | Leer el cuerpo antes de la navegación (`await resp.body()` dentro del `Promise.all`) y, en `LoginPage.login`, esperar el formulario y validar con `toHaveValue(email)` antes del clic |
 
 ---
 
@@ -194,13 +196,39 @@ Todos llevan `@happy-path` y ninguno mezcla casos negativos, conforme a la regla
 
 ## 8. Plan de acción recomendado, priorizado por puntos de la rúbrica
 
-1. **PW-01 (R4, 30 pts):** rediseñar el Pairwise de `task_assignment` INSERT con ≥2 factores ejecutables desde la UI y verificarlo con el script.
+1. ✔ (07/12) **PW-01 (R4, 30 pts):** rediseñar el Pairwise de `task_assignment` INSERT con ≥2 factores ejecutables desde la UI y verificarlo con el script.
 2. **Push de `6859193`** (hecho el commit, pendiente el push), para que los enlaces del Anexo 9 y el run de GitHub Actions estén disponibles.
-3. **PW-08 (R4):** corregir las dos fuentes de flakiness (lectura de la respuesta y `LoginPage.login`) y repetir con `--repeat-each=5`.
-4. **PW-04 (R4):** hacer que "no se crea ningún usuario adicional" verifique en todos los escenarios.
-5. **PP-OBS-1 (R3, 20 pts):** que las 3 filas de `Ejemplos` alimenten de verdad los datos.
+3. ✔ (07/12) **PW-08 (R4):** corregir las dos fuentes de flakiness (lectura de la respuesta y `LoginPage.login`) y repetir con `--repeat-each=5`.
+4. ✔ (07/12) **PW-04 (R4):** hacer que "no se crea ningún usuario adicional" verifique en todos los escenarios.
+5. ✔ (07/12) **PP-OBS-1 (R3, 20 pts):** que las 3 filas de `Ejemplos` alimenten de verdad los datos.
 6. **POM-01..04 (R2, 10 pts):** mover los locators de los Steps a Pages.
 7. **SEC-01:** secretos del workflow.
 8. **POM-07/08:** separar los specs legacy e ignorar `.features-gen/`.
 
 Si se aplica cualquiera de estos cambios, hay que volver a ejecutar la suite completa y actualizar SHA, fecha y evidencias en los informes. Los informes actuales describen el commit `6859193`: `8ceee4b` más los `.feature` reestructurados en esquemas y la eliminación de 4 Step Definitions sin uso, sin otros cambios de código.
+
+---
+
+## 9. Actualización del 07/12/2026: correcciones de los puntos 1, 3, 4 y 5 del plan
+
+Cambios solo en el código de pruebas (`frontend/e2e/**`, specs regenerados y `verificar_pares.py`). No se tocó código de la aplicación. **Pendiente:** commit, corrida oficial de evidencias sobre ese commit y regeneración de los informes; hasta entonces los informes siguen describiendo `6859193`.
+
+| Hallazgo | Corrección | Dónde |
+|---|---|---|
+| PW-01 | `@ASG-INS-001` pasa a 4 factores ejecutables desde la UI: **motivo** {explícito, vacío, espacios, 500} × **estado del proyecto** {Planificado, En ejecución, En pausa} × **actor** {Jefe, Encargado no-Jefe del proyecto} × **Personal previo** {ninguno, otro}. 12 filas Pairwise (ASG-INS-001, 002, 003, 008 y las nuevas 011..018) + 2 filas BVA (009, 010). La precondición se arma por API (proyecto, Encargado y transiciones de estado) y la acción se hace por la UI con el actor de la fila. Un `Then` nuevo comprueba que el Personal previo se conserva, en la UI y en la API. | `features/task-assignment-crud.feature:21-70`; `steps/task-assignment.steps.ts:296, 303, 379` |
+| PW-04 | El `When` registra el correo intentado y el total de usuarios antes del intento; el `Then` exige el mismo total después y 0 coincidencias del correo (1 si era la precondición de duplicado). | `steps/app-user.steps.ts:262` |
+| PW-08 | `LoginPage.login` comprueba los valores tecleados y reintenta el envío completo si el formulario se recreó tras "Salir" (`toPass`); `logout` espera a que la red quede inactiva. El alta lee el cuerpo de la respuesta en cuanto llega, con respaldo en la API. | `pages/LoginPage.ts:31`; `steps/app-user.steps.ts` (paso «creo un usuario con correo…») |
+| PW-08b (nuevo) | ASG-UPD-001 fallaba de forma esporádica: `assignedAt` difería en 1 ms. El backend responde al POST con `Instant.now()` (nanosegundos) y PostgreSQL lo guarda redondeado a microsegundos. El valor «previo» ahora se lee de lo persistido (GET) y no de la respuesta del POST. La diferencia del backend no afecta a la UI y no se modificó. | `steps/task-assignment.steps.ts:180` |
+| PP-OBS-1 / PP-OBS-3 | Cada fila de `Ejemplos` aporta sus datos: nombres (más un sufijo único para poder re-ejecutar), presupuesto y duración del proyecto, horas, presupuesto y prioridad de la tarea (Alta / Media / Baja). Se eliminó `buildProcessData`. | `features/proceso-principal.feature`; `steps/main-process.steps.ts:27, 66`; `data/process/process-data.ts` |
+
+### 9.1 Verificación (local, 07/12/2026, cambios sin commit)
+
+| Comando | Resultado |
+|---|---|
+| `python3 -I docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_pares.py frontend/e2e/features` | USR-INS 30/30, USR-UPD 12/12, **ASG-INS 44/44** pares |
+| `npx bddgen export --unused-steps` | 0 Step Definitions sin uso (97 en total) |
+| `npx playwright test --project=bdd` | **57/57 PASS**: 1 smoke + 3 proceso principal + 27 `app_user` + 26 `task_assignment` |
+| `npx playwright test --project=bdd --repeat-each=5 --grep "USR-INS-001\|USR-INS-006\|ASG-UPD-001\|ASG-INS-001"` | **125/125 PASS** |
+| `npx playwright test --project=e2e` | 25/25 PASS |
+
+Cifras nuevas para los informes: 57 casos BDD (antes 49), 47 casos INSERT/UPDATE en R4, 16 de ellos de `task_assignment` INSERT (antes 8), 23 definiciones de escenario (sin cambio) y 97 Step Definitions (antes 94).

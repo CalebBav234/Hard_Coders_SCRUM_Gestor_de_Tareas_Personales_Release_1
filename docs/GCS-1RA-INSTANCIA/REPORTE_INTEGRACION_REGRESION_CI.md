@@ -10,6 +10,8 @@
 
 ---
 
+> **Nota 07/12/2026:** después de esta corrida se corrigieron PW-01, PW-04, PW-08 y PP-OBS-1 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9). En la verificación local hubo 57/57 BDD y 25/25 e2e, sin fallos. Este reporte se actualizará con la corrida oficial sobre el commit que incluya esos cambios; hasta entonces sus cifras describen `6859193`.
+
 ## 1. Entorno de la ejecución local
 
 | Elemento | Valor |

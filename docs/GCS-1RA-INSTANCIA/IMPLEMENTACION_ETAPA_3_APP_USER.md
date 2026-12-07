@@ -290,3 +290,12 @@ Esta adenda no modifica el texto anterior.
 - **Corrida vigente.** Local, 05/12/2026 22:56, sobre el código del commit `6859193` (`8ceee4b` más los `.feature` reestructurados en esquemas y 4 Step Definitions sin uso eliminadas): **25/27 PASS y 2 FAIL** (USR-INS-001 y USR-INS-006, por la carrera en el login tras "Salir"). Repetidas por separado 3 veces, pasaron 6/6. En la corrida intermedia de 22:42 fallaron las mismas filas (repetición 5/6).
 - **Corrida previa.** 22:09, sobre `8ceee4b` sin cambios: también 25/27, pero fallaron USR-INS-005 (lectura del cuerpo de la respuesta) y USR-INS-006 (login). Que cambien las filas que fallan confirma que son fallos intermitentes del script, no del producto. Detalle en `REPORTE_INTEGRACION_REGRESION_CI.md` §2.2.
 - **Capturas.** Las vigentes son `evidencias/app-user/<CÓDIGO>.png`. Las de `evidencias/app-user/screenshots/` son anteriores al commit `8ceee4b` y se conservan como históricas.
+
+---
+
+## Adenda 07/12/2026: fallos intermitentes y PW-04 corregidos
+
+- **Login tras «Salir» (USR-INS-001/006).** `LoginPage.login` comprueba lo tecleado antes de enviar y, si el formulario se recreó, reintenta el envío completo (`expect(...).toPass`). `logout` espera a que la red quede inactiva.
+- **Cuerpo descartado (USR-INS-005).** El paso de alta lee el cuerpo en cuanto llega la respuesta y, si el navegador lo descartó, busca al usuario por la API.
+- **PW-04.** «no se crea ningún usuario adicional» ahora verifica en todos los escenarios EP/BVA: mismo total de usuarios antes y después del intento, y 0 coincidencias del correo intentado (1 en USR-INS-009, donde el duplicado es la precondición).
+- **Corrida local del 07/12/2026 (sin commit):** 27/27 PASS; USR-INS-001 y USR-INS-006 repetidas 5 veces, sin fallos. Detalle en `ANALISIS_ALINEACION_RUBRICA.md` §9.

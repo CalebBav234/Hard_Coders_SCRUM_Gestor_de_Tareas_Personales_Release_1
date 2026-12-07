@@ -111,6 +111,15 @@ export class AssignmentDialogPage {
     await this.workerSelect.selectOption({ label: workerName });
   }
 
+  /**
+   * Selecciona al trabajador por su userId (value de la opción). Varios usuarios de
+   * prueba comparten el nombre "Trabajador Uno": elegir por etiqueta toma el primero.
+   */
+  async selectWorkerById(workerUserId: number): Promise<void> {
+    await expect(this.workerSelect.locator(`option[value="${workerUserId}"]`)).toHaveCount(1, { timeout: 15000 });
+    await this.workerSelect.selectOption({ value: String(workerUserId) });
+  }
+
   async expectWorkerAvailable(workerName: string): Promise<void> {
     // Esperar a que la lista de trabajadores activos se haya cargado desde el backend
     await expect(this.workerSelect).toBeVisible({ timeout: 15000 });
@@ -164,6 +173,10 @@ export class AssignmentDialogPage {
 
   private assignmentItemForWorker(workerName: string): Locator {
     return this.assignmentItems.filter({ hasText: workerName }).first();
+  }
+
+  async expectAssignmentCount(count: number): Promise<void> {
+    await expect(this.assignmentItems).toHaveCount(count);
   }
 
   async expectListEmpty(): Promise<void> {

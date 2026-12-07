@@ -20,43 +20,55 @@ Característica: CRUD de asignaciones de Personal (task_assignment)
 
   # ================================================================
   # INSERT — Pairwise + EP + BVA
-  # Códigos: ASG-INS-001 .. ASG-INS-008 (ver documentación de Etapa 4).
-  # Pares factibles modelados sobre el diálogo UI: trabajador(activo) × motivo,
-  # trabajador × autorización, motivo × autorización, trabajador × estado proyecto,
-  # motivo × estado proyecto, trabajador × duplicidad, motivo × duplicidad,
-  # autorización × estado proyecto, autorización × duplicidad, estado proyecto × duplicidad.
-  # Restricciones (pares NO ejecutables desde el diálogo, documentadas):
+  # Códigos: ASG-INS-001 .. ASG-INS-018 (ver documentación de Etapa 4).
+  # Modelo Pairwise (factores ejecutables desde la UI, todos válidos):
+  #   motivo{explícito, vacío, espacios, 500}
+  #   × estado_proyecto{Planificado, En ejecución, En pausa}  (estados abiertos)
+  #   × actor{Jefe, Encargado}            (Jefe, o Encargado no-Jefe del proyecto)
+  #   × personal_previo{ninguno, otro}    (la tarea ya tiene otro Personal asignado)
+  # 4·3 + 4·2 + 4·2 + 3·2 + 3·2 + 2·2 = 44 pares; cobertura 100 % en 12 casos
+  # (verificado con docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_pares.py).
+  # Restricciones (niveles NO ejecutables desde el diálogo, documentadas):
   #   - El select solo ofrece trabajadores activos, no asignados y distintos al
   #     actor: inactivo, inexistente, ya asignado y autoasignación NO son
   #     seleccionables desde la UI (reglas de backend, cubiertas por AssignmentPolicy).
-  #   - Proyecto cerrado: no ejecutado en esta matriz (códigos del plan usan
-  #     proyecto abierto); declarado como factor no ejecutado.
+  #   - Proyecto cerrado (Finalizado/Cancelado): la UI oculta "Asignar"; es una
+  #     partición inválida, no un nivel de la matriz de combinaciones válidas.
   #   - Duplicidad: el trabajador ya asignado desaparece del select, no se puede
   #     re-seleccionar desde la UI (regla de backend, cubierta por la clave compuesta).
   # ================================================================
 
   @asg @insert @ASG-INS-001
-  Esquema del escenario: Asignar Personal con motivo válido (Pairwise + BVA)
+  Esquema del escenario: Asignar Personal con combinación válida (Pairwise + BVA)
 
-    Dado que inicio sesión como Jefe
-    Y existe una tarea abierta del proyecto con Personal disponible
+    Dado que existe una tarea en un proyecto "<estado_proyecto>" a cargo del "<actor>" con Personal previo "<personal_previo>"
+    Y que inicio sesión como el "<actor>" del proyecto
     Cuando asigno al trabajador disponible con motivo "<motivo>"
     Entonces la asignación se crea correctamente
     Y el motivo se muestra "<motivo>"
+    Y la tarea conserva el Personal previo "<personal_previo>" junto al nuevo asignado
 
     @pairwise
     Ejemplos: Combinaciones válidas (Pairwise)
-      | código      | motivo      |
-      | ASG-INS-001 | explícito   |
-      | ASG-INS-002 | vacío       |
-      | ASG-INS-003 | 500         |
-      | ASG-INS-008 | espacios    |
+      | código      | motivo    | estado_proyecto | actor     | personal_previo |
+      | ASG-INS-001 | explícito | Planificado     | Jefe      | ninguno         |
+      | ASG-INS-011 | explícito | En ejecución    | Encargado | otro            |
+      | ASG-INS-012 | explícito | En pausa        | Jefe      | otro            |
+      | ASG-INS-002 | vacío     | Planificado     | Encargado | otro            |
+      | ASG-INS-013 | vacío     | En ejecución    | Jefe      | ninguno         |
+      | ASG-INS-014 | vacío     | En pausa        | Encargado | ninguno         |
+      | ASG-INS-008 | espacios  | Planificado     | Jefe      | otro            |
+      | ASG-INS-015 | espacios  | En ejecución    | Encargado | ninguno         |
+      | ASG-INS-016 | espacios  | En pausa        | Encargado | otro            |
+      | ASG-INS-003 | 500       | Planificado     | Encargado | ninguno         |
+      | ASG-INS-017 | 500       | En ejecución    | Jefe      | otro            |
+      | ASG-INS-018 | 500       | En pausa        | Jefe      | ninguno         |
 
     @bva
     Ejemplos: Límites válidos del motivo (BVA)
-      | código      | motivo |
-      | ASG-INS-009 | 1      |
-      | ASG-INS-010 | 499    |
+      | código      | motivo | estado_proyecto | actor | personal_previo |
+      | ASG-INS-009 | 1      | En ejecución    | Jefe  | ninguno         |
+      | ASG-INS-010 | 499    | En ejecución    | Jefe  | ninguno         |
 
   @asg @insert @bva @ASG-INS-004
   Escenario: Motivo de 501 caracteres es rechazado (BVA máximo + 1)

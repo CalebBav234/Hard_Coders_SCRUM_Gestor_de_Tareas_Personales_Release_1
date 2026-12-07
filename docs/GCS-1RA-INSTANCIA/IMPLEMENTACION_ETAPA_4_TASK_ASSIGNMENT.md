@@ -395,4 +395,58 @@ Esta adenda no modifica el texto anterior. La sección "Estado de la ejecución"
   - Reporte: `evidencias/playwright/report-html/index.html`.
 - **Ejecución fallida anterior (≈10:30–10:40 del 05/12).** Está en `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/`, una ruta relativa equivocada que quedó dentro de `frontend/`. Se conservan `error-context.md` y `test-failed-1.png`. Sus `trace.zip` y la carpeta `.playwright-artifacts-8/` contenían la contraseña de prueba: se retiraron con `git rm`, sin commit.
 - **Casos no ejecutables desde la UI.** ASG-INS-005 y ASG-INS-006 siguen como **NO EJECUTADO (restricción UI)**.
-- **Observación sobre el Pairwise.** El Pairwise de INSERT varía un solo factor (motivo). Ver `ANALISIS_ALINEACION_RUBRICA.md` (PW-01).
+- **Observación sobre el Pairwise.** El Pairwise de INSERT varía un solo factor (motivo). Ver `ANALISIS_ALINEACION_RUBRICA.md` (PW-01). **Resuelta el 07/12/2026:** ver la adenda siguiente.
+
+---
+
+## Adenda 07/12/2026: Pairwise de INSERT con 4 factores (corrige PW-01)
+
+Esta adenda reemplaza la sección 2.1 en lo que se refiere a la matriz ejecutada. La sección 2.1 se conserva como modelo original.
+
+### Modelo de factores
+
+Se buscaron factores que **cambian la ruta de ejecución** del alta y que **se pueden fijar desde la UI** con combinaciones válidas (el Pairwise prueba interacciones entre valores válidos; los inválidos van en EP/BVA):
+
+| Factor | Niveles | Por qué es un factor real |
+|---|---|---|
+| motivo | explícito, vacío, espacios, 500 | `TaskAssignment.normalizeReason`: texto explícito se conserva; vacío y espacios se normalizan a «Asignación de Personal»; 500 es el máximo |
+| estado_proyecto | Planificado, En ejecución, En pausa | `WbsHierarchyPolicy.requireOpen`: los tres estados abiertos permiten asignar; se llega a cada uno con las transiciones reales (`PUT /projects/{id}/status`) |
+| actor | Jefe, Encargado | `AssignmentPolicy.requireCanAssign`: el Jefe asigna por ser Jefe; el Encargado no-Jefe, por ser `managerUserId` del proyecto. Son dos ramas distintas de la autorización |
+| personal_previo | ninguno, otro | La clave es (`task_id`, `worker_user_id`): la tarea puede tener varios trabajadores. Con «otro» se verifica que el alta no reemplaza ni altera al asignado previo |
+
+Pares requeridos: 4·3 + 4·2 + 4·2 + 3·2 + 3·2 + 2·2 = **44**. Producto cartesiano: 48 casos; la matriz Pairwise usa **12**.
+
+### Matriz ejecutada (`@ASG-INS-001`, bloque `@pairwise`)
+
+| Código | motivo | estado_proyecto | actor | personal_previo |
+|---|---|---|---|---|
+| ASG-INS-001 | explícito | Planificado | Jefe | ninguno |
+| ASG-INS-011 | explícito | En ejecución | Encargado | otro |
+| ASG-INS-012 | explícito | En pausa | Jefe | otro |
+| ASG-INS-002 | vacío | Planificado | Encargado | otro |
+| ASG-INS-013 | vacío | En ejecución | Jefe | ninguno |
+| ASG-INS-014 | vacío | En pausa | Encargado | ninguno |
+| ASG-INS-008 | espacios | Planificado | Jefe | otro |
+| ASG-INS-015 | espacios | En ejecución | Encargado | ninguno |
+| ASG-INS-016 | espacios | En pausa | Encargado | otro |
+| ASG-INS-003 | 500 | Planificado | Encargado | ninguno |
+| ASG-INS-017 | 500 | En ejecución | Jefe | otro |
+| ASG-INS-018 | 500 | En pausa | Jefe | ninguno |
+
+Bloque `@bva` del mismo esquema: ASG-INS-009 (1) y ASG-INS-010 (499), con En ejecución / Jefe / ninguno. Fuera del esquema siguen ASG-INS-004 (501, rechazo) y ASG-INS-007 (Personal sin autorización). Total de INSERT: **16 casos** (antes 8). Los códigos 001, 002, 003 y 008 se mantienen; 011..018 son nuevos.
+
+Verificación: `python3 -I docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_pares.py frontend/e2e/features` → `@ASG-INS-001`: 44 pares requeridos, 44 cubiertos, 100 %.
+
+### Niveles que siguen fuera de la matriz
+
+- **Proyecto Finalizado / Cancelado:** la UI oculta «Asignar»; es partición inválida, no un nivel de la matriz de combinaciones válidas.
+- **Trabajador inactivo, inexistente, ya asignado o el propio actor:** el `<select>` no los ofrece. ASG-INS-005 y 006 siguen como **NO EJECUTADO (restricción UI)**, cubiertos por las pruebas de backend.
+
+### Implementación
+
+- `steps/task-assignment.steps.ts:296`: el `Dado` arma la precondición por API (Encargado nuevo si hace falta, proyecto, jerarquía, Personal previo y, al final, las transiciones de estado, porque la jerarquía se crea con el proyecto Planificado).
+- `steps/task-assignment.steps.ts:303`: inicia sesión por la UI con el actor de la fila.
+- `steps/task-assignment.steps.ts:379`: comprueba en la UI y en la API que quedan exactamente los asignados esperados.
+- `pages/AssignmentDialogPage.ts`: `selectWorkerById` (varios usuarios de prueba se llaman igual) y `expectAssignmentCount`.
+
+Corrida local del 07/12/2026 (sin commit): **26/26 casos de `task_assignment` PASS**; las 14 filas del esquema y ASG-UPD-001 repetidas 5 veces, sin fallos. También se corrigió una comparación de `assignedAt` en ASG-UPD-001 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9, PW-08b).

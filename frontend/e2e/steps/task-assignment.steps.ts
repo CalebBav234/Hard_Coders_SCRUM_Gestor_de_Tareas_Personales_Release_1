@@ -20,7 +20,27 @@ type Ctx = ScenarioContextImpl & {
   previousWorkerUserId?: number;
   previousAssignedAt?: string;
   previousAssignedById?: number;
+  actorEmail?: string;
+  previousWorkerAssigned?: boolean;
 };
+
+type ProjectSetup = {
+  /** Estado abierto del proyecto: Planificado, En ejecución o En pausa. */
+  status?: string;
+  /** Jefe (usuario semilla) o Encargado no-Jefe creado para el escenario. */
+  actor?: string;
+  /** Si la tarea ya tiene a "Trabajador Dos" asignado antes del escenario. */
+  previousWorker?: boolean;
+};
+
+/** Transiciones (PUT /projects/{id}/status) para llevar un proyecto PLANIFICADO al estado pedido. */
+const STATUS_PATH: Record<string, string[]> = {
+  'Planificado': [],
+  'En ejecución': ['EN_EJECUCION'],
+  'En pausa': ['EN_EJECUCION', 'EN_PAUSA'],
+};
+
+const ENCARGADO_PASSWORD = 'UserPass123!';
 
 const getCtx = (scenarioContext: unknown): Ctx => scenarioContext as unknown as Ctx;
 
@@ -56,23 +76,34 @@ async function chiefApiToken(request: APIRequestContext, ctx: Ctx): Promise<stri
   return ctx.authToken;
 }
 
-async function createUserViaApi(request: APIRequestContext, token: string, email: string, givenNames: string, familyNames: string): Promise<any> {
+async function createUserViaApi(request: APIRequestContext, token: string, email: string, givenNames: string, familyNames: string, password = 'UserPass123!'): Promise<any> {
   const res = await request.post(`${API_URL}/users`, {
     headers: authHeaders(token),
-    data: { email, givenNames, familyNames, password: 'UserPass123!', isChief: false, isActive: true },
+    data: { email, givenNames, familyNames, password, isChief: false, isActive: true },
   });
   expect([200, 201], `create worker: ${await res.text()}`).toContain(res.status());
   return res.json();
 }
 
-async function setupTaskHierarchy(request: APIRequestContext, ctx: Ctx, suffix: string): Promise<void> {
+async function setupTaskHierarchy(request: APIRequestContext, ctx: Ctx, suffix: string, setup: ProjectSetup = {}): Promise<void> {
   const token = await chiefApiToken(request, ctx);
   const headers = authHeaders(token);
+
+  // Actor del escenario: el Jefe semilla, o un Encargado no-Jefe que será el managerUserId del proyecto.
+  let managerUserId = ctx.managerUserId;
+  ctx.actorEmail = E2E_CHIEF_EMAIL;
+  if (setup.actor === 'Encargado') {
+    const encargado = await createUserViaApi(request, token, uniqueEmail('enc'), 'Encargado', `Proyecto ${suffix}`, ENCARGADO_PASSWORD);
+    managerUserId = encargado.userId;
+    ctx.actorEmail = encargado.email;
+  } else if (setup.actor && setup.actor !== 'Jefe') {
+    throw new Error(`Actor no soportado: ${setup.actor}`);
+  }
 
   const projectName = `Proyecto Asignación ${suffix}`;
   const project = await request.post(`${API_URL}/projects`, {
     headers,
-    data: { name: projectName, description: null, managerUserId: ctx.managerUserId, budgetBob: 5000, estimatedDurationMinutes: 4800, reason: null },
+    data: { name: projectName, description: null, managerUserId, budgetBob: 5000, estimatedDurationMinutes: 4800, reason: null },
   });
   expect(project.status(), `create project: ${await project.text()}`).toBe(201);
   const projectBody = await project.json();
@@ -107,6 +138,30 @@ async function setupTaskHierarchy(request: APIRequestContext, ctx: Ctx, suffix: 
   const w1 = await createUserViaApi(request, token, uniqueEmail('w1'), 'Trabajador', 'Uno');
   const w2 = await createUserViaApi(request, token, uniqueEmail('w2'), 'Trabajador', 'Dos');
 
+  // Personal previo: la tarea ya tiene a "Trabajador Dos" (se asigna mientras el proyecto sigue Planificado).
+  ctx.previousWorkerAssigned = setup.previousWorker === true;
+  if (ctx.previousWorkerAssigned) {
+    const prev = await request.post(`${API_URL}/tasks/${task.taskId}/assignments`, {
+      headers,
+      data: { workerUserId: w2.userId, reason: 'Personal previo' },
+    });
+    expect([200, 201], `create previous assignment: ${await prev.text()}`).toContain(prev.status());
+  }
+
+  // Estado del proyecto: se aplica al final, porque la jerarquía se crea con el proyecto Planificado.
+  const status = setup.status ?? 'Planificado';
+  const path = STATUS_PATH[status];
+  if (!path) throw new Error(`Estado de proyecto no soportado: ${status}`);
+  let version = projectBody.version as number;
+  for (const target of path) {
+    const res = await request.put(`${API_URL}/projects/${projectBody.projectId}/status`, {
+      headers,
+      data: { status: target, version },
+    });
+    expect(res.ok(), `change project status to ${target}: ${await res.text()}`).toBeTruthy();
+    version = (await res.json()).version as number;
+  }
+
   ctx.projectId = projectBody.projectId;
   ctx.projectName = projectName;
   ctx.stageId = stage.stageId;
@@ -134,8 +189,17 @@ async function createAssignmentViaApi(request: APIRequestContext, ctx: Ctx, work
   ctx.assignmentReason = body.reason ?? 'Asignación de Personal';
   ctx.previousTaskId = body.taskId;
   ctx.previousWorkerUserId = body.workerUserId;
-  ctx.previousAssignedAt = body.assignedAt;
   ctx.previousAssignedById = body.assignedByUserId;
+  // assignedAt se toma de lo persistido, no de la respuesta del POST: el backend responde con
+  // Instant.now() (nanosegundos) y PostgreSQL lo guarda redondeado a microsegundos, así que el
+  // valor del POST puede diferir en 1 ms del que devuelven las lecturas posteriores.
+  const list = await request.get(`${API_URL}/tasks/${ctx.taskId}/assignments`, { headers });
+  expect(list.ok(), `list assignments: ${list.status()}`).toBeTruthy();
+  const listBody = await list.json() as any;
+  const items = Array.isArray(listBody) ? listBody : (listBody?.content ?? listBody?.data ?? []);
+  const persisted = items.find((a: any) => a.workerUserId === workerUserId);
+  expect(persisted, `asignación persistida del trabajador ${workerUserId}`).toBeTruthy();
+  ctx.previousAssignedAt = persisted.assignedAt;
 }
 
 function resolveReasonInput(level: string): string {
@@ -229,6 +293,20 @@ Given('existe una tarea abierta del proyecto con Personal disponible', async ({ 
   await setupTaskHierarchy(request, ctx, uniqueId('tarea'));
 });
 
+Given('que existe una tarea en un proyecto {string} a cargo del {string} con Personal previo {string}',
+  async ({ request, scenarioContext }, estado: string, actor: string, previo: string) => {
+    const ctx = getCtx(scenarioContext);
+    if (previo !== 'ninguno' && previo !== 'otro') throw new Error(`Personal previo no soportado: ${previo}`);
+    await setupTaskHierarchy(request, ctx, uniqueId('pw'), { status: estado, actor, previousWorker: previo === 'otro' });
+  });
+
+Given('que inicio sesión como el {string} del proyecto', async ({ loginPage, scenarioContext }, actor: string) => {
+  const ctx = getCtx(scenarioContext);
+  const password = actor === 'Encargado' ? ENCARGADO_PASSWORD : DEV_PASSWORD;
+  await loginPage.goto();
+  await loginPage.login(ctx.actorEmail!, password);
+});
+
 Given('existe una asignación de prueba', async ({ request, scenarioContext }) => {
   const ctx = getCtx(scenarioContext);
   await setupTaskHierarchy(request, ctx, uniqueId('asg'));
@@ -272,7 +350,7 @@ When('asigno al trabajador disponible con motivo {string}', async ({ page, proje
   const ctx = getCtx(scenarioContext);
   await openAssignmentsDialog(page, projectWorkspacePage, assignmentDialogPage, ctx);
   await assignmentDialogPage.expectWorkerAvailable(ctx.workerName!);
-  await assignmentDialogPage.selectWorker(ctx.workerName!);
+  await assignmentDialogPage.selectWorkerById(ctx.workerUserId!);
   const reason = resolveReasonInput(motivo);
   await assignmentDialogPage.fillReason(reason);
   ctx.assignmentReason = resolveExpectedReason(motivo);
@@ -297,6 +375,25 @@ Then('el motivo se muestra {string}', async ({ assignmentDialogPage, scenarioCon
   const expected = resolveExpectedReason(motivo);
   await assignmentDialogPage.expectAssignedInList(ctx.workerName!, expected);
 });
+
+Then('la tarea conserva el Personal previo {string} junto al nuevo asignado',
+  async ({ request, assignmentDialogPage, scenarioContext }, previo: string) => {
+    const ctx = getCtx(scenarioContext);
+    const expected = previo === 'otro' ? 2 : 1;
+    if (previo === 'otro') {
+      await assignmentDialogPage.expectAssignedInList(ctx.worker2Name!, 'Personal previo');
+    }
+    await assignmentDialogPage.expectAssignmentCount(expected);
+    // Persistencia: la API devuelve el mismo Personal que muestra la UI.
+    const token = await chiefApiToken(request, ctx);
+    const res = await request.get(`${API_URL}/tasks/${ctx.taskId}/assignments`, { headers: authHeaders(token) });
+    expect(res.ok(), `list assignments: ${res.status()}`).toBeTruthy();
+    const body = await res.json() as any;
+    const list = Array.isArray(body) ? body : (body?.content ?? body?.data ?? []);
+    expect(list.map((a: any) => a.workerUserId).sort()).toEqual(
+      (previo === 'otro' ? [ctx.workerUserId, ctx.worker2UserId] : [ctx.workerUserId]).sort(),
+    );
+  });
 
 Then('la asignación es rechazada con error de longitud máxima', async ({ assignmentDialogPage }) => {
   await assignmentDialogPage.expectError(/no puede superar|500|caracteres/i);

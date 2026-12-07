@@ -29,9 +29,4 @@ def informe(path, tag, factores):
 F = sys.argv[1]
 informe(F + '/app-user-crud.feature', '@USR-INS-001', ['correo', 'nombres', 'apellidos', 'contraseña'])
 informe(F + '/app-user-crud.feature', '@USR-UPD-001', ['correo', 'nombres', 'apellidos'])
-head, rows = ejemplos(F + '/task-assignment-crud.feature', '@ASG-INS-001')
-print('== @ASG-INS-001 (task-assignment-crud.feature)')
-print('Columnas:', head, '-> factores variables en Ejemplos: 1 (motivo)')
-for r in rows: print('  ', ' | '.join(r))
-print('Pairwise 2-way no computable con un solo factor variable; el resto de factores (trabajador, autorización,')
-print('estado del proyecto, duplicidad) está fijo o restringido en la UI (ver comentarios del .feature, líneas 22-35).')
+informe(F + '/task-assignment-crud.feature', '@ASG-INS-001', ['motivo', 'estado_proyecto', 'actor', 'personal_previo'])

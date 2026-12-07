@@ -65,6 +65,7 @@ Las matrices detalladas se encuentran en el plan de implementacion (`docs/GCS-1R
 - `app_user` INSERT: Email, Nombres, Apellidos, Contraseña (con unicidad, longitudes, formato).
 - `app_user` UPDATE: Email, Nombres, Apellidos (sin mass assignment de `is_chief`, `is_active`, `password_hash`, `password`).
 - `task_assignment` INSERT: Trabajador, Motivo, Autorizacion, Estado del proyecto, Duplicidad (con PK compuesta).
+  - **Implementado (07/12/2026):** como trabajador, duplicidad y estado cerrado no son seleccionables desde la UI, la matriz ejecutada usa motivo (4) × estado del proyecto abierto (3) × actor Jefe/Encargado (2) × Personal previo (2): 12 casos, 44/44 pares. Ver `IMPLEMENTACION_ETAPA_4_TASK_ASSIGNMENT.md`, adenda del 07/12.
 - `task_assignment` UPDATE: unica dimensión `reason` (EP + BVA, ver sección 3).
 
 Cada matriz incluye: codigo, factor, valores/particiones, limites, resultado esperado, y verificacion de cobertura de pares.

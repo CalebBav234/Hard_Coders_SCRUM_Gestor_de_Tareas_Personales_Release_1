@@ -8,24 +8,11 @@ export function uniqueSuffix(): string {
 
 export interface ProcessData {
   projectName: string;
-  stageName: string;
-  activityName: string;
-  taskName: string;
-  subtaskName: string;
   budget: string;
   durationDays: string;
-  estimatedHours: string;
 }
 
-export function buildProcessData(suffix: string): ProcessData {
-  return {
-    projectName: `Proyecto ${suffix}`,
-    stageName: `Etapa ${suffix}`,
-    activityName: `Actividad ${suffix}`,
-    taskName: `Tarea ${suffix}`,
-    subtaskName: `Subtarea ${suffix}`,
-    budget: '1000.00',
-    durationDays: '5',
-    estimatedHours: '2.0',
-  };
+/** Añade el sufijo único al nombre que viene de la tabla Ejemplos, para que el escenario sea re-ejecutable. */
+export function withSuffix(baseName: string, suffix: string): string {
+  return `${baseName} ${suffix}`;
 }

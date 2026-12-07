@@ -12,7 +12,12 @@ import { ConfirmationDialogComponent } from '../components/ConfirmationDialogCom
 
 const { Given, When, Then } = createBdd(test);
 
-type Ctx = ScenarioContextImpl;
+type Ctx = ScenarioContextImpl & {
+  /** Correo que el escenario intentó registrar (EP/BVA de INSERT). */
+  attemptedEmail?: string;
+  /** Total de usuarios en la API justo antes del intento de creación. */
+  userCountBefore?: number;
+};
 
 const getCtx = (scenarioContext: unknown): Ctx => scenarioContext as unknown as Ctx;
 
@@ -93,6 +98,20 @@ async function chiefToken(request: APIRequestContext, ctx: Ctx): Promise<string>
   return ctx.authToken;
 }
 
+async function listUsersViaApi(request: APIRequestContext, ctx: Ctx): Promise<any[]> {
+  const token = await chiefToken(request, ctx);
+  const res = await request.get(`${API_URL}/users`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(res.ok(), `list users: ${res.status()}`).toBeTruthy();
+  const body = await res.json() as any;
+  return Array.isArray(body) ? body : (body?.content ?? body?.data ?? []);
+}
+
+/** Registra el correo intentado y el total de usuarios previo, para que el Then verifique que no se creó nada. */
+async function recordCreationAttempt(request: APIRequestContext, ctx: Ctx, email: string): Promise<void> {
+  ctx.attemptedEmail = email;
+  ctx.userCountBefore = (await listUsersViaApi(request, ctx)).length;
+}
+
 async function createUserViaApi(request: APIRequestContext, token: string, data: {
   email: string; givenNames: string; familyNames: string; password: string; isChief?: boolean; isActive?: boolean;
 }): Promise<any> {
@@ -124,7 +143,7 @@ async function getUserViaApi(request: APIRequestContext, token: string, userId: 
 /* ------------------------------------------------------------------ */
 
 When('creo un usuario con correo {string}, nombres {string}, apellidos {string} y contraseña {string}',
-  async ({ page, userFormPage, scenarioContext }, emailLevel: string, namesLevel: string, surnamesLevel: string, passwordLevel: string) => {
+  async ({ page, request, userFormPage, scenarioContext }, emailLevel: string, namesLevel: string, surnamesLevel: string, passwordLevel: string) => {
     const ctx = getCtx(scenarioContext);
     const email = resolveEmail(emailLevel);
     const givenNames = resolveNames(namesLevel);
@@ -135,20 +154,26 @@ When('creo un usuario con correo {string}, nombres {string}, apellidos {string} 
     await userFormPage.waitForLoaded();
     await userFormPage.fill(email, givenNames, familyNames, password);
 
-    const [resp] = await Promise.all([
-      page.waitForResponse(r => r.url().includes('/api/users') && r.request().method() === 'POST'),
+    // El cuerpo se lee en cuanto llega la respuesta: si se espera al Promise.all, la
+    // navegación posterior al alta puede descartarlo ("No data found for resource").
+    const [{ status, body }] = await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/users') && r.request().method() === 'POST')
+        .then(async r => ({ status: r.status(), body: await r.json().catch(() => null) as any })),
       userFormPage.submit(),
     ]);
-    const body = await resp.json();
-    expect(resp.status()).toBe(201);
-    expect(body.password).toBeUndefined();
-    expect(body.passwordHash).toBeUndefined();
-    expect(body.token).toBeUndefined();
+    expect(status).toBe(201);
     await userFormPage.expectSuccess(/creado correctamente/i);
+
+    // Si el navegador aun así descartó el cuerpo, se consulta el usuario creado en la API.
+    const created = body ?? (await listUsersViaApi(request, ctx)).find((u: any) => u.email === email);
+    expect(created, `usuario ${email} creado`).toBeTruthy();
+    expect(created.password).toBeUndefined();
+    expect(created.passwordHash).toBeUndefined();
+    expect(created.token).toBeUndefined();
 
     ctx.createdUserEmail = email;
     ctx.createdUserPassword = password;
-    ctx.createdUserId = body.userId as number;
+    ctx.createdUserId = created.userId as number;
   });
 
 Then('el usuario se crea correctamente', async ({ userFormPage }) => {
@@ -167,8 +192,9 @@ Then('no se expone la contraseña ni el hash en la respuesta', async ({ page }) 
 });
 
 When('intento crear un usuario con correo {string}',
-  async ({ page, userFormPage }, emailLevel: string) => {
+  async ({ request, userFormPage, scenarioContext }, emailLevel: string) => {
     const email = resolveEmail(emailLevel);
+    await recordCreationAttempt(request, getCtx(scenarioContext), email);
     await userFormPage.goto();
     await userFormPage.waitForLoaded();
     await userFormPage.fill(email, 'Usuario', 'Prueba', 'ClaveSegura123');
@@ -176,8 +202,9 @@ When('intento crear un usuario con correo {string}',
   });
 
 When('intento crear un usuario con nombres {string}',
-  async ({ page, userFormPage }, namesLevel: string) => {
+  async ({ request, userFormPage, scenarioContext }, namesLevel: string) => {
     const email = uniqueEmail('ins');
+    await recordCreationAttempt(request, getCtx(scenarioContext), email);
     await userFormPage.goto();
     await userFormPage.waitForLoaded();
     await userFormPage.fill(email, resolveNames(namesLevel), 'Prueba', 'ClaveSegura123');
@@ -185,8 +212,9 @@ When('intento crear un usuario con nombres {string}',
   });
 
 When('intento crear un usuario con apellidos {string}',
-  async ({ page, userFormPage }, surnamesLevel: string) => {
+  async ({ request, userFormPage, scenarioContext }, surnamesLevel: string) => {
     const email = uniqueEmail('ins');
+    await recordCreationAttempt(request, getCtx(scenarioContext), email);
     await userFormPage.goto();
     await userFormPage.waitForLoaded();
     await userFormPage.fill(email, 'Usuario', resolveNames(surnamesLevel), 'ClaveSegura123');
@@ -194,8 +222,9 @@ When('intento crear un usuario con apellidos {string}',
   });
 
 When('intento crear un usuario con contraseña {string}',
-  async ({ page, userFormPage }, passwordLevel: string) => {
+  async ({ request, userFormPage, scenarioContext }, passwordLevel: string) => {
     const email = uniqueEmail('ins');
+    await recordCreationAttempt(request, getCtx(scenarioContext), email);
     await userFormPage.goto();
     await userFormPage.waitForLoaded();
     await userFormPage.fill(email, 'Usuario', 'Prueba', resolvePassword(passwordLevel));
@@ -232,15 +261,15 @@ Then('el sistema rechaza la contraseña demasiado larga con error', async ({ use
 
 Then('no se crea ningún usuario adicional', async ({ request, scenarioContext }) => {
   const ctx = getCtx(scenarioContext);
-  const token = await chiefToken(request, ctx);
-  const res = await request.get(`${API_URL}/users`, { headers: { Authorization: `Bearer ${token}` } });
-  const body = await res.json() as any;
-  const list = Array.isArray(body) ? body : (body?.content ?? body?.data ?? []);
-  const attempted = ctx.createdUserEmail;
-  if (attempted) {
-    const count = list.filter((u: any) => u.email === attempted).length;
-    expect(count).toBe(1);
-  }
+  expect(ctx.attemptedEmail, 'el When debe registrar el intento de creación').toBeDefined();
+  expect(ctx.userCountBefore).toBeDefined();
+  const list = await listUsersViaApi(request, ctx);
+  // 1) El total de usuarios no cambió (la suite corre con workers: 1).
+  expect(list.length).toBe(ctx.userCountBefore);
+  // 2) El correo intentado solo existe si ya existía como precondición (correo duplicado).
+  const attempted = ctx.attemptedEmail!.trim().toLowerCase();
+  const expected = ctx.createdUserEmail?.toLowerCase() === attempted ? 1 : 0;
+  expect(list.filter((u: any) => String(u.email).toLowerCase() === attempted).length).toBe(expected);
 });
 
 /* ------------------------------------------------------------------ */
@@ -260,7 +289,7 @@ Given('existe una cuenta de prueba con correo {string}',
       // La cuenta se creó o ya existía (duplicado): la precondición queda cumplida.
       ctx.createdUserEmail = target;
       try {
-        const body = (await request.get(`${API_URL}/users`, { headers: { Authorization: `Bearer ${token}` } })).json() as any;
+        const body = await (await request.get(`${API_URL}/users`, { headers: { Authorization: `Bearer ${token}` } })).json() as any;
         const list = Array.isArray(body) ? body : (body?.content ?? body?.data ?? []);
         const found = list.find((u: any) => u.email === target);
         if (found) ctx.createdUserId = found.userId as number;

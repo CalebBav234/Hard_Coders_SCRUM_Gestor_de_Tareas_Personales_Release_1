@@ -7,57 +7,57 @@ test.describe('CRUD de app_user (usuarios de la aplicación)', () => {
 
     test.describe('Crear usuario con combinación válida de atributos (Pairwise)', () => {
 
-      test('Ejemplos: #1', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #1', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "válido_único", nombres "válido", apellidos "válido" y contraseña "nominal"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "válido_único", nombres "válido", apellidos "válido" y contraseña "nominal"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #2', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #2', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "válido_único", nombres "máximo_100", apellidos "máximo_100" y contraseña "mínimo_8"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "válido_único", nombres "máximo_100", apellidos "máximo_100" y contraseña "mínimo_8"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #3', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #3', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "máximo_254", nombres "válido", apellidos "máximo_100" y contraseña "máximo_72_bytes"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "máximo_254", nombres "válido", apellidos "máximo_100" y contraseña "máximo_72_bytes"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #4', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #4', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "máximo_254", nombres "máximo_100", apellidos "válido" y contraseña "nominal"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "máximo_254", nombres "máximo_100", apellidos "válido" y contraseña "nominal"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #5', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #5', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "válido_único", nombres "máximo_100", apellidos "válido" y contraseña "máximo_72_bytes"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "válido_único", nombres "máximo_100", apellidos "válido" y contraseña "máximo_72_bytes"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #6', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #6', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "máximo_254", nombres "válido", apellidos "válido" y contraseña "mínimo_8"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "máximo_254", nombres "válido", apellidos "válido" y contraseña "mínimo_8"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
       });
 
-      test('Ejemplos: #7', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #7', { tag: ['@app_user', '@insert', '@pairwise', '@USR-INS-001'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('creo un usuario con correo "válido_único", nombres "válido", apellidos "máximo_100" y contraseña "nominal"', null, { page, scenarioContext, userFormPage }); 
+        await When('creo un usuario con correo "válido_único", nombres "válido", apellidos "máximo_100" y contraseña "nominal"', null, { page, request, scenarioContext, userFormPage }); 
         await Then('el usuario se crea correctamente', null, { userFormPage }); 
         await And('el nuevo usuario puede iniciar sesión con sus credenciales', null, { loginPage, page, scenarioContext }); 
         await And('no se expone la contraseña ni el hash en la respuesta', null, { page }); 
@@ -67,54 +67,54 @@ test.describe('CRUD de app_user (usuarios de la aplicación)', () => {
 
     test.describe('Dato inválido en la creación es rechazado (EP/BVA)', () => {
 
-      test('Ejemplos: #1', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #1', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con correo "formato_invalido"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con correo "formato_invalido"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza el correo con error de formato', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
-      test('Ejemplos: #2', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #2', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con correo "vacío"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con correo "vacío"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza el correo vacío con error', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
-      test('Ejemplos: #3', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #3', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con nombres "vacíos"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con nombres "vacíos"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza los nombres vacíos con error', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
-      test('Ejemplos: #4', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #4', { tag: ['@app_user', '@insert', '@USR-INS-008', '@ep'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con apellidos "vacíos"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con apellidos "vacíos"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza los apellidos vacíos con error', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
-      test('Ejemplos: #5', { tag: ['@app_user', '@insert', '@USR-INS-008', '@bva'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #5', { tag: ['@app_user', '@insert', '@USR-INS-008', '@bva'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con contraseña "mínimo_menos_1"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con contraseña "mínimo_menos_1"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza la contraseña corta con error', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
-      test('Ejemplos: #6', { tag: ['@app_user', '@insert', '@USR-INS-008', '@bva'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+      test('Ejemplos: #6', { tag: ['@app_user', '@insert', '@USR-INS-008', '@bva'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
         await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
-        await When('intento crear un usuario con contraseña "máximo_mas_1_bytes"', null, { page, userFormPage }); 
+        await When('intento crear un usuario con contraseña "máximo_mas_1_bytes"', null, { request, scenarioContext, userFormPage }); 
         await Then('el sistema rechaza la contraseña demasiado larga con error', null, { userFormPage }); 
         await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
       });
 
     });
 
-    test('Correo duplicado no se crea (precondición: cuenta existente)', { tag: ['@app_user', '@insert', '@ep', '@USR-INS-009'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, page, request, scenarioContext, userFormPage }) => { 
+    test('Correo duplicado no se crea (precondición: cuenta existente)', { tag: ['@app_user', '@insert', '@ep', '@USR-INS-009'] }, async ({ Given, When, Then, And, chiefEmail, chiefPassword, loginPage, request, scenarioContext, userFormPage }) => { 
       await Given('que he iniciado sesión como Jefe', null, { chiefEmail, chiefPassword, loginPage, scenarioContext }); 
       await And('existe una cuenta de prueba con correo "duplicado@test.local"', null, { request, scenarioContext }); 
-      await When('intento crear un usuario con correo "duplicado@test.local"', null, { page, userFormPage }); 
+      await When('intento crear un usuario con correo "duplicado@test.local"', null, { request, scenarioContext, userFormPage }); 
       await Then('el sistema rechaza el correo duplicado con error', null, { userFormPage }); 
       await And('no se crea ningún usuario adicional', null, { request, scenarioContext }); 
     });
