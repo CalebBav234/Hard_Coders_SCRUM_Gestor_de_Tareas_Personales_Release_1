@@ -2,7 +2,7 @@
 
 **Para qué sirve:** verificar por tu cuenta, criterio por criterio de la rúbrica, que todo funciona, y aprender qué hace cada comando y cada flag. En la defensa individual te pueden pedir que ejecutes algo y lo expliques.
 **Cómo usarla:** sigue las secciones en orden y marca cada `[ ]` cuando lo compruebes. Si un resultado no coincide con el esperado, anótalo en la columna "Observado" de la §10. Tiempo estimado: 2 a 3 horas la primera vez.
-**Estado de referencia:** verificación local del 07/12/2026 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9): 57/57 BDD, 25/25 e2e, ASG-INS 44/44 pares.
+**Estado de referencia:** corrida oficial del 07/12/2026 sobre el commit `db597f3` (ver `REPORTE_INTEGRACION_REGRESION_CI.md`): 57/57 BDD, 25/25 e2e, ASG-INS 44/44 pares.
 
 > Todas las rutas son relativas a la raíz del repositorio. Los comandos de Playwright se ejecutan **dentro de `frontend/`**; los de Maven, **dentro de `backend/`**.
 

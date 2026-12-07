@@ -4,7 +4,8 @@
 **Rama / commit analizado:** `Refactor-E2` @ `8ceee4b47b5dcd43960a68e801c8725879d99193`
 **Fecha del análisis:** 05/12/2026
 **Fuente de la rúbrica:** `extras/GCS Trabajo 1ra Instancia.pdf`: requisitos (pág. 1), Anexo 1 (rúbrica, pág. 2) y Anexo 2 (informe, pág. 3).
-**Ejecución de referencia:** corrida local del 05/12/2026, 22:56–22:59 (-04:00), con el código del commit `6859193` («Parte 6»), que añade a `8ceee4b` los `.feature` reestructurados en Esquemas del escenario (§4.3), sus specs regenerados y la eliminación de 4 Step Definitions sin uso. Las líneas `archivo:línea` de este análisis corresponden a `6859193`. Se conservan como históricas la corrida de 22:09, sobre `8ceee4b` sin cambios, y la intermedia de 22:42, antes de borrar los steps. Ver `REPORTE_INTEGRACION_REGRESION_CI.md`.
+**Ejecución de referencia vigente (07/12/2026):** corrida local sobre `db597f3`, 82/82 PASS (ver §9.2). Las secciones 1–8 conservan el análisis original, hecho sobre la siguiente corrida.
+**Ejecución de referencia original:** corrida local del 05/12/2026, 22:56–22:59 (-04:00), con el código del commit `6859193` («Parte 6»), que añade a `8ceee4b` los `.feature` reestructurados en Esquemas del escenario (§4.3), sus specs regenerados y la eliminación de 4 Step Definitions sin uso. Las líneas `archivo:línea` de este análisis corresponden a `6859193`. Se conservan como históricas la corrida de 22:09, sobre `8ceee4b` sin cambios, y la intermedia de 22:42, antes de borrar los steps. Ver `REPORTE_INTEGRACION_REGRESION_CI.md`.
 
 > **Actualización 07/12/2026:** se corrigieron PW-01, PW-04, PW-08, PP-OBS-1 y PP-OBS-3, y un fallo intermitente nuevo en ASG-UPD-001. Las tablas de abajo conservan el análisis del 05/12 y marcan cada hallazgo resuelto; el detalle y la verificación están en la **§9**.
 
@@ -211,7 +212,7 @@ Si se aplica cualquiera de estos cambios, hay que volver a ejecutar la suite com
 
 ## 9. Actualización del 07/12/2026: correcciones de los puntos 1, 3, 4 y 5 del plan
 
-Cambios solo en el código de pruebas (`frontend/e2e/**`, specs regenerados y `verificar_pares.py`). No se tocó código de la aplicación. **Pendiente:** commit, corrida oficial de evidencias sobre ese commit y regeneración de los informes; hasta entonces los informes siguen describiendo `6859193`.
+Cambios solo en el código de pruebas (`frontend/e2e/**`, specs regenerados y `verificar_pares.py`). No se tocó código de la aplicación. Los cambios están en el commit **`db597f3`** (07/12/2026 08:21), sobre el que se hizo la corrida oficial de evidencias (§9.2). Las líneas `archivo:línea` de esta sección corresponden a `db597f3`.
 
 | Hallazgo | Corrección | Dónde |
 |---|---|---|
@@ -221,7 +222,7 @@ Cambios solo en el código de pruebas (`frontend/e2e/**`, specs regenerados y `v
 | PW-08b (nuevo) | ASG-UPD-001 fallaba de forma esporádica: `assignedAt` difería en 1 ms. El backend responde al POST con `Instant.now()` (nanosegundos) y PostgreSQL lo guarda redondeado a microsegundos. El valor «previo» ahora se lee de lo persistido (GET) y no de la respuesta del POST. La diferencia del backend no afecta a la UI y no se modificó. | `steps/task-assignment.steps.ts:180` |
 | PP-OBS-1 / PP-OBS-3 | Cada fila de `Ejemplos` aporta sus datos: nombres (más un sufijo único para poder re-ejecutar), presupuesto y duración del proyecto, horas, presupuesto y prioridad de la tarea (Alta / Media / Baja). Se eliminó `buildProcessData`. | `features/proceso-principal.feature`; `steps/main-process.steps.ts:27, 66`; `data/process/process-data.ts` |
 
-### 9.1 Verificación (local, 07/12/2026, cambios sin commit)
+### 9.1 Verificación previa al commit (local, 07/12/2026)
 
 | Comando | Resultado |
 |---|---|
@@ -230,5 +231,9 @@ Cambios solo en el código de pruebas (`frontend/e2e/**`, specs regenerados y `v
 | `npx playwright test --project=bdd` | **57/57 PASS**: 1 smoke + 3 proceso principal + 27 `app_user` + 26 `task_assignment` |
 | `npx playwright test --project=bdd --repeat-each=5 --grep "USR-INS-001\|USR-INS-006\|ASG-UPD-001\|ASG-INS-001"` | **125/125 PASS** |
 | `npx playwright test --project=e2e` | 25/25 PASS |
+
+### 9.2 Corrida oficial sobre `db597f3`
+
+Local, 07/12/2026 08:23–08:25 (-04:00), árbol limpio: **82/82** (57 BDD + 25 e2e), 0 flaky; repetición ×5 08:25–08:29: **125/125**; pares 30/30, 12/12 y 44/44. Detalle, comandos y evidencias en `REPORTE_INTEGRACION_REGRESION_CI.md` §2 y `evidencias/README.md` (EJE-01..03, PAR-01, PW-01..06, EST-10, EST-11). La corrida anterior sobre `6859193` está archivada en `evidencias/ejecucion/corrida-6859193-2256/`.
 
 Cifras nuevas para los informes: 57 casos BDD (antes 49), 47 casos INSERT/UPDATE en R4, 16 de ellos de `task_assignment` INSERT (antes 8), 23 definiciones de escenario (sin cambio) y 97 Step Definitions (antes 94).

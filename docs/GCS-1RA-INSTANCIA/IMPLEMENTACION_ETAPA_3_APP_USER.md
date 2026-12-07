@@ -298,4 +298,4 @@ Esta adenda no modifica el texto anterior.
 - **Login tras «Salir» (USR-INS-001/006).** `LoginPage.login` comprueba lo tecleado antes de enviar y, si el formulario se recreó, reintenta el envío completo (`expect(...).toPass`). `logout` espera a que la red quede inactiva.
 - **Cuerpo descartado (USR-INS-005).** El paso de alta lee el cuerpo en cuanto llega la respuesta y, si el navegador lo descartó, busca al usuario por la API.
 - **PW-04.** «no se crea ningún usuario adicional» ahora verifica en todos los escenarios EP/BVA: mismo total de usuarios antes y después del intento, y 0 coincidencias del correo intentado (1 en USR-INS-009, donde el duplicado es la precondición).
-- **Corrida local del 07/12/2026 (sin commit):** 27/27 PASS; USR-INS-001 y USR-INS-006 repetidas 5 veces, sin fallos. Detalle en `ANALISIS_ALINEACION_RUBRICA.md` §9.
+- **Corrida oficial del 07/12/2026 sobre `db597f3`:** 27/27 PASS; el esquema USR-INS-001 (incluye USR-INS-006) repetido 5 veces, sin fallos (`evidencias/ejecucion/playwright-repeticion-x5_2026-12-07_0823.log`). Detalle en `ANALISIS_ALINEACION_RUBRICA.md` §9.

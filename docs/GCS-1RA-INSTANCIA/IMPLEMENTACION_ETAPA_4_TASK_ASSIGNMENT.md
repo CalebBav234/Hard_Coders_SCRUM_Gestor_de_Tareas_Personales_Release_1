@@ -449,4 +449,4 @@ Verificación: `python3 -I docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_
 - `steps/task-assignment.steps.ts:379`: comprueba en la UI y en la API que quedan exactamente los asignados esperados.
 - `pages/AssignmentDialogPage.ts`: `selectWorkerById` (varios usuarios de prueba se llaman igual) y `expectAssignmentCount`.
 
-Corrida local del 07/12/2026 (sin commit): **26/26 casos de `task_assignment` PASS**; las 14 filas del esquema y ASG-UPD-001 repetidas 5 veces, sin fallos. También se corrigió una comparación de `assignedAt` en ASG-UPD-001 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9, PW-08b).
+Commit `db597f3`. Corrida oficial del 07/12/2026 08:23 sobre ese commit: **26/26 casos de `task_assignment` PASS**; las 14 filas del esquema y el esquema ASG-UPD-001 repetidos 5 veces, sin fallos. Evidencias: capturas `evidencias/task-assignment/ASG-INS-0xx.png`, figura `evidencias/estructura-pom/EST-10_feature_task_assignment_pairwise_4_factores.png`, pares `evidencias/pairwise/verificacion-pares_2026-12-07.txt`. También se corrigió una comparación de `assignedAt` en ASG-UPD-001 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9, PW-08b).

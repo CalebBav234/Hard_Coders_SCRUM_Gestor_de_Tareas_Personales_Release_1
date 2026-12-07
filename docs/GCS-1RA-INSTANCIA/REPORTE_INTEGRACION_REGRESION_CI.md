@@ -2,15 +2,13 @@
 
 **Proyecto:** Gestor de Tareas Personales — Release 1
 **Rama:** `Refactor-E2`
-**Commit ejecutado:** `8ceee4b47b5dcd43960a68e801c8725879d99193` (`8ceee4b`, "feat:etapas 0-5 completadas", 05/12/2026 21:17 -04:00)
-**Commit de la corrida UI:** `68591931aba910bb1cf7849fc63a797b0f8dbbda` (`6859193`, «Parte 6», 05/12/2026 23:06 -04:00), hijo de `8ceee4b`. Añade la reestructuración de los tres `.feature` y de sus specs en `frontend/.features-gen/`. Los escenarios con los mismos pasos se unieron en Esquemas del escenario con bloques `Ejemplos` etiquetados `@pairwise`, `@ep` o `@bva`, y se eliminaron 4 Step Definitions sin uso. No cambió el código de producto ni los Page Objects. La corrida (22:56) se hizo con estos cambios en el árbol de trabajo justo antes del commit; los archivos de `frontend/e2e` no cambiaron entre la corrida y el commit. El commit no toca `backend/`, `frontend/src`, `playwright.config.ts` ni las dependencias.
-**Fecha de ejecución:** 05/12/2026: backend y Vitest de 22:04 a 22:06; suite UI de 22:56 a 22:59 (-04:00)
+**Commit de la corrida UI (oficial):** `db597f31bda20736ec58eeb92690126c33a18abf` (`db597f3`, «errores corregidos en PAIRWISEE2E,BVA», 07/12/2026 08:21 -04:00), sobre `50ff7ce` y `6859193`. Respecto de `6859193` cambia solo el código de pruebas UI (`frontend/e2e/**`, sus specs en `frontend/.features-gen/`, `verificar_pares.py`) y la documentación: Pairwise de `task_assignment` INSERT con 4 factores (PW-01), datos de `Ejemplos` usados en el proceso principal (PP-OBS-1/3), verificación real de «no se crea ningún usuario adicional» (PW-04) y eliminación de las causas de intermitencia (PW-08, PW-08b). No toca `backend/`, `frontend/src`, `playwright.config.ts` ni las dependencias. La corrida se hizo con el árbol de trabajo **limpio** en ese commit.
+**Commit de backend y Vitest:** `8ceee4b` (05/12/2026). Su código de producto es idéntico en `db597f3` (ver §3).
+**Fecha de ejecución:** suite UI el 07/12/2026 de 08:23:41 a 08:25:43; repetición de 08:25:54 a 08:29:44 (-04:00). Backend y Vitest el 05/12/2026 de 22:04 a 22:06.
 **Tipo de ejecución:** **local** (no es una ejecución de GitHub Actions)
-**Elaborado en:** Etapa 6. Este documento era la salida esperada de la Etapa 5 y no existía en el repositorio.
+**Elaborado en:** Etapa 6; actualizado el 07/12/2026 con la corrida sobre `db597f3`. La corrida oficial anterior (05/12, `6859193`) se conserva como histórica (§6).
 
 ---
-
-> **Nota 07/12/2026:** después de esta corrida se corrigieron PW-01, PW-04, PW-08 y PP-OBS-1 (ver `ANALISIS_ALINEACION_RUBRICA.md` §9). En la verificación local hubo 57/57 BDD y 25/25 e2e, sin fallos. Este reporte se actualizará con la corrida oficial sobre el commit que incluya esos cambios; hasta entonces sus cifras describen `6859193`.
 
 ## 1. Entorno de la ejecución local
 
@@ -19,10 +17,10 @@
 | Sistema | Linux |
 | Node | 22.22.3 (`npm ci` según `frontend/package-lock.json`) |
 | JDK | Temurin 25.0.2. El `pom.xml` declara Java 21; CI usa Java 21. |
-| Base de datos | PostgreSQL 18.6 en un contenedor Docker desechable, puerto 5432. BD `gestor_tareas_test` con las migraciones V001–V006 y los usuarios semilla, con **los mismos comandos** del job `e2e` de `.github/workflows/ec4-quality.yml`. No se usó la BD de desarrollo. |
-| Backend | `target/gestor-tareas-backend-0.0.1-SNAPSHOT.jar --server.port=8081` contra `gestor_tareas_test` |
-| Frontend | `ng serve --port 4200 --proxy-config proxy.conf.json` |
-| Playwright | 1.58.2, playwright-bdd 9.2.1, Chromium "Desktop Chrome", `workers: 1`, `retries: 0` (local) |
+| Base de datos | PostgreSQL 18.6 en el contenedor Docker `gcs-e2e-pg`, puerto 5432, BD `gestor_tareas_test`. El contenedor se creó el 05/12 con las migraciones V001–V006 y los usuarios semilla, con **los mismos comandos** del job `e2e` de `.github/workflows/ec4-quality.yml`. Se reutilizó, así que contiene datos de corridas anteriores; las pruebas crean sus datos con sufijos únicos y no dependen de una BD vacía. No se usó la BD de desarrollo. |
+| Backend | `mvn spring-boot:run` (puerto 8081) contra `gestor_tareas_test` con el rol `gestor_tareas_owner` |
+| Frontend | `npm run start` (`ng serve` en el puerto 4200 con `proxy.conf.json`) |
+| Playwright | 1.58.2, playwright-bdd 9.2.1, Chromium "Desktop Chrome", `workers: 1`, `retries: 0` (local), `E2E_SKIP_WEBSERVER=1` |
 | Credenciales | Por variables de entorno `E2E_*`; no se imprimen en logs ni evidencias |
 
 **Configuración de evidencias:**
@@ -30,19 +28,11 @@
   - `screenshot: 'on'` y `trace: 'off'`, para que no se guarden trazas con el login tecleado
   - los reporters `json` y `html`
   - `outputDir`, que apunta a `docs/GCS-1RA-INSTANCIA/evidencias/playwright/`
-- El reporte histórico `frontend/playwright-report/index.html` **no se tocó**.
-- `npx bddgen` regeneró los archivos versionados de `.features-gen/`:
-  - los de `app-user-crud`, `task-assignment-crud` y `proceso-principal` cambian de verdad por la reestructuración de los Features y se dejaron regenerados;
-  - en `smoke` la única diferencia era el separador de ruta (`\` → `/`, Windows → Linux), así que se restauró a HEAD con `git restore`.
+- El reporte histórico `frontend/playwright-report/index.html` **no se tocó**: los listados se lanzan con `--reporter=list`.
+- `npx bddgen` no modificó ningún archivo versionado: `git status frontend` quedó limpio tras la corrida.
 
-**Incidencia con el reporte histórico (corregida):**
-- Un `npx playwright test --list` lanzado con la configuración por defecto sobrescribió `frontend/playwright-report/index.html`.
-- Se restauró de inmediato con `git restore`. Desde entonces los listados se lanzan con `--reporter=list`, y `git diff` confirma que el reporte histórico no cambió.
-
-**Incidencia del entorno (corregida antes de la corrida oficial):**
-- Un primer intento de UI falló en el login del Jefe. La causa: `mvn verify` (pruebas de integración del backend) vacía `app_user` en la misma BD.
-- En CI no ocurre, porque cada job tiene su propio servicio PostgreSQL.
-- Se recreó la BD con el procedimiento del job `e2e` y se repitió la corrida completa. Los artefactos de ese intento se eliminaron.
+**Incidencia del entorno (antes de la corrida, sin efecto en los resultados):**
+- Tras un reinicio del equipo se arrancó por error el PostgreSQL del sistema, que ocupaba el puerto 5432 y no tiene la BD del proyecto (el backend fallaba con `password authentication failed`). Se detuvo y se arrancó `gcs-e2e-pg`.
 
 ---
 
@@ -50,15 +40,14 @@
 
 | Capa | Comando | Inicio–fin | Resultado | Evidencia |
 |---|---|---|---|---|
-| Backend: unitarias + integración API/BD + Cucumber-JVM | `mvn -B clean verify` | 22:05:01–22:05:44 | **412 tests, 0 fallos, 0 errores, 0 omitidos**. Cucumber: `19 Scenarios (19 passed)`. JaCoCo check: `All coverage checks have been met`. `BUILD SUCCESS`. | `evidencias/ejecucion/backend-mvn-verify_2026-12-05.log` |
-| Frontend: unitarias Vitest + coverage-v8 | `npx ng test --watch=false --coverage` | 22:04:56–22:05:04 | **24 archivos, 377 tests PASS** | `evidencias/ejecucion/vitest-coverage_2026-12-05.log` |
-| UI BDD (playwright-bdd, proyecto `bdd`), commit `6859193` | `npx bddgen && npx playwright test -c <config evidencias>` | 22:56:49–22:59:03 | **49 casos: 47 PASS, 2 FAIL** (USR-INS-001 y USR-INS-006), 0 skipped, 0 retries | `evidencias/playwright/resultados.json`, `report-html/`, `ejecucion/playwright-bdd-e2e_2026-12-05_2256.log` |
+| Backend: unitarias + integración API/BD + Cucumber-JVM (05/12, `8ceee4b`) | `mvn -B clean verify` | 22:05:01–22:05:44 | **412 tests, 0 fallos, 0 errores, 0 omitidos**. Cucumber: `19 Scenarios (19 passed)`. JaCoCo check: `All coverage checks have been met`. `BUILD SUCCESS`. | `evidencias/ejecucion/backend-mvn-verify_2026-12-05.log` |
+| Frontend: unitarias Vitest + coverage-v8 (05/12, `8ceee4b`) | `npx ng test --watch=false --coverage` | 22:04:56–22:05:04 | **24 archivos, 377 tests PASS** | `evidencias/ejecucion/vitest-coverage_2026-12-05.log` |
+| UI BDD (playwright-bdd, proyecto `bdd`), commit `db597f3` | `npx bddgen && npx playwright test -c <config evidencias>` | 08:23:41–08:25:43 | **57 casos: 57 PASS, 0 FAIL**, 0 skipped, 0 retries | `evidencias/playwright/resultados.json`, `report-html/`, `ejecucion/playwright-bdd-e2e_2026-12-07_0823.log` |
 | UI E2E heredadas (proyecto `e2e`, imperativas, no BDD) | misma corrida | ídem | **25/25 PASS** | ídem |
-| Repetición de los 2 fallos | `--repeat-each=3 -g "Ejemplos: #[16] @app_user @insert @pairwise"` | 22:59:20–22:59:31 | **6 ejecuciones: 6 PASS** | `evidencias/ejecucion/playwright-repeticion-USR-INS-001-006_2026-12-05_2256.log` |
-| Corrida intermedia (Features reestructurados, antes de borrar 4 steps sin uso) | ídem | 22:42:56–22:45:09 y repetición 22:45 | 72/74; FAIL USR-INS-001 y USR-INS-006; repetición 5/6 | `evidencias/ejecucion/corrida-intermedia-2242/` |
-| Corrida previa (`8ceee4b` sin cambios, 35 definiciones de escenario) | ídem | 22:09:07–22:11:36 y repetición 22:12 | 72/74; FAIL USR-INS-005 y USR-INS-006; repetición 5/6 | `evidencias/ejecucion/corrida-previa-8ceee4b-2209/` |
+| Repetición de estabilidad: los esquemas que tuvieron fallos intermitentes | `npx playwright test --project=bdd --repeat-each=5 --grep "USR-INS-001\|USR-INS-006\|ASG-UPD-001\|ASG-INS-001"` | 08:25:54–08:29:44 | **125 ejecuciones (25 casos × 5): 125 PASS** | `evidencias/ejecucion/playwright-repeticion-x5_2026-12-07_0823.log` |
+| Cobertura Pairwise | `python3 -I docs/GCS-1RA-INSTANCIA/evidencias/pairwise/verificar_pares.py frontend/e2e/features` | 07/12 | USR-INS 30/30, USR-UPD 12/12, **ASG-INS 44/44** pares | `evidencias/pairwise/verificacion-pares_2026-12-07.txt` |
 
-**Totales de Playwright** (`stats` del reporter JSON): `expected 72`, `unexpected 2`, `flaky 0`, `skipped 0`, duración 132,7 s.
+**Totales de Playwright** (`stats` del reporter JSON): `expected 82`, `unexpected 0`, `flaky 0`, `skipped 0`, duración 122,0 s.
 
 > Las 412 pruebas del backend y las 377 de Vitest **no son pruebas UI BDD**. Se reportan como regresión y no se suman a los escenarios BDD.
 
@@ -67,38 +56,38 @@
 | Tabla / proceso | Operación | Casos | PASS | FAIL | NO EJECUTADO |
 |---|---|---|---|---|---|
 | Proceso principal | Crear jerarquía (PP-01..03) | 3 | 3 | 0 | 0 |
-| `app_user` | INSERT | 14 | 12 | 2 | 0 |
+| `app_user` | INSERT | 14 | 14 | 0 | 0 |
 | `app_user` | UPDATE | 10 | 10 | 0 | 0 |
 | `app_user` | DELETE | 1 | 1 | 0 | 0 |
 | `app_user` | SELECT listado / individual | 2 | 2 | 0 | 0 |
-| `task_assignment` | INSERT | 8 | 8 | 0 | 0 (ASG-INS-005/006 del plan: no automatizables desde la UI, ver §4) |
+| `task_assignment` | INSERT | 16 | 16 | 0 | 0 (ASG-INS-005/006 del plan: no automatizables desde la UI, ver §4) |
 | `task_assignment` | UPDATE | 7 | 7 | 0 | 0 |
 | `task_assignment` | DELETE | 1 | 1 | 0 | 0 |
 | `task_assignment` | SELECT listado / individual | 2 | 2 | 0 | 0 |
 | Smoke de arquitectura | Login visible | 1 | 1 | 0 | 0 |
-| **Total** | | **49** | **47** | **2** | **0** |
+| **Total** | | **57** | **57** | **0** | **0** |
 
-El detalle por escenario (código, datos, esperado, real, SHA, captura) está en el apartado 7 de cada informe individual (`informes/`) y en `evidencias/README.md`.
+`task_assignment` INSERT pasó de 8 a 16 casos: el esquema `@ASG-INS-001` tiene ahora 12 filas Pairwise (ASG-INS-001, 002, 003, 008 y las nuevas 011..018) y 2 BVA (009, 010), más ASG-INS-004 (501) y ASG-INS-007 (sin autorización). Las definiciones de escenario siguen siendo 23 y las Step Definitions son 97, todas usadas (`npx bddgen export --unused-steps`: 0).
 
-### 2.2 Fallos: análisis
+El detalle por escenario (código, datos, esperado, real, SHA, captura) está en `evidencias/README.md` y en `informes/fuente/datos.json`.
 
-| Código | Paso que falla | Error real | Diagnóstico | Clasificación |
-|---|---|---|---|---|
-| USR-INS-001 (Ejemplos #1) | `el nuevo usuario puede iniciar sesión…` → `LoginPage.login` (`pages/LoginPage.ts:28`) | `expect(page).not.toHaveURL(/\/login/)`: la página sigue en `/login` tras 10 s | El usuario se creó (pasos anteriores en verde). Después de "Salir", el ingreso con el usuario nuevo no salió de `/login`: el formulario se volvía a pintar mientras se escribía el correo. | Defecto del script (carrera en el login) |
-| USR-INS-006 (Ejemplos #6) | ídem | ídem | Mismo síntoma que USR-INS-001 | Defecto del script (carrera en el login) |
+### 2.2 Fallos de la corrida anterior y su corrección
 
-**Repetición y comparación con la corrida previa:**
-- Repetidas por separado 3 veces, las dos filas pasaron 6/6. En la corrida intermedia fallaron las mismas filas y la repetición dio 5/6.
-- En la corrida previa sobre `8ceee4b` sin cambios fallaron otras filas del mismo esquema: USR-INS-005, por la lectura del cuerpo HTTP (`response.json: … No data found for resource`), y USR-INS-006, por el mismo login.
-- Los fallos se reproducen en la corrida completa pero no por separado, y las filas afectadas no son siempre las mismas. El esquema Pairwise de INSERT no se modificó en la reestructuración. No hay evidencia de un defecto del producto (el usuario se crea en todos los casos) ni de un efecto de la reestructuración. La causa raíz no se investigó.
-- El estado oficial de ambos casos en la corrida vigente es **FAIL**.
-- Corrección recomendada: `ANALISIS_ALINEACION_RUBRICA.md`, hallazgo PW-08.
+La corrida oficial anterior (05/12, `6859193`) tuvo 2 FAIL intermitentes, USR-INS-001 y USR-INS-006 (el login del usuario nuevo tras «Salir» se quedaba en `/login`), y en la corrida previa del mismo día falló además USR-INS-005 (`response.json: … No data found for resource`). Durante la verificación del 07/12 apareció un tercer fallo esporádico en ASG-UPD-001. Las tres causas eran defectos del script, no del producto:
+
+| ID | Causa | Corrección (`db597f3`) |
+|---|---|---|
+| PW-08 (login) | Tras «Salir», las peticiones en vuelo vuelven con 401 y el interceptor re-navega a `/login?returnUrl=…`, lo que recrea el formulario y borra lo tecleado | `LoginPage.login` comprueba los valores antes de enviar y reintenta el envío completo (`expect(...).toPass`); `logout` espera a que la red quede inactiva |
+| PW-08 (cuerpo HTTP) | El cuerpo de la respuesta del alta se leía después de la navegación, cuando el navegador ya lo había descartado | Se lee en cuanto llega la respuesta; si falta, se consulta el usuario en la API |
+| PW-08b (`assignedAt`) | El backend responde al POST con `Instant.now()` (nanosegundos) y PostgreSQL guarda microsegundos; si el redondeo cruza un milisegundo, el valor «previo» tomado del POST no coincide con el del PUT | El valor previo se toma de lo persistido (GET). La diferencia del backend no afecta a la UI y no se modificó |
+
+Resultado: 57/57 en la corrida oficial y 125/125 en la repetición ×5 de los esquemas afectados.
 
 ---
 
 ## 3. Cobertura
 
-Las cifras salen de los reportes generados el 05/12/2026 sobre el commit `8ceee4b` (backend y Vitest; la reestructuración de los `.feature` no afecta a estas suites). Desde el 01/12/2026 (`bfbcfef`) no hubo cambios en `backend/src` ni en `frontend/src`.
+Las cifras salen de los reportes generados el 05/12/2026 sobre el commit `8ceee4b`. Siguen vigentes para `db597f3`: `git diff --stat 8ceee4b db597f3 -- backend frontend/src` está vacío (los commits posteriores solo cambian pruebas UI y documentación). Desde el 01/12/2026 (`bfbcfef`) no hubo cambios en `backend/src` ni en `frontend/src`.
 
 ### 3.1 Backend: JaCoCo 0.8.15 (`mvn -B clean verify`)
 
@@ -137,6 +126,8 @@ Las cifras salen de los reportes generados el 05/12/2026 sobre el commit `8ceee4
 
 ---
 
+---
+
 ## 5. GitHub Actions: `ec4-quality.yml`
 
 | Aspecto | Estado verificado en el archivo |
@@ -144,11 +135,11 @@ Las cifras salen de los reportes generados el 05/12/2026 sobre el commit `8ceee4
 | Disparadores | `push` y `pull_request` sobre `Refactor-E2`, y `workflow_dispatch` |
 | Jobs | `backend` (Postgres 18, migraciones, `mvn -B verify` con JaCoCo check); `frontend` (Node 24, `ng test --coverage` con umbrales y build de producción); `e2e` (seed, jar, Chromium, `npx bddgen` + `npx playwright test` con todos los proyectos, artefactos); `quality-gate` (falla si algún job falla o se cancela) |
 | BDD en CI | Sí, desde el commit `8ceee4b` (pasos "Generate BDD tests" y "Run Playwright BDD UI + E2E regression") |
-| Reintentos en CI | `retries: process.env.CI ? 1 : 0`. Un fallo intermitente como los de §2.2 aparecería en CI como *flaky*. |
+| Reintentos en CI | `retries: process.env.CI ? 1 : 0`. Un fallo intermitente aparecería en CI como *flaky*; en la corrida local de `db597f3` no hubo ninguno. |
 | Secretos | Las credenciales de prueba y el secreto JWT están en claro en el YAML. Recomendación SEC-01 en `ANALISIS_ALINEACION_RUBRICA.md`. |
-| **Run real de GitHub Actions** | **PENDIENTE**: no se pudo consultar ningún run desde este entorno (no hay `gh` CLI ni acceso autenticado). **No se afirma CI verde.** El commit `8ceee4b` coincide con `origin/Refactor-E2` según la copia local, así que el push habría disparado el workflow, pero su resultado no está verificado. |
+| **Run real de GitHub Actions** | **PENDIENTE**: no se pudo consultar ningún run desde este entorno (no hay `gh` CLI ni acceso autenticado). **No se afirma CI verde.** Al redactar esto, `db597f3` aún no estaba en `origin/Refactor-E2` (la rama local va 3 commits por delante), así que el workflow no se ha ejecutado sobre él. |
 
-Para cerrar este punto, un integrante con acceso debe abrir `Actions → EC4 Quality Gate` en GitHub, localizar el run del commit `8ceee4b` y registrar aquí la conclusión de cada job y sus artefactos.
+Para cerrar este punto: hacer push de la rama, abrir `Actions → EC4 Quality Gate` en GitHub, localizar el run del commit que contenga `db597f3` y registrar aquí la conclusión de cada job y sus artefactos.
 
 ---
 
@@ -156,27 +147,26 @@ Para cerrar este punto, un integrante con acceso debe abrir `Actions → EC4 Qua
 
 | Artefacto | Fecha | Resultado | Por qué no se usa como resultado oficial |
 |---|---|---|---|
+| `evidencias/ejecucion/corrida-6859193-2256/` | 05/12/2026 22:56–22:59 | 72/74 (49 BDD: USR-INS-001/006 FAIL); repetición x3 6/6. Incluye la verificación de pares de ese commit (ASG-INS con un solo factor) | Era la corrida oficial hasta el 07/12; quedó sustituida por la de `db597f3`, que corrige PW-01, PW-04, PW-08 y PP-OBS-1 |
 | `frontend/playwright-report/index.html` | 05/12/2026 21:03:25 | 74/74 passed (49 BDD + 25 e2e), en el equipo Windows de un integrante | Se generó **antes** del commit `8ceee4b` (21:17); no se puede atribuir a ese SHA |
 | `frontend/docs/GCS-1RA-INSTANCIA/evidencias/task-assignment/playwright-report/` | 05/12/2026, ≈10:30–10:40 | 8 fallos de task-assignment (estado "Selecciona un proyecto") | Intento anterior a la corrección. Se guardó en una ruta relativa equivocada (`frontend/docs/...`). Se conservan `error-context.md` y `test-failed-1.png`. Sus 8 `trace.zip` y la carpeta `.playwright-artifacts-8/traces/` (84 archivos) contenían la contraseña de prueba: se retiraron en el commit `6859193`. Siguen en el historial de git (`8ceee4b`). |
-| `evidencias/ejecucion/corrida-previa-8ceee4b-2209/` | 05/12/2026 22:09–22:12 | 72/74 (USR-INS-005/006 FAIL); repetición 5/6 | Válida para `8ceee4b` sin cambios; quedó sustituida por la corrida sobre los Features reestructurados |
+| `evidencias/ejecucion/corrida-previa-8ceee4b-2209/` | 05/12/2026 22:09–22:12 | 72/74 (USR-INS-005/006 FAIL); repetición 5/6 | Válida para `8ceee4b` sin cambios |
 | `evidencias/ejecucion/corrida-intermedia-2242/` | 05/12/2026 22:42–22:46 | 72/74 (USR-INS-001/006 FAIL); repetición 5/6 | Features ya reestructurados, pero con 4 Step Definitions sin uso que después se borraron |
 | `docs/GCS-1RA-INSTANCIA/evidencias/bdd-ui-run.log`, `bdd-ui-full.log` | 05/12/2026 | Truncados en 33/49 y 19/49; sin veredictos | No contienen resultados |
 | `docs/GCS-1RA-INSTANCIA/evidencias/app-user/screenshots/*.png` | 05/12/2026 ≈08:51 (según los correos con marca de tiempo) | 27 capturas de app_user | Anteriores a `8ceee4b`. Se conservan como históricas; las vigentes están en `evidencias/app-user/<CÓDIGO>.png`. |
 
 ---
 
-## 7. Veredicto de la Etapa 5 (reconstruido en la Etapa 6)
+## 7. Veredicto de la Etapa 5 (actualizado el 07/12/2026)
 
 | Criterio | Estado |
 |---|---|
-| Suite BDD completa ejecutada sobre un SHA identificado | Cumple (local, commit `6859193`; backend y Vitest sobre `8ceee4b`, sin cambios en su código) |
-| Todos los escenarios con resultado explícito | Cumple (47 PASS, 2 FAIL) |
-| Sin fallos | **No cumple**: 2 FAIL intermitentes por defectos de script (PW-08) |
+| Suite BDD completa ejecutada sobre un SHA identificado | Cumple (local, commit `db597f3`; backend y Vitest sobre `8ceee4b`, con el mismo código de producto) |
+| Todos los escenarios con resultado explícito | Cumple (57 PASS) |
+| Sin fallos | Cumple: 57/57 BDD y 25/25 e2e; repetición ×5 de los esquemas que fueron intermitentes: 125/125 |
+| Pairwise verificado en las 2 tablas | Cumple: `app_user` 30/30 y 12/12; `task_assignment` 44/44 |
 | JaCoCo LINE/BRANCH ≥ 85 % | Cumple (95,14 / 85,26) |
 | Vitest St/Br/Fn/Li ≥ 85 % | Cumple (93,09 / 89,01 / 87,55 / 94,35) |
 | Run real de CI verde | **PENDIENTE** |
 
-**Resultado: APROBADO CON OBSERVACIONES.** Pendientes:
-- la flakiness PW-08;
-- hacer push del commit `6859193`;
-- la verificación del run de GitHub Actions.
+**Resultado: APROBADO, con un pendiente:** hacer push de la rama y verificar el run de GitHub Actions.

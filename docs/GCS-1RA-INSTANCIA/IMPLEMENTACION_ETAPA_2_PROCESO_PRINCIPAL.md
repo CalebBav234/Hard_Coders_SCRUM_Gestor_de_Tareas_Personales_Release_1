@@ -256,4 +256,4 @@ Cada fila aporta datos distintos, y los Steps los usan todos:
 
 A los nombres de la tabla (`Proyecto A`, `Etapa A`, …) se les añade en tiempo de ejecución un sufijo único (`withSuffix` en `data/process/process-data.ts`), para que el escenario se pueda repetir sin chocar con datos de corridas anteriores. Se eliminó `buildProcessData`. Steps nuevos: `main-process.steps.ts:27` (proyecto con presupuesto y duración) y `:66` (tarea con horas, presupuesto y prioridad).
 
-Corrida local del 07/12/2026 (sin commit): **PP-01, PP-02 y PP-03 PASS**.
+Commit `db597f3`. Corrida oficial del 07/12/2026 08:23 sobre ese commit: **PP-01, PP-02 y PP-03 PASS** (capturas `evidencias/proceso-principal/PP-0{1,2,3}.png`, figura `evidencias/estructura-pom/EST-11_feature_proceso_principal_ejemplos.png`).
